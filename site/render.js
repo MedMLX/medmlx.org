@@ -55,6 +55,7 @@ export const maintainers = [
     sameAs: [
       'https://orcid.org/0009-0008-9971-7103', 'https://scholar.google.com/citations?user=DB6AKw8AAAAJ',
       'https://www.linkedin.com/in/joseph-s-182387319/', 'https://github.com/sandovaljoseph',
+      'https://huggingface.co/josand', 'https://x.com/sandoval_io',
     ],
     affiliation: { '@id': labData['@id'] },
   },
