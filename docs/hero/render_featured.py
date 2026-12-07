@@ -218,9 +218,12 @@ def medsam(args):
 # one fill, so wide slices and the tall 3D render appear at a consistent size.
 CARDS = {'liver': 'liver', 'anatomy': 'anatomy-torso', 'medsam': 'medsam-slice', 'prompt': 'biomedparse-panel',
          'segresnet': 'segresnet-axial', 'musclemap': 'musclemap-panel',
+         'radiomics': 'radiomics-texture', 'siam': 'siam-spin-poster', 'reason-ct': 'vision-attention-poster',
          'kidney': 'kidney', 'brain': 'brain', 'xray': 'xray', 'pet': 'pet'}
 CARD_SIZE = (960, 720)
 CARD_FILL = 0.86
+# Crop above the bottom colorbar in radiomics-texture.webp so only the CT and ROI remain.
+RADIOMICS_SLICE_BOTTOM = 870
 # The MedSAM2 card shows a 4:3 window this fraction of the slice image wide, centered
 # on the box prompt, so the 25 mm nodule is not lost in the whole chest.
 MEDSAM_CARD_WIDTH = 0.8
@@ -255,7 +258,10 @@ def cards(args):
             medsam_focus(image).resize(CARD_SIZE, Image.LANCZOS).save(
                 ASSETS / 'featured-medsam.webp', quality=88, method=6)
             continue
-        bright = np.asarray(image).max(axis=2) > 24
+        if card == 'radiomics':
+            image = image.crop((0, 0, image.width, RADIOMICS_SLICE_BOTTOM))
+        threshold = 10 if card in {'siam', 'reason-ct'} else 24
+        bright = np.asarray(image).max(axis=2) > threshold
         labels, _ = ndimage.label(ndimage.binary_dilation(bright, iterations=6))
         counts = np.bincount(labels[bright])
         counts[0] = 0
@@ -263,7 +269,8 @@ def cards(args):
         rows, cols = np.nonzero(np.isin(labels, keep) & bright)
         subject = image.crop((cols.min(), rows.min(), cols.max() + 1, rows.max() + 1))
         width, height = CARD_SIZE
-        scale = min(width * CARD_FILL / subject.width, height * CARD_FILL / subject.height)
+        fill = 0.9 if card == 'reason-ct' else CARD_FILL
+        scale = min(width * fill / subject.width, height * fill / subject.height)
         subject = subject.resize((round(subject.width * scale), round(subject.height * scale)),
                                  Image.LANCZOS)
         canvas = Image.new('RGB', CARD_SIZE)

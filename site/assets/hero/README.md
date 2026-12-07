@@ -85,8 +85,11 @@ Vision-language card, recorded in `medsam-slice-run.json`; and
 `docs/example-abdomen.png`, flipped vertically because that figure shows
 posterior at the top (the film's `prompt.webp` is flipped the same way, as
 recorded in `sources.json`); and `segresnet-axial.webp`, the labeled axial panel of
-segresnet-mlx `docs/example.png` at commit `02cc3c9a535a`; and `musclemap-panel.webp`,
-the 3D surface and axial hip panels of musclemap-mlx `v0.3.1` `docs/example.png`. `kidney`, `brain`, `xray` and `pet`
+segresnet-mlx `docs/example.png` at commit `02cc3c9a535a`; `musclemap-panel.webp`,
+the 3D surface and axial hip panels of musclemap-mlx `v0.3.1` `docs/example.png`;
+`radiomics-texture.webp` (cropped above its colorbar) for `featured-radiomics.webp`;
+`siam-spin-poster.webp` for `featured-siam.webp`; and `vision-attention-poster.webp`
+for `featured-reason-ct.webp`. `kidney`, `brain`, `xray` and `pet`
 are the film panels. Figure crops carry the documentation-panel black
 level and saturation. All come from `docs/hero/render_featured.py`; the film
 keeps its own panels.

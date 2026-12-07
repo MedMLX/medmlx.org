@@ -218,7 +218,7 @@ function installAll(id) {
 }
 
 // Keep recognizable entry points first in both the homepage and catalog.
-const featuredNames = ['nnU-Net', 'TotalSegmentator', 'MedSAM2', 'BiomedParse'];
+const featuredNames = ['TotalSegmentator', 'Radiomics', 'SIAM', 'MLX-Reason-CT'];
 export const catalog = additionalRuntimes.map(item => {
   const { repository, version } = releases[item.distribution];
   return {
@@ -239,7 +239,10 @@ export const tasks = [...new Set(catalog.map(item => item.task))].sort((a, b) =>
   return rank(a) - rank(b) || a.localeCompare(b);
 });
 
-const featuredImages = { 'nnU-Net': 'featured-liver', TotalSegmentator: 'featured-anatomy', MedSAM2: 'featured-medsam', BiomedParse: 'featured-prompt' };
+const featuredImages = {
+  TotalSegmentator: 'featured-anatomy', Radiomics: 'featured-radiomics',
+  SIAM: 'featured-siam', 'MLX-Reason-CT': 'featured-reason-ct',
+};
 /** Let a camel-case name wrap between its words (Total|Segmentator) rather than overflow. */
 const breakable = name => name.split(/(?<=[a-z])(?=[A-Z][a-z])/).flatMap((part, i) => (i ? [html`<wbr>`, part] : [part]));
 // Task cards that loop a saved model run; each has <name>.mp4, <name>-poster.webp and <name>-run.json.
