@@ -15,7 +15,7 @@ class Handler(SimpleHTTPRequestHandler):
     Any request path without a file extension, including an extension-less real
     file name and unknown client routes, is answered with ``index.html``. Paths
     with an extension use the standard static-file handler, including its 404s.
-    The Pages export instead creates route indexes and a ``404.html`` fallback.
+    The production export creates route indexes and a ``404.html`` fallback.
     """
 
     def send_head(self):

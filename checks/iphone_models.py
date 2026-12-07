@@ -38,13 +38,24 @@ async def check_view(driver: WebDriver, mode: str) -> None:
     await expect(driver, f"{video}.paused", "pause animation")
     await touch(driver, toggle, block="center")
     await expect(driver, f"!{video}.paused", "resume animation")
-    await touch(driver, selector, block="center")
+    start, end = ((0.5, 0.35), (0.5, 0.67)) if mode == "slices" else ((0.35, 0.5), (0.67, 0.5))
+    auto_resumes = mode == "turn" and await driver.execute_script(
+        "return location.pathname === '/models/musclemap-mlx/'"
+    )
+    pause_control = toggle if auto_resumes else selector
+    if auto_resumes:
+        await touch(driver, selector, start, end, block="center")
+        await expect(driver, f"!{video}.paused && !{video}.seeking && {video}.playbackRate === 1",
+                     "resume playback after releasing the turntable")
+        released = float(await driver.execute_script(f"return {video}.currentTime"))
+        await expect(driver, f"!{video}.paused && Math.abs({video}.currentTime - {released}) > 0.1",
+                     "turntable keeps rotating after release")
+    await touch(driver, pause_control, block="center")
     await expect(driver, f"{video}.paused && document.querySelector('[data-media-toggle]').ariaLabel.startsWith('Play ')",
                  "hold animation and offer Play")
     element = await driver.find_element_by_css_selector(selector + " video")
     assert element is not None
     before = await picture(element)
-    start, end = ((0.5, 0.35), (0.5, 0.67)) if mode == "slices" else ((0.35, 0.5), (0.67, 0.5))
     for a, b in ((start, end), (end, start)):
         previous_time = float(await driver.execute_script(f"return {video}.currentTime"))
         await touch(driver, selector, a, b, block="center")
@@ -60,12 +71,12 @@ async def check_view(driver: WebDriver, mode: str) -> None:
         before = after
 
     # Restart the held view directly and with the visible Play button.
-    for control in (selector, toggle):
+    for control in ((toggle,) if auto_resumes else (selector, toggle)):
         held = float(await driver.execute_script(f"return {video}.currentTime"))
         await touch(driver, control, block="center")
         await expect(driver, f"!{video}.paused && Math.abs({video}.currentTime - {held}) > 0.1",
                      "resume after inspecting a frame")
-        await touch(driver, selector, block="center")
+        await touch(driver, pause_control, block="center")
         await expect(driver, f"{video}.paused", "pause again")
 
 

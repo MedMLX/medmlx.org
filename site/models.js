@@ -1,77 +1,13 @@
-import { packageUrl, platformRequirement, pythonVersion, runtimeInstallCommand } from './releases.js';
+import { packageUrl, pythonVersion, runtimeInstallCommand } from './releases.js';
 
-/** Return a standalone Reason-CT command with user values quoted for a POSIX shell. */
-export function reportCommand(parameters) {
-  const quote = value => "'" + value.replace(/'/g, "'\"'\"'") + "'";
-  const args = [
-    `--input=${quote(parameters.image_path)}`,
-    `--model-dir=${quote(parameters.weights_path)}`,
-    `--output-dir=${quote(parameters.output_dir)}`,
-  ];
-  if (parameters.anatomy_region) args.push(`--anatomy-region=${quote(parameters.anatomy_region)}`);
-  if (parameters.prompt) args.push(`--prompt=${quote(parameters.prompt)}`);
-  if (parameters.enable_thinking) args.push('--enable-thinking');
-  return ['mlx-reason-ct', 'report', ...args].join(' ');
-}
-
-// Runtimes with a detailed page have published packages and weights.
-// Copy requirements, figures and commands from each package's README and docs.
-const reasonCtWeights = '17.4 GB';
-const reasonCtMemory = '12.5 GB';
-
-export const models = [
-  {
-    slug: 'mlx-reason-ct',
-    distribution: 'mlx-reason-ct',
-    name: 'MLX-Reason-CT',
-    upstream: { name: 'NVIDIA NV-Reason-CT', url: 'https://huggingface.co/nvidia/NV-Reason-CT' },
-    task: 'Vision-language',
-    summary: 'Structured reports and question answering for 3D chest and abdomen CT.',
-    description: 'Writes a structured report for a chest or abdomen CT volume, or answers a question about it.',
-    resourceSizes: { weights: reasonCtWeights, peakMemory: reasonCtMemory },
-    specs: [
-      ['Input', '3D CT in NIfTI (.nii or .nii.gz), Hounsfield units'],
-      ['Anatomy', 'Chest or abdomen'],
-      ['Output', 'Report or answer as text'],
-      ['Weights', reasonCtWeights],
-      ['Peak memory', reasonCtMemory],
-      ['Precision', 'BF16 weights with FP32 accumulation'],
-    ],
-    requirements: [
-      ['Platform', platformRequirement],
-      ['Download', `${reasonCtWeights} for the model files`],
-      ['Memory', `About ${reasonCtMemory} used by the model, plus extra for preparing the scan`],
-      ['Input', 'One 3D chest or abdomen CT scan saved as a NIfTI file'],
-      ['License', 'Software: Apache-2.0. NVIDIA model: OpenMDW-1.1. Other notices are in the repository.'],
-    ],
-    outputs: [
-      ['report.txt', 'the generated report or answer'],
-      ['model_response.json', 'the response and generation metadata, plus the reasoning when thinking mode is on'],
-      ['run.json', 'scan geometry, precision and run status'],
-    ],
-    limitations: [
-      'Use one NIfTI scan at a time. DICOM files, 2D images and video are not supported.',
-      'Crop whole-body scans to the chest or abdomen before running. If the region is not found, the run warns and falls back to a crop from the top of the scan.',
-    ],
-    links: {
-      package: packageUrl('mlx-reason-ct'),
-      weights: 'https://huggingface.co/MedMLX/MLX-Reason-CT',
-    },
-    commands: {
-      install: runtimeInstallCommand('mlx-reason-ct'),
-      download: 'mlx-reason-ct download \\\n  --repo MedMLX/MLX-Reason-CT \\\n  --revision 5e5b5202fd04ac9f63ede203ebc9327aa676ae94 \\\n  --model-dir models',
-      report: reportCommand({ image_path: 'ct.nii.gz', weights_path: 'models', output_dir: 'outputs' }),
-    },
-  },
-];
-
-// Additional runtimes link to their published packages. Each install command is the
-// README block at the release tag; `install` holds the README's exceptions to the
-// standard block. A named model with its own page inside a package sets `slug`, its
-// page and model-card key (otherwise the distribution), and `upstream`, the original
-// work credited at the top of that page. `request` links the public issue that asked
-// for the port; the page shows it as a "User requested" tag.
+// Published runtimes link to their packages. Each install command is the README block
+// at the release tag; `install` holds the README's exceptions to the standard block.
+// A named model with its own page inside a package sets `slug`, its page and
+// model-card key (otherwise the distribution), and `upstream`, the original work
+// credited at the top of that page. `request` links the public issue that asked for
+// the port; the page shows it as a "User requested" tag.
 export const additionalRuntimes = [
+  { name: 'MLX-Reason-CT', distribution: 'mlx-reason-ct', task: 'Vision-language', description: 'Structured reports and question answering for 3D chest and abdomen CT with NVIDIA NV-Reason-CT.' },
   { name: 'FDG PET/CT', distribution: 'fdg-pet-ct-mlx', task: 'Generation', description: 'Synthetic FDG PET from CT and organ labels, with scanner blur, scatter and count noise.' },
   { name: 'nnU-Net', distribution: 'nnunet-mlx', task: 'Segmentation', description: 'Segmentation of liver and pancreas CT, brain tumor MRI and PET/CT lesions.' },
   {
@@ -92,6 +28,7 @@ export const additionalRuntimes = [
   { name: 'SAM 3', distribution: 'sam3-mlx', task: 'Segmentation', description: 'Segment objects in 2D images or video frames from a text, box or point prompt with Meta SAM 3.' },
   { name: 'BiomedParse', distribution: 'biomedparse-mlx', task: 'Segmentation', description: 'Text-prompted 3D segmentation with Microsoft BiomedParse v2.' },
   { name: 'TotalSegmentator', distribution: 'totalsegmentator-mlx', task: 'Segmentation', description: 'Identify 117 organs and other body structures in CT scans.' },
+  { name: 'MuscleMap', distribution: 'musclemap-mlx', task: 'Segmentation', description: 'Segment 113 whole-body muscle and bone structures in MRI or CT with MuscleMap v1.4.' },
   { name: 'SynthSeg', distribution: 'synthseg-mlx', task: 'Segmentation', description: 'Brain segmentation and parcellation.' },
   { name: 'FleXray', distribution: 'flexray-mlx', task: 'Segmentation', description: 'Radiograph segmentation.' },
   { name: 'FlexibleUNet', distribution: 'flexible-unet-mlx', task: 'Segmentation', description: 'Identify surgical instruments in endoscopy images.' },
@@ -114,6 +51,13 @@ export const additionalRuntimes = [
 // `package` and the `docs` page documenting it. `before` lists README setup commands that
 // must run first, and `output` and `also` add one line of README or describe facts.
 export const runExamples = {
+  'mlx-reason-ct': {
+    id: 'mlx-reason-ct', extras: 'generate,mcp',
+    args: 'image_path=ct.nii.gz output_dir=report',
+    prompt: 'Use MedMLX to write a structured report for ct.nii.gz in my work folder with MLX-Reason-CT.',
+    output: 'The report is written to `report/report.txt`, with `report/model_response.json` and `report/run.json`.',
+    also: 'Pass `anatomy_region=abdomen` for abdominal CT, or `prompt` to ask a question.',
+  },
   'fdg-pet-ct-mlx': {
     id: 'fdg-pet-ct', extras: 'generate,mcp',
     args: 'image_path=ct.nii.gz label_map_path=labels.nii.gz profile_path=profiles.json output_dir=fdg-pet',
@@ -175,6 +119,12 @@ export const runExamples = {
     args: 'image_path=ct.nii.gz output_dir=totalseg',
     prompt: 'Use MedMLX to segment ct.nii.gz in my work folder with TotalSegmentator.',
     output: 'The mask is written to `totalseg/mask.nii.gz`.',
+  },
+  'musclemap-mlx': {
+    id: 'musclemap', extras: 'segment,mcp',
+    args: 'image_path=mri.nii.gz output_dir=musclemap',
+    prompt: 'Use MedMLX to segment the muscles and bones in mri.nii.gz in my work folder with MuscleMap.',
+    output: 'The mask is written to `musclemap/mask.nii.gz`.',
   },
   'synthseg-mlx': {
     id: 'synthseg', extras: 'segment,mcp',

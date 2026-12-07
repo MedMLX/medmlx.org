@@ -67,6 +67,9 @@ PROMPT_CROP = (0.337, 0.2, 0.628, 0.8)
 # The middle panel of the SegResNet renal figure: one axial CT slice with its labels.
 SEGRESNET_SOURCE = ('MedMLX/segresnet-mlx', '02cc3c9a535a04ca40c1d84e46f4b92c491c1637', 'docs/example.png')
 SEGRESNET_CROP = (0.3535, 0.11, 0.6695, 0.869)
+# Both panels of the MuscleMap figure below their headings: 3D posterior surfaces and axial hip slice.
+MUSCLEMAP_SOURCE = ('MedMLX/musclemap-mlx', 'v0.3.1', 'docs/example.png')
+MUSCLEMAP_CROP = (0.04, 0.11, 0.98, 0.94)
 
 CASE_FILE = 'nifti/nodule_01_25mm.nii.gz'
 SERIES_UID = '1.3.6.1.4.1.14519.5.2.1.6279.6001.511347030803753100045216493273'
@@ -109,15 +112,20 @@ def save_panel(panel, name):
         ASSETS / f'{name}.webp', quality=88, method=6)
 
 
-def panels(_args):
+def panels(args):
     """Model-page panels cropped from tagged figures, with the documentation-panel tone.
 
     The BiomedParse figure shows the slice with posterior at the top (spine up,
     kidneys behind it). A vertical flip gives the standard display, anterior at the
     top, and keeps patient right on image left.
     """
-    save_panel(np.asarray(tagged_figure(PROMPT_SOURCE, PROMPT_CROP))[::-1], 'biomedparse-panel')
-    save_panel(tagged_figure(SEGRESNET_SOURCE, SEGRESNET_CROP), 'segresnet-axial')
+    selected = set(args.names)
+    if not selected or 'biomedparse-panel' in selected or 'prompt' in selected:
+        save_panel(np.asarray(tagged_figure(PROMPT_SOURCE, PROMPT_CROP))[::-1], 'biomedparse-panel')
+    if not selected or 'segresnet-axial' in selected or 'segresnet' in selected:
+        save_panel(tagged_figure(SEGRESNET_SOURCE, SEGRESNET_CROP), 'segresnet-axial')
+    if not selected or 'musclemap-panel' in selected or 'musclemap' in selected:
+        save_panel(tagged_figure(MUSCLEMAP_SOURCE, MUSCLEMAP_CROP), 'musclemap-panel')
 
 
 def film_panels(args):
@@ -209,7 +217,8 @@ def medsam(args):
 # Card image -> source asset. Each card image puts its subject on one 4:3 canvas at
 # one fill, so wide slices and the tall 3D render appear at a consistent size.
 CARDS = {'liver': 'liver', 'anatomy': 'anatomy-torso', 'medsam': 'medsam-slice', 'prompt': 'biomedparse-panel',
-         'segresnet': 'segresnet-axial', 'kidney': 'kidney', 'brain': 'brain', 'xray': 'xray', 'pet': 'pet'}
+         'segresnet': 'segresnet-axial', 'musclemap': 'musclemap-panel',
+         'kidney': 'kidney', 'brain': 'brain', 'xray': 'xray', 'pet': 'pet'}
 CARD_SIZE = (960, 720)
 CARD_FILL = 0.86
 # The MedSAM2 card shows a 4:3 window this fraction of the slice image wide, centered
@@ -230,14 +239,17 @@ def medsam_focus(image):
     return image.crop((round(x0), round(y0), round(x0 + width), round(y0 + height)))
 
 
-def cards(_args):
+def cards(args):
     """Center each subject on a black 4:3 canvas, scaled to fit CARD_FILL of it.
 
     The subject is every bright region (max channel > 24, merged across 6-pixel
     gaps) holding at least 2% of the bright pixels, which leaves out stray figure
     marks such as table lines.
     """
+    selected = set(args.names)
     for card, source in CARDS.items():
+        if selected and card not in selected:
+            continue
         image = Image.open(ASSETS / f'{source}.webp').convert('RGB')
         if card == 'medsam':
             medsam_focus(image).resize(CARD_SIZE, Image.LANCZOS).save(
@@ -262,7 +274,7 @@ def cards(_args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('stage', choices=['anatomy', 'panels', 'medsam', 'film-panels', 'cards'])
-    parser.add_argument('names', nargs='*', help='film-panels: sources.json panel names')
+    parser.add_argument('names', nargs='*', help='panel or card names to regenerate')
     parser.add_argument('--dataset', type=Path, default=Path.home() / 'Documents/datasets/LUNA16')
     args = parser.parse_args()
     {'anatomy': anatomy, 'panels': panels, 'medsam': medsam, 'film-panels': film_panels,

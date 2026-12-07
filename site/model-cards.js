@@ -1,7 +1,69 @@
 // Plain-language model cards, with release README excerpts supporting each fact.
 // The checker validates sources and release versions; summaries need editorial review.
-// Keep implementation details in the linked repository. Reason-CT lives in models.js.
+// Keep implementation details in the linked repository.
 export const modelCards = {
+  "mlx-reason-ct": {
+    "version": "0.9.1",
+    "rows": [
+      [
+        "Input",
+        {
+          "text": "One 3D chest or abdomen CT scan saved as a NIfTI file, in Hounsfield units.",
+          "sources": [
+            "| 3D CT · NIfTI | Reports and CT question answering |",
+            "one finite, scalar 3D CT in NIfTI with Hounsfield units and a coded spatial transform."
+          ]
+        }
+      ],
+      [
+        "Output",
+        {
+          "text": "A structured report or an answer to a question, with optional reasoning.",
+          "sources": [
+            "| 3D CT · NIfTI | Reports and CT question answering |",
+            "Set `anatomy_region=\"abdomen\"` for abdominal CT, or use `prompt` to ask a question."
+          ]
+        }
+      ]
+    ],
+    "limitations": [
+      {
+        "text": "Use one NIfTI scan at a time. DICOM files, 2D images and video are not supported.",
+        "sources": [
+          "**Unsupported:** DICOM, 2D images, video and multi-volume prompts."
+        ]
+      },
+      {
+        "text": "Crop whole-body scans to the chest or abdomen before running. Allow memory beyond the MLX peak for preprocessing and macOS.",
+        "sources": [
+          "Crop whole-body scans to the chest or abdomen before running.",
+          "Allow memory beyond the MLX peak for preprocessing, macOS and other applications."
+        ]
+      }
+    ],
+    "measurements": [
+      {
+        "table": [{"model":"MLX-Reason-CT","weight":0,"peak":"12.5 GB","input":"A chest or abdomen report"}],
+        "sources": [
+          "| `mlx-reason-ct` | 17.4 GB | 12.5 GB | A chest or abdomen report |"
+        ]
+      }
+    ],
+    "weights": [
+      {
+        "name": "MLX-Reason-CT",
+        "url": "https://huggingface.co/MedMLX/MLX-Reason-CT",
+        "revision": "5e5b5202fd04ac9f63ede203ebc9327aa676ae94",
+        "size": "17.4 GB"
+      }
+    ],
+    "terms": {
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/mlx-reason-ct/blob/v0.9.1/LICENSE). NVIDIA model materials and weights: OpenMDW-1.1.",
+      "sources": [
+        "Port contributions: [Apache-2.0](https://github.com/MedMLX/mlx-reason-ct/blob/v0.9.1/LICENSE). NVIDIA model materials and weights: OpenMDW-1.1. See [third-party notices](https://github.com/MedMLX/mlx-reason-ct/blob/v0.9.1/THIRD_PARTY_NOTICES.md)."
+      ]
+    }
+  },
   "fdg-pet-ct-mlx": {
     "version": "0.5.1",
     "rows": [
@@ -71,7 +133,7 @@ export const modelCards = {
     }
   },
   "nnunet-mlx": {
-    "version": "0.10.1",
+    "version": "0.11.0",
     "rows": [
       [
         "Input",
@@ -146,14 +208,14 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/nnunet-mlx/blob/v0.10.1/LICENSE). Model files have their own license terms.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/nnunet-mlx/blob/v0.11.0/LICENSE). Model files have their own license terms.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/nnunet-mlx/blob/v0.10.1/LICENSE). See [third-party notices](https://github.com/MedMLX/nnunet-mlx/blob/v0.10.1/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
+        "[Apache-2.0](https://github.com/MedMLX/nnunet-mlx/blob/v0.11.0/LICENSE). See [third-party notices](https://github.com/MedMLX/nnunet-mlx/blob/v0.11.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
       ]
     }
   },
   "siam": {
-    "version": "0.10.1",
+    "version": "0.11.0",
     "rows": [
       [
         "Input",
@@ -222,9 +284,9 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/nnunet-mlx/blob/v0.10.1/LICENSE). SIAM weights: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), by Valabregue et al., converted from the [original release](https://zenodo.org/records/17733431).",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/nnunet-mlx/blob/v0.11.0/LICENSE). SIAM weights: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), by Valabregue et al., converted from the [original release](https://zenodo.org/records/17733431).",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/nnunet-mlx/blob/v0.10.1/LICENSE). See [third-party notices](https://github.com/MedMLX/nnunet-mlx/blob/v0.10.1/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
+        "[Apache-2.0](https://github.com/MedMLX/nnunet-mlx/blob/v0.11.0/LICENSE). See [third-party notices](https://github.com/MedMLX/nnunet-mlx/blob/v0.11.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
       ]
     }
   },
@@ -641,7 +703,7 @@ export const modelCards = {
     }
   },
   "totalsegmentator-mlx": {
-    "version": "0.4.1",
+    "version": "0.4.2",
     "rows": [
       [
         "Input",
@@ -711,9 +773,9 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/totalsegmentator-mlx/blob/v0.4.1/LICENSE). Model files have their own license terms.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/totalsegmentator-mlx/blob/v0.4.2/LICENSE). Model files have their own license terms.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/totalsegmentator-mlx/blob/v0.4.1/LICENSE). See [third-party notices](https://github.com/MedMLX/totalsegmentator-mlx/blob/v0.4.1/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
+        "[Apache-2.0](https://github.com/MedMLX/totalsegmentator-mlx/blob/v0.4.2/LICENSE). See [third-party notices](https://github.com/MedMLX/totalsegmentator-mlx/blob/v0.4.2/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
       ]
     }
   },
@@ -1198,7 +1260,7 @@ export const modelCards = {
     }
   },
   "mlxradiomics": {
-    "version": "1.2.1",
+    "version": "1.3.0",
     "rows": [
       [
         "Input",
@@ -1212,9 +1274,9 @@ export const modelCards = {
       [
         "Output",
         {
-          "text": "Up to 190 intensity, texture and shape measurements as JSON and CSV, or one map per intensity or texture feature.",
+          "text": "Up to 200 intensity, texture and shape measurements as JSON and CSV, or one map per intensity or texture feature.",
           "sources": [
-            "`mlxradiomics.FEATURES` lists all 190 names, including all 116 non-deprecated",
+            "`mlxradiomics.FEATURES` lists all 200 names, including all 116 non-deprecated",
             "`features.json` (role `features`) and `features.csv` (role `features_table`)",
             "float32 NIfTI maps under `maps/`, zero outside the ROI"
           ]
@@ -1232,15 +1294,9 @@ export const modelCards = {
     ],
     "limitations": [
       {
-        "text": "Shape is measured over the whole region, without maps. Local intensity needs a 3D image.",
+        "text": "Shape, local intensity and moment invariants are measured over the whole region, without maps. Local intensity and moment invariants need a 3D image.",
         "sources": [
-          "Shape and local intensity are ROI-only; local intensity needs 3D input."
-        ]
-      },
-      {
-        "text": "The Simoncelli and Riesz filters are not available in this release.",
-        "sources": [
-          "| `Simoncelli` (alias `NonseparableWavelet`), `Riesz` | Recognized but cannot run on this release; see [Limits](#limits) |"
+          "Shape, local intensity and moment invariants are ROI-only; local intensity and moment invariants need 3D input."
         ]
       },
       {
@@ -1253,9 +1309,74 @@ export const modelCards = {
     "measurements": [],
     "weights": [],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/mlx-radiomics/blob/v1.2.1/LICENSE).",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/mlx-radiomics/blob/v1.3.0/LICENSE).",
       "sources": [
         "[Apache-2.0](https://github.com/MedMLX/mlx-radiomics/blob/main/LICENSE). See [third-party notices](https://github.com/MedMLX/mlx-radiomics/blob/main/THIRD_PARTY_NOTICES.md), including CC BY 4.0 attribution"
+      ]
+    }
+  },
+  "musclemap-mlx": {
+    "version": "0.3.1",
+    "rows": [
+      [
+        "Input",
+        {
+          "text": "A 3D MRI or CT scan saved as a NIfTI file.",
+          "sources": [
+            "One finite 3D MRI or CT in `.nii` or `.nii.gz`; the model is contrast-agnostic"
+          ]
+        }
+      ],
+      [
+        "Output",
+        {
+          "text": "One file marking 113 muscle and bone structures, aligned with the original scan.",
+          "sources": [
+            "113-label muscle and bone mask on the input grid"
+          ]
+        }
+      ]
+    ],
+    "limitations": [
+      {
+        "text": "Accuracy against manual segmentations was not measured.",
+        "sources": [
+          "Accuracy against manual segmentations was not measured."
+        ]
+      },
+      {
+        "text": "4D images are not supported.",
+        "sources": [
+          "4D images are rejected."
+        ]
+      },
+      {
+        "text": "Each slice chunk is normalized independently, so changing chunk size can change the mask.",
+        "sources": [
+          "each chunk is normalized independently, as upstream, so changing `chunk_size` can change the mask."
+        ]
+      }
+    ],
+    "measurements": [
+      {
+        "table": [{"model":"MuscleMap","weight":0,"peak":"0.5 GB","input":"543×543×568 whole-body CT, 1.5 mm"}],
+        "sources": [
+          "| `musclemap` | 105 MB | 0.5 GB | 543×543×568 whole-body CT, 1.5 mm |"
+        ]
+      }
+    ],
+    "weights": [
+      {
+        "name": "MuscleMap v1.4",
+        "url": "https://huggingface.co/MedMLX/musclemap-mlx",
+        "revision": "a798b3073e3b2c449987c13aa193626aaacc3092",
+        "size": "0.1 GB"
+      }
+    ],
+    "terms": {
+      "text": "Software: [MIT](https://github.com/MedMLX/musclemap-mlx/blob/v0.3.1/LICENSE). Model weights: MIT (Zenodo record 21929873).",
+      "sources": [
+        "[MIT](https://github.com/MedMLX/musclemap-mlx/blob/v0.3.1/LICENSE). See [upstream license](https://github.com/MedMLX/musclemap-mlx/blob/v0.3.1/UPSTREAM_LICENSE) and [third-party notices](https://github.com/MedMLX/musclemap-mlx/blob/v0.3.1/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms ([Zenodo record 21929873](https://zenodo.org/records/21929873), MIT)."
       ]
     }
   }

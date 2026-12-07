@@ -594,6 +594,39 @@ main:focus { outline: none; }
 .page-media .media-toggle { top: auto; right: 16px; bottom: 16px; }
 .page-media figcaption a { color: var(--secondary); }
 
+.hip-key { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; margin: 5px 0 10px; list-style: none; font-size: 0.8125rem; color: var(--secondary); }
+.hip-key li { display: inline-flex; align-items: center; gap: 6px; }
+.hip-key li::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--hip-color); }
+.hip-femur { --hip-color: rgb(232 218 186); }
+.hip-gluteus { --hip-color: rgb(202 114 152); }
+.hip-obturator { --hip-color: rgb(98 148 202); }
+.page-media:has([data-still-view]:not([hidden])) .turn-guidance { display: none; }
+
+.comparison-labels { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 0.875rem; font-weight: 600; }
+.comparison-stage { --comparison-position: 50%; position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 14px; background: var(--black); }
+.comparison-stage img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.comparison-original { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--comparison-position)) 0 0); }
+.comparison-divider { position: absolute; inset-block: 0; left: var(--comparison-position); width: 2px; transform: translateX(-50%); background: var(--white); pointer-events: none; }
+.comparison-divider::after {
+  content: '↔';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--black);
+  background: var(--white);
+  font-size: 1.25rem;
+  box-shadow: 0 1px 7px rgb(0 0 0 / 0.45);
+}
+.comparison-slider { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.comparison-stage:has(.comparison-slider:focus-visible) { outline: 2px solid var(--link); outline-offset: 4px; }
+.page-comparison figcaption { padding-right: 0; }
+
 .breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 24px; color: var(--muted); font-size: 0.875rem; }
 .breadcrumb a { color: var(--secondary); }
 

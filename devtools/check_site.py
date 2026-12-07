@@ -19,7 +19,6 @@ ROUTES = {
     "/models",
     "/models/mlx-reason-ct",
     "/get-started",
-    "/get-started/mlx-reason-ct",
     "/mcp",
     "/cli",
     "/python",

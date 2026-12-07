@@ -39,7 +39,6 @@ test('every runtime card exposes its reviewed source, limits and resource eviden
     const body = String(route(item.href.replace(/\/$/, '')).body);
     assert.match(body, /Model card/);
     assert.ok(body.includes(item.source), item.distribution);
-    if (item.slug === 'mlx-reason-ct') continue;
     assert.ok(body.includes(`medmlx run ${runExamples[item.slug].id} `), `${item.slug} run command`);
     const card = modelCards[item.slug];
     assert.equal(card.version, item.version);

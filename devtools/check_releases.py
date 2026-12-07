@@ -154,18 +154,11 @@ def load_catalog() -> tuple[
             "-e",
             """
 import { releases, pythonVersion, macosVersion, medmlxExamples, connectExamples } from './site/releases.js';
-import { models, additionalRuntimes, reportCommand, runExamples } from './site/models.js';
+import { additionalRuntimes, runExamples } from './site/models.js';
 import { modelCards } from './site/model-cards.js';
 import { mcpExamples } from './site/mcp.js';
 import { developerExamples, developerReference } from './site/developer.js';
-const runtimes = [...models, ...additionalRuntimes];
-// The Reason-CT command form can add every optional report flag.
-const formCommands = {
-  'mlx-reason-ct': [reportCommand({
-    image_path: 'ct.nii.gz', weights_path: 'models', output_dir: 'outputs',
-    anatomy_region: 'abdomen', prompt: 'Describe the CT.', enable_thinking: true,
-  })],
-};
+const runtimes = [...additionalRuntimes];
 // Cards are keyed by catalog slug. A package with several pages (nnU-Net and SIAM)
 // has one card per page, all checked against the same tagged README.
 const cards = {};
@@ -207,7 +200,7 @@ console.log(JSON.stringify({
     .map(({ url, revision, size }) => ({ url, revision, size }))),
   packages: [{ distribution: 'medmlx', package: 'https://pypi.org/project/medmlx/' },
     ...new Map(runtimes.map(runtime => [runtime.distribution,
-      { distribution: runtime.distribution, package: runtime.links?.package || runtime.package }])).values()],
+      { distribution: runtime.distribution, package: runtime.package }])).values()],
   examples: [
     ...medmlxExamples,
     ...connectExamples,
@@ -220,26 +213,13 @@ console.log(JSON.stringify({
       return [`uv tool install --python ${pythonVersion} "medmlx[${run.extras}]"`, ...(run.before || [])]
         .map(command => ({ distribution: runtime.distribution, path: 'README.md', command }));
     }),
-    ...models.flatMap(model => Object.entries(model.commands).map(([step, command]) => ({
-      distribution: model.distribution, path: step === 'install' ? 'README.md' : 'docs/usage.md', command,
-    }))),
   ],
   references: [{ distribution: 'medmlx', script: 'medmlx', module: 'medmlx', ...developerReference }],
   runs: additionalRuntimes.map(runtime => {
     const run = runExamples[runtime.slug];
     return { distribution: run.package || runtime.distribution, docs: run.docs ? [run.docs] : [], id: run.id, args: run.args };
   }),
-  models: models.map(model => ({
-    distribution: model.distribution,
-    weights: model.links.weights,
-    weightsSize: model.resourceSizes.weights,
-    peakMemory: model.resourceSizes.peakMemory,
-    download: model.commands.download,
-    commands: [
-      ...Object.entries(model.commands).filter(([step]) => step !== 'install').map(([, command]) => command),
-      ...(formCommands[model.slug] || []),
-    ],
-  })),
+  models: [],
 }));
 """,
         ],

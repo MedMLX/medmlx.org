@@ -85,7 +85,8 @@ Vision-language card, recorded in `medsam-slice-run.json`; and
 `docs/example-abdomen.png`, flipped vertically because that figure shows
 posterior at the top (the film's `prompt.webp` is flipped the same way, as
 recorded in `sources.json`); and `segresnet-axial.webp`, the labeled axial panel of
-segresnet-mlx `docs/example.png` at commit `02cc3c9a535a`. `kidney`, `brain`, `xray` and `pet`
+segresnet-mlx `docs/example.png` at commit `02cc3c9a535a`; and `musclemap-panel.webp`,
+the 3D surface and axial hip panels of musclemap-mlx `v0.3.1` `docs/example.png`. `kidney`, `brain`, `xray` and `pet`
 are the film panels. Figure crops carry the documentation-panel black
 level and saturation. All come from `docs/hero/render_featured.py`; the film
 keeps its own panels.
@@ -121,6 +122,33 @@ as the viewer drags. Labels are translucent fills with solid outlines in the sha
 palette (`docs/hero/anatomy.py`); lungs, bone and muscle are filled lightly.
 `docs/hero/render_slice_stacks.py` renders each from a saved label map and writes
 `<stack>-run.json`. The model pages' other loops can be dragged to scrub as well.
+
+## Comparison views
+
+`docs/hero/render_comparisons.py` renders each pair on the same display grid.
+
+- LesionDiffusion uses the left kidney of KiTS23 case 00141 on a 160 × 160 × 128
+  RAS crop at 1 mm with origin (−353, −311, −187) mm. Version 0.4.1 drew a
+  slightly lobulated lesion in a 23 × 20 × 19 mm box centered at voxel
+  (66, 61, 58) with DPM-Solver++ 2M, 48 mask steps, and seed 17. It inpainted
+  the mask with 80 steps and `output_region="lesion"`. Both images show axial
+  slice 58 with a −160 to 240 HU window and display crop (16, 29, 144, 125).
+- FlexibleUNet compares Kvasir-Instrument frame `ckcu8ty6z00003b5yzfaezbs5`
+  with the saved instrument prediction. The crop excludes the scope’s
+  on-screen text. The yellow fill and outline both follow the predicted mask.
+- SAM 3 compares an AMOS22 abdominal CT slice against the predicted liver mask
+  from `sam3-mlx/docs/showcase.png` on a shared 960 × 720 canvas.
+- NV-Segment-CT (`featured-vista3d.webp`) and MedGemma (`featured-medgemma.webp`)
+  frame the documentation outputs from `mlx-segment-ct/docs/showcase.webp` and
+  `med-vlm-mlx/docs/example.png` on the same 960 × 720 black canvas.
+
+## MuscleMap views
+
+`docs/hero/render_musclemap_views.py` uses one musclemap-mlx 0.3.1 output for
+the neck-to-thigh portion of autoPET-III-Lite case fdg_0117d7f11f on a 1.5 mm
+RAS grid. The turntable uses the `spin` renderer. The `hip` renderer shows
+canonical axial slice 69 with the femurs, gluteus maximus and obturator
+internus in the same palette as the turntable.
 
 See [credits.html](credits.html) for source-image attribution and terms.
 Media is not covered by the website's Apache-2.0 code license.

@@ -1,6 +1,6 @@
 // Page markup, routes and page metadata. This module has no DOM access, so the
 // exporter can prerender every route and app.js can render the same markup.
-import { models, additionalRuntimes, reportCommand, runCommand, runExamples } from './models.js';
+import { additionalRuntimes, runCommand, runExamples } from './models.js';
 import { modelCards } from './model-cards.js';
 import {
   medmlxInstallCommand, medmlxProjectCommand, medmlxRunCommand, medmlxServeCommand, medmlxSetupCommand,
@@ -219,13 +219,7 @@ function installAll(id) {
 
 // Keep recognizable entry points first in both the homepage and catalog.
 const featuredNames = ['nnU-Net', 'TotalSegmentator', 'MedSAM2', 'BiomedParse'];
-export const catalog = [
-  ...models.map(model => ({
-    name: model.name, task: model.task, description: model.description, distribution: model.distribution,
-    install: model.commands.install, package: model.links.package,
-  })),
-  ...additionalRuntimes,
-].map(item => {
+export const catalog = additionalRuntimes.map(item => {
   const { repository, version } = releases[item.distribution];
   return {
     slug: item.distribution, ...item, version, href: `/models/${item.slug || item.distribution}/`, internal: true,
@@ -251,17 +245,42 @@ const breakable = name => name.split(/(?<=[a-z])(?=[A-Z][a-z])/).flatMap((part, 
 // Task cards that loop a saved model run; each has <name>.mp4, <name>-poster.webp and <name>-run.json.
 const taskLoops = { Segmentation: 'abdomen-scroll', Detection: 'nodule-scroll', Generation: 'generation-grid', 'Vision-language': 'vision-attention', 'Quantitative imaging': 'radiomics-features', 'Feature extraction': 'feature-scroll' };
 export const pauseIcon = html`<svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M3 2h3v10H3zm5 0h3v10H8z"/></svg>`;
-// Model pages lead with that model's own output: a saved run that loops, or a
-// panel from its documentation figure. Sources are on the credits page. Models
-// without a figure that shows their output have no panel.
+// Model pages lead with saved outputs or panels from their documentation.
+// Sources are on the credits page.
 const modelMedia = {
   'nnunet-mlx': { image: 'featured-liver' }, 'totalsegmentator-mlx': { spin: 'totalseg-spin', slices: 'totalseg-slices' },
+  'musclemap-mlx': { spin: 'musclemap-spin', hip: 'musclemap-hip', resumeAfterScrub: true },
+  'mlx-segment-ct': { image: 'featured-vista3d' },
   'medsam2-mlx': { slices: 'medsam2-slices' }, 'biomedparse-mlx': { image: 'featured-prompt' },
+  'sam3-mlx': {
+    comparison: {
+      original: 'Abdominal CT',
+      output: 'Prompt: “liver”',
+      originalAlt: 'Axial abdominal CT slice from AMOS22',
+      outputAlt: 'The same CT slice with the SAM 3 predicted liver mask',
+    },
+  },
   'segresnet-mlx': { image: 'featured-segresnet' }, 'unest-mlx': { image: 'featured-kidney' },
   'swin-unetr-mlx': { loop: 'abdomen-scroll' }, 'synthseg-mlx': { image: 'featured-brain' },
   'flexray-mlx': { image: 'featured-xray' }, 'lung-nodule-mlx': { loop: 'nodule-scroll' },
+  'flexible-unet-mlx': {
+    comparison: {
+      original: 'Endoscopy frame',
+      output: 'Instrument mask',
+      originalAlt: 'Endoscopy frame with a surgical instrument',
+      outputAlt: 'The same frame with the predicted instrument mask in yellow',
+    },
+  },
+  'lesiondiffusion-mlx': {
+    comparison: {
+      original: 'Original CT',
+      output: 'Synthetic lesion',
+      originalAlt: 'Original axial CT slice',
+      outputAlt: 'The same CT slice with a synthetic lesion in the left kidney',
+    },
+  },
   'fdg-pet-ct-mlx': { image: 'featured-pet' }, 'mlx-generate-ctmr': { loop: 'generation-grid' },
-  'mlx-reason-ct': { loop: 'vision-attention' },
+  'mlx-reason-ct': { loop: 'vision-attention' }, 'med-vlm-mlx': { image: 'featured-medgemma' },
   'radimagenet-mlx': { loop: 'feature-scroll' }, mlxradiomics: { loop: 'radiomics-features' }, siam: { spin: 'siam-spin', slices: 'siam-slices' },
 };
 export const playIcon = html`<svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M4 2l8 5-8 5z"/></svg>`;
@@ -270,12 +289,27 @@ export const playIcon = html`<svg width="12" height="12" viewBox="0 0 14 14" fil
 function pageMedia({ slug, distribution, name }) {
   const media = modelMedia[slug];
   if (!media) return '';
+  if (media.comparison) {
+    const { original, output, originalAlt, outputAlt } = media.comparison;
+    return html`<figure class="page-media page-comparison">
+      <div class="comparison-labels" aria-hidden="true"><span>${original}</span><span>${output}</span></div>
+      <div class="comparison-stage">
+        <img src="/assets/hero/${slug}-output.webp" alt="${outputAlt}" width="960" height="720">
+        <img class="comparison-original" src="/assets/hero/${slug}-original.webp" alt="${originalAlt}" width="960" height="720">
+        <span class="comparison-divider" aria-hidden="true"></span>
+        <input type="range" class="comparison-slider" data-comparison-slider min="0" max="100" value="50"
+          aria-label="Compare ${original} and ${output}">
+      </div>
+      <figcaption><span>Drag to compare.</span> <a href="/assets/hero/credits.html">Image credits</a></figcaption>
+    </figure>`;
+  }
   const source = slug === distribution ? distribution : `${name} in ${distribution}`;
   // Interactive views: a turntable that dragging turns, and a slice stack that dragging
   // scrolls. Each is a video whose frames are angles or slices.
   const scrub = (mode, asset, hidden) => html`
       <div class="page-media-visual scrub" data-scrub="${mode}" data-fps="${mode === 'turn' ? 30 : 24}"
         data-rate="${mode === 'slices' && media.rate ? media.rate : 1}" tabindex="0" role="img"
+        ${mode === 'turn' && media.resumeAfterScrub ? html`data-resume-after-scrub` : ''}
         ${hidden ? html`hidden` : ''}
         aria-label="${name} ${mode === 'turn' ? 'surfaces from a real segmentation. Drag, or use the arrow keys, to rotate.'
           : 'output over its scan, slice by slice. Drag up or down, or use the arrow keys, to move through the slices.'}">
@@ -284,17 +318,27 @@ function pageMedia({ slug, distribution, name }) {
       </div>`;
   const playbackButton = html`<button class="media-toggle" type="button" data-media-toggle aria-label="Pause ${name} output animation" hidden>${pauseIcon}</button>`;
   if (media.spin || media.slices) {
-    const both = media.spin && media.slices;
+    const secondView = media.hip ? 'hip' : media.slices ? 'slices' : '';
     return html`<figure class="page-media">
       ${media.spin ? scrub('turn', media.spin, false) : ''}
       ${media.slices ? scrub('slices', media.slices, Boolean(media.spin)) : ''}
+      ${media.hip ? html`<div data-still-view="hip" hidden>
+        <img class="page-media-visual" src="/assets/hero/${media.hip}.webp" width="960" height="720" alt="Axial hip CT with MuscleMap labels over both femurs and pelvic muscles">
+        <ul class="hip-key" aria-label="Hip CT labels">
+          <li class="hip-femur">Femur</li>
+          <li class="hip-gluteus">Gluteus maximus</li>
+          <li class="hip-obturator">Obturator internus</li>
+        </ul>
+      </div>` : ''}
       ${playbackButton}
       <figcaption>
-        ${both ? html`<span class="view-switch" role="group" aria-label="View">
+        ${media.spin && secondView ? html`<span class="view-switch" role="group" aria-label="View">
           <button type="button" data-view="turn" aria-pressed="true">3D</button>
-          <button type="button" data-view="slices" aria-pressed="false">Slices</button>
+          <button type="button" data-view="${secondView}" aria-pressed="false">${media.hip ? 'Hip CT' : 'Slices'}</button>
         </span>` : ''}
-        <span>Output from ${source}. ${both ? 'Drag to explore.' : media.spin ? 'Drag to rotate.' : 'Drag up or down through the slices.'}</span>
+        ${media.hip
+          ? html`<span class="turn-guidance">Drag to rotate.</span>`
+          : html`<span>Output from ${source}. ${media.spin && secondView ? 'Drag to explore.' : media.spin ? 'Drag to rotate.' : 'Drag up or down through the slices.'}</span>`}
         <a href="/assets/hero/credits.html">Image credits</a>
       </figcaption>
     </figure>`;
@@ -556,55 +600,6 @@ function communityPage() {
     </div>`;
 }
 
-/** Render one published model's commands, requirements, limits, and resources. */
-function modelPage(model) {
-  const { links } = model;
-  const { version, repository } = releases[model.distribution];
-  const guide = model.slug === 'mlx-reason-ct' ? '/get-started/mlx-reason-ct/' : '/get-started/';
-  return html`
-    <section class="container page-head${modelMedia[model.slug] ? ' with-media' : ''}">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="/models/" data-route>Models</a> <span aria-hidden="true">/</span>
-        <a href="/models/?task=${encodeURIComponent(model.task)}" data-route>${model.task}</a> <span aria-hidden="true">/</span>
-        <span aria-current="page">${model.name}</span>
-      </nav>
-      <div class="page-head-copy">
-        <h1>${model.name}</h1>
-        <p class="lead">${model.summary}</p>
-        <p class="meta">Model card · Version <a href="https://github.com/${repository}/tree/v${version}">${version}</a> · <a href="https://github.com/${repository}/releases/latest">Latest release</a> · Based on <a href="${model.upstream.url}">${model.upstream.name}</a></p>
-        <div class="actions">
-          <a class="button" href="${guide}" data-route>Get started</a>
-          <a class="button secondary" href="https://github.com/${repository}/tree/v${version}">GitHub repository</a>
-        </div>
-      </div>
-      ${pageMedia(model)}
-    </section>
-
-    <div class="container page-body">
-      <div class="detail-grid">
-        <section class="detail-section">
-          <h2>What you need</h2>
-          ${specList(model.requirements)}
-        </section>
-        <section class="detail-section">
-          <h2>What you get</h2>
-          <p>A written report about the scan, or an answer to your question. When reasoning is enabled, the result also includes the model’s reasoning.</p>
-          <h2>Before you run</h2>
-          ${model.limitations.map(text => html`<p>${text}</p>`)}
-        </section>
-      </div>
-
-
-      <section class="detail-section">
-        <h2>Resources</h2>
-        <ul class="resource-list">
-          <li><a href="https://github.com/${repository}/tree/v${version}">Developer documentation on GitHub</a></li>
-          <li><a href="${links.weights}">Model files on Hugging Face</a></li>
-        </ul>
-      </section>
-    </div>`;
-}
-
 /** Render the general setup guide and links to runtime instructions. */
 function gettingStartedPage() {
   return html`
@@ -660,45 +655,6 @@ function gettingStartedPage() {
         </ul>
         <p class="link-row"><a href="/models/" data-route>Browse all models and tools</a></p>
       </section>
-    </div>`;
-}
-
-/** Render the Reason-CT guide and its local shell-command builder. */
-function reasonCtStartedPage() {
-  const model = models[0];
-  return html`
-    <section class="container page-head">
-      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/models/mlx-reason-ct/" data-route>MLX-Reason-CT</a> <span aria-hidden="true">/</span> <span aria-current="page">Get started</span></nav>
-      <h1>Get started with ${model.name}</h1>
-      <p class="lead">Generate a report or ask a question about a chest or abdomen CT. The commands run locally, and this page never reads your scan.</p>
-    </section>
-
-    <div class="container page-body">
-      <ol class="steps">
-        <li>
-          <h2>Install</h2>
-          <p>Requires ${platformRequirement}, Python ${pythonVersion} and <a href="https://docs.astral.sh/uv/">uv</a>. Create an environment and install the MLX-Reason-CT runtime.</p>
-          ${terminal('install-command', 'Install', model.commands.install)}
-        </li>
-        <li>
-          <h2>Download the weights</h2>
-          <p>The pinned revision is ${model.resourceSizes.weights}. A run peaks at ${model.resourceSizes.peakMemory} of MLX memory, plus what preprocessing uses.</p>
-          ${terminal('download-command', 'Download', model.commands.download)}
-        </li>
-        <li>
-          <h2>Prepare the CT</h2>
-          <p>Use one 3D CT volume in NIfTI format (<code>.nii</code> or <code>.nii.gz</code>) with Hounsfield unit values and valid spatial geometry.</p>
-          ${model.limitations.map(text => html`<p>${text}</p>`)}
-        </li>
-        <li>
-          <h2>Generate a report</h2>
-          <p>Run this in the directory that holds the CT and the model directory, with the environment active. Relative paths resolve there.</p>
-          ${terminal('report-command', 'Report', model.commands.report)}
-          <p>For an abdomen CT add <code>--anatomy-region=abdomen</code>. To ask a question instead of getting a structured report, add <code>--prompt='your question'</code>. Add <code>--enable-thinking</code> to save the reasoning to <code>model_response.json</code>.</p>
-          <p class="note">Each run writes <code>report.txt</code>, <code>model_response.json</code> and <code>run.json</code>.
-            The <a href="${model.links.package}">package page</a> covers the Python API and other options.</p>
-        </li>
-      </ol>
     </div>`;
 }
 
@@ -1078,8 +1034,8 @@ function summary(text, limit = 158) {
 
 /**
  * Resolve a pathname (without its trailing slash) to the page's markup and
- * metadata, or the not-found page. Paths of real pages are canonical with a
- * trailing slash, as GitHub Pages serves their folders.
+ * metadata, or the not-found page. Canonical URLs end in a slash to match
+ * the directory indexes served by Cloudflare.
  */
 export function route(path, search = '') {
   const page = (canonical, title, description, body, data = []) => ({
@@ -1104,10 +1060,6 @@ export function route(path, search = '') {
     return page('/get-started/', 'Get started', `Install MedMLX with one command, then run medical imaging models on your Mac with Python ${pythonVersion} and uv. Includes the MCP server for AI agents.`,
       gettingStartedPage(), [breadcrumbs([['Get started', '/get-started/']])]);
   }
-  if (path === '/get-started/mlx-reason-ct') {
-    return page('/get-started/mlx-reason-ct/', 'Get started with MLX-Reason-CT', 'Generate a report or ask a question about a chest or abdomen CT with MLX-Reason-CT on your Mac. Install, download the weights and build the command.',
-      reasonCtStartedPage(), [breadcrumbs([['Models', '/models/'], ['MLX-Reason-CT', '/models/mlx-reason-ct/'], ['Get started', '/get-started/mlx-reason-ct/']])]);
-  }
   if (path === '/mcp') {
     return page('/mcp/', 'MCP guide', 'Connect an AI agent to MedMLX through its MCP server: install, connect Codex or another stdio client, run models as jobs, and the tool reference.',
       mcpPage(), [breadcrumbs([['MCP guide', '/mcp/']])]);
@@ -1130,9 +1082,8 @@ export function route(path, search = '') {
   }
   const item = catalog.find(entry => path === entry.href.slice(0, -1));
   if (item) {
-    const model = models.find(entry => entry.slug === item.slug);
     return page(item.href, `${item.name} on Apple Silicon`, `${item.description} Runs on device with MLX on Apple Silicon.`,
-      model ? modelPage(model) : runtimePage(item), [breadcrumbs([
+      runtimePage(item), [breadcrumbs([
         ['Models', '/models/'], [item.task, `/models/?task=${encodeURIComponent(item.task)}`], [item.name, item.href],
       ]), runtimeData(item)]);
   }
@@ -1140,5 +1091,5 @@ export function route(path, search = '') {
 }
 
 /** Every page the exporter writes, by canonical path. */
-export const routes = ['/', '/models/', '/get-started/', '/get-started/mlx-reason-ct/', '/mcp/', '/cli/', '/python/', '/about/', '/community/',
+export const routes = ['/', '/models/', '/get-started/', '/mcp/', '/cli/', '/python/', '/about/', '/community/',
   ...catalog.map(item => item.href)];

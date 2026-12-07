@@ -24,21 +24,30 @@ function filterCatalog({ updateQuery = false } = {}) {
   if (!search) return;
   const task = document.querySelector('input[name="task"]:checked')?.value || '';
   const query = search.value.trim().toLowerCase();
-  // A package can have several entries (nnU-Net and SIAM), so count distinct packages.
+  // A package can have several entries (nnU-Net and SIAM), so show distinct packages and visible models.
   const packages = new Set();
+  let visibleModels = 0;
   for (const group of document.querySelectorAll('.catalog-group')) {
     const groupPackages = new Set();
+    let groupModels = 0;
     for (const item of group.querySelectorAll('.catalog-item')) {
       const visible = (!task || group.dataset.task === task) && item.dataset.search.includes(query);
       item.hidden = !visible;
-      if (visible) groupPackages.add(item.dataset.package);
+      if (visible) {
+        groupPackages.add(item.dataset.package);
+        groupModels += 1;
+      }
     }
-    group.hidden = groupPackages.size === 0;
-    group.querySelector('.catalog-count').textContent = groupPackages.size;
+    group.hidden = groupModels === 0;
+    group.querySelector('.catalog-count').textContent = groupModels;
     groupPackages.forEach(name => packages.add(name));
+    visibleModels += groupModels;
   }
   const count = packages.size;
-  document.querySelector('#catalog-status').textContent = `${count} ${count === 1 ? 'package' : 'packages'}`;
+  const packageLabel = `${count} ${count === 1 ? 'package' : 'packages'}`;
+  document.querySelector('#catalog-status').textContent = visibleModels > count
+    ? `${packageLabel} · ${visibleModels} models`
+    : packageLabel;
   document.querySelector('#catalog-empty').hidden = count !== 0;
   if (updateQuery) {
     const parameters = new URLSearchParams(location.search);
@@ -171,9 +180,9 @@ function setupSeekableVideo(video, onSourceReady) {
 
 /**
  * Interactive model views. A turntable is a looping video, one angle per frame; a
- * slice stack is a video that runs down the slices and back up. Each plays while on
- * screen, and dragging or the arrow keys move it frame by frame, which stops the
- * playback. Reduced motion and data saving keep the poster until someone drags.
+ * slice stack is a video that runs down the slices and back up. Dragging and the
+ * arrow keys seek frame by frame. Views can resume when inspection ends.
+ * Reduced motion and data saving keep the poster until someone scrubs.
  * A view switch shows one view of a figure at a time.
  */
 function setupScrubs() {
@@ -187,10 +196,12 @@ function setupScrubs() {
     const slices = view.dataset.scrub === 'slices';
     const toggle = view.parentElement.querySelector('[data-media-toggle]');
     const turn = view.dataset.scrub === 'turn';
+    const resumeAfterScrub = view.hasAttribute('data-resume-after-scrub');
     const fps = Number(view.dataset.fps);
-    let touched = false;
+    let userPaused = false;
     let visible = false;
     let drag = null;
+    let keyboardIdleTimer = 0;
     let pendingPosition = null;
     const { load, dispose } = setupSeekableVideo(video, () => {
       video.addEventListener('loadedmetadata', onMetadata, { once: true });
@@ -207,8 +218,10 @@ function setupScrubs() {
       return !slices || frame < n ? frame : 2 * (n - 1) - frame;
     };
     const play = () => video.play().catch(error => {
-      if (error.name === 'NotAllowedError') stop();
-      else if (error.name !== 'AbortError') throw error;
+      if (error.name === 'NotAllowedError') {
+        userPaused = true;
+        sync();
+      } else if (error.name !== 'AbortError') throw error;
     });
     let frameCallback = 0;
     const seek = time => {
@@ -221,7 +234,7 @@ function setupScrubs() {
       video.currentTime = time;
       const holdPresentedFrame = (_, { mediaTime }) => {
         frameCallback = 0;
-        if (!touched || video.paused) return;
+        if (video.paused) return;
         if (video.seeking || Math.abs(mediaTime - video.currentTime) > 1 / fps) {
           frameCallback = video.requestVideoFrameCallback(holdPresentedFrame);
         } else {
@@ -251,12 +264,14 @@ function setupScrubs() {
       const still = motion.matches || navigator.connection?.saveData;
       if (toggle && !view.hidden) {
         toggle.hidden = Boolean(still);
-        toggle.setAttribute('aria-label', toggle.getAttribute('aria-label').replace(/^(Play|Pause)/, touched ? 'Play' : 'Pause'));
-        toggle.innerHTML = touched ? playIcon : pauseIcon;
+        toggle.setAttribute('aria-label', toggle.getAttribute('aria-label').replace(/^(Play|Pause)/, userPaused ? 'Play' : 'Pause'));
+        toggle.innerHTML = userPaused ? playIcon : pauseIcon;
       }
-      if (visible && !view.hidden && !touched && !still && !document.hidden) {
+      if (visible && !view.hidden && !userPaused && !drag && !keyboardIdleTimer && !still && !document.hidden) {
         load();
         if (video.hasAttribute('src')) {
+          video.cancelVideoFrameCallback(frameCallback);
+          frameCallback = 0;
           // The view's default playback speed; dragging is unaffected.
           video.playbackRate = Number(view.dataset.rate) || 1;
           play();
@@ -270,17 +285,16 @@ function setupScrubs() {
       sync();
     };
     const onToggle = () => {
-      if (!view.hidden) { touched = !touched; sync(); }
+      if (!view.hidden) { userPaused = !userPaused; sync(); }
     };
     if (toggle) toggle.addEventListener('click', onToggle);
     syncs.set(view, sync);
-    const stop = () => { touched = true; sync(); };
     const down = event => {
       if (drag) return;
-      const wasPaused = touched;
-      stop();
+      drag = { x: event.clientX, y: event.clientY, frame: current(), id: event.pointerId, wasPaused: userPaused, moved: false };
+      if (!resumeAfterScrub) userPaused = true;
+      sync();
       load();
-      drag = { x: event.clientX, y: event.clientY, frame: current(), id: event.pointerId, wasPaused, moved: false };
       view.setPointerCapture(event.pointerId);
       view.classList.add('dragging');
     };
@@ -302,10 +316,11 @@ function setupScrubs() {
     };
     const up = event => {
       if (!drag || event.pointerId !== drag.id) return;
-      // A second tap restarts playback. A drag or canceled touch leaves the frame held.
-      if (event.type === 'pointerup' && drag.wasPaused && !drag.moved) onToggle();
+      const resumeOnTap = event.type === 'pointerup' && !resumeAfterScrub && drag.wasPaused && !drag.moved;
       drag = null;
       view.classList.remove('dragging');
+      if (resumeOnTap) onToggle();
+      else if (resumeAfterScrub) sync();
     };
     const key = event => {
       const forward = turn ? ['ArrowLeft'] : ['ArrowRight', 'ArrowDown'];
@@ -313,7 +328,17 @@ function setupScrubs() {
       const step = forward.includes(event.key) ? 1 : back.includes(event.key) ? -1 : 0;
       if (!step) return;
       event.preventDefault();
-      stop();
+      if (resumeAfterScrub) {
+        // Hold the selected frame between repeated arrow presses.
+        clearTimeout(keyboardIdleTimer);
+        keyboardIdleTimer = setTimeout(() => {
+          keyboardIdleTimer = 0;
+          sync();
+        }, 700);
+      } else {
+        userPaused = true;
+      }
+      sync();
       const offset = step * (turn ? 3 : 1);
       const base = current();
       show(pendingPosition?.position ?? (() => base), (pendingPosition?.offset ?? 0) + offset);
@@ -336,6 +361,7 @@ function setupScrubs() {
       document.removeEventListener('visibilitychange', sync);
       video.removeEventListener('loadedmetadata', onMetadata);
       video.cancelVideoFrameCallback(frameCallback);
+      clearTimeout(keyboardIdleTimer);
       if (toggle) toggle.removeEventListener('click', onToggle);
       dispose();
     });
@@ -350,6 +376,11 @@ function setupScrubs() {
     for (const view of figure.querySelectorAll('[data-scrub]')) {
       view.hidden = view.dataset.scrub !== button.dataset.view;
       syncs.get(view)();
+    }
+    const still = figure.querySelector('[data-still-view]');
+    if (still) {
+      still.hidden = still.dataset.stillView !== button.dataset.view;
+      if (!still.hidden) figure.querySelector('[data-media-toggle]').hidden = true;
     }
   };
   document.addEventListener('click', onSwitch);
@@ -615,6 +646,10 @@ document.addEventListener('keydown', event => {
 
 document.addEventListener('input', event => {
   if (event.target.id === 'model-search') filterCatalog({ updateQuery: true });
+  if (event.target.matches('[data-comparison-slider]')) {
+    // Keep the wipe aligned with the native range control for touch and keyboard input.
+    event.target.parentElement.style.setProperty('--comparison-position', `${event.target.valueAsNumber}%`);
+  }
 });
 
 document.addEventListener('change', event => {

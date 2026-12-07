@@ -6,8 +6,9 @@ import { PNG } from 'pngjs';
 import { Builder, By } from 'selenium-webdriver';
 import chrome from 'selenium-webdriver/chrome.js';
 
+// Headless Chrome's hardware compositor can capture the previous frame after a seek.
 const driver = await new Builder().disableEnvironmentOverrides().forBrowser('chrome')
-  .setChromeOptions(new chrome.Options().addArguments('--headless=new')).build();
+  .setChromeOptions(new chrome.Options().addArguments('--headless=new', '--disable-gpu')).build();
 try {
   const url = process.env.FILM_URL || 'https://medmlx.org/';
   console.log('Headless Chrome', (await driver.getCapabilities()).get('browserVersion'), url);

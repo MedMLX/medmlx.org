@@ -5,10 +5,10 @@ export const pythonVersion = '3.13';
 export const macosVersion = '14.0';
 export const platformRequirement = `macOS ${macosVersion} or later on Apple Silicon`;
 export const releases = {
-  medmlx: { version: '0.11.0', repository: 'MedMLX/medmlx' },
+  medmlx: { version: '0.13.0', repository: 'MedMLX/medmlx' },
   'mlx-reason-ct': { version: '0.9.1', repository: 'MedMLX/mlx-reason-ct' },
   'fdg-pet-ct-mlx': { version: '0.5.1', repository: 'MedMLX/fdg-pet-ct-mlx' },
-  'nnunet-mlx': { version: '0.10.1', repository: 'MedMLX/nnunet-mlx' },
+  'nnunet-mlx': { version: '0.11.0', repository: 'MedMLX/nnunet-mlx' },
   'mlx-segment-ct': { version: '0.4.2', repository: 'MedMLX/mlx-segment-ct' },
   'segresnet-mlx': { version: '0.6.1', repository: 'MedMLX/segresnet-mlx' },
   'unest-mlx': { version: '0.4.1', repository: 'MedMLX/unest-mlx' },
@@ -16,7 +16,8 @@ export const releases = {
   'medsam2-mlx': { version: '0.5.1', repository: 'MedMLX/medsam2-mlx' },
   'sam3-mlx': { version: '0.4.2', repository: 'MedMLX/sam3-mlx' },
   'biomedparse-mlx': { version: '0.3.1', repository: 'MedMLX/biomedparse-mlx' },
-  'totalsegmentator-mlx': { version: '0.4.1', repository: 'MedMLX/totalsegmentator-mlx' },
+  'totalsegmentator-mlx': { version: '0.4.2', repository: 'MedMLX/totalsegmentator-mlx' },
+  'musclemap-mlx': { version: '0.3.1', repository: 'MedMLX/musclemap-mlx' },
   'synthseg-mlx': { version: '0.5.1', repository: 'MedMLX/synthseg-mlx' },
   'flexray-mlx': { version: '0.3.2', repository: 'MedMLX/flexray-mlx' },
   'flexible-unet-mlx': { version: '0.4.1', repository: 'MedMLX/flexible-unet-mlx' },
@@ -25,7 +26,7 @@ export const releases = {
   'lesiondiffusion-mlx': { version: '0.4.1', repository: 'MedMLX/lesiondiffusion-mlx' },
   'med-vlm-mlx': { version: '0.4.0', repository: 'MedMLX/med-vlm-mlx' },
   'radimagenet-mlx': { version: '0.4.2', repository: 'MedMLX/radimagenet-mlx' },
-  mlxradiomics: { version: '1.2.1', repository: 'MedMLX/mlx-radiomics' },
+  mlxradiomics: { version: '1.3.0', repository: 'MedMLX/mlx-radiomics' },
 };
 
 // From uv's installation docs; uv is not a reviewed MedMLX release.
