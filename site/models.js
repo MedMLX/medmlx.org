@@ -20,7 +20,7 @@ export const additionalRuntimes = [
     },
     request: 'https://github.com/MedMLX/.github/issues/2',
   },
-  { name: 'NV-Segment-CT', distribution: 'mlx-segment-ct', task: 'Segmentation', description: 'Automatic and prompted 3D CT segmentation with NVIDIA VISTA-3D.' },
+  { name: 'MLX-Segment-CT', distribution: 'mlx-segment-ct', task: 'Segmentation', description: 'Automatic and prompted 3D CT segmentation with NVIDIA NV-Segment-CT (VISTA-3D).' },
   { name: 'SegResNet', distribution: 'segresnet-mlx', task: 'Segmentation', description: 'Segmentation of renal arteries, veins, ureters, tumors and kidney tissue from three-phase CT.' },
   { name: 'UNesT', distribution: 'unest-mlx', task: 'Segmentation', description: 'Kidney cortex, medulla and collecting system segmentation in contrast-enhanced CT.' },
   { name: 'SwinUNETR', distribution: 'swin-unetr-mlx', task: 'Segmentation', description: 'Organ segmentation in abdominal CT.' },
@@ -33,7 +33,7 @@ export const additionalRuntimes = [
   { name: 'FleXray', distribution: 'flexray-mlx', task: 'Segmentation', description: 'Radiograph segmentation.' },
   { name: 'FlexibleUNet', distribution: 'flexible-unet-mlx', task: 'Segmentation', description: 'Identify surgical instruments in endoscopy images.' },
   { name: 'RetinaNet', distribution: 'lung-nodule-mlx', task: 'Detection', description: 'MONAI RetinaNet lung nodule detection in 3D chest CT.' },
-  { name: 'NV-Generate', distribution: 'mlx-generate-ctmr', task: 'Generation', description: 'Synthetic 3D CT and MRI generation with NVIDIA NV-Generate (MAISI).' },
+  { name: 'MLX-Generate-CTMR', distribution: 'mlx-generate-ctmr', task: 'Generation', description: 'Synthetic 3D CT and MRI generation with NVIDIA NV-Generate (MAISI).' },
   { name: 'LesionDiffusion', distribution: 'lesiondiffusion-mlx', task: 'Generation', description: 'Synthetic lesions in CT, with control of organ, size, placement and phenotype.' },
   { name: 'MedGemma', distribution: 'med-vlm-mlx', task: 'Vision-language', description: 'Ask questions about medical images and receive written responses on your Mac.' },
   { name: 'Radiomics', distribution: 'mlxradiomics', task: 'Quantitative imaging', description: 'Measure intensity, texture and shape in a region, with voxel maps of intensity and texture.' },
@@ -78,7 +78,7 @@ export const runExamples = {
   'mlx-segment-ct': {
     id: 'mlx-segment-ct', extras: 'segment,mcp',
     args: 'image_path=ct.nii.gz output_dir=segment-ct',
-    prompt: 'Use MedMLX to segment ct.nii.gz in my work folder with NV-Segment-CT.',
+    prompt: 'Use MedMLX to segment ct.nii.gz in my work folder with MLX-Segment-CT.',
     output: 'The mask is written to `segment-ct/mask.nii.gz`.',
     also: '`mlx-segment-ctmr` also takes MRI.',
   },
@@ -149,7 +149,7 @@ export const runExamples = {
   'mlx-generate-ctmr': {
     id: 'mlx-generate-ctmr-ct', extras: 'generate,mcp',
     args: 'output_dir=generated-ct',
-    prompt: 'Use MedMLX to generate a synthetic CT with NV-Generate.',
+    prompt: 'Use MedMLX to generate a synthetic CT with MLX-Generate-CTMR.',
     also: '`mlx-generate-ctmr-mr` and `mlx-generate-ctmr-mr-brain` generate MRI.',
   },
   'lesiondiffusion-mlx': {

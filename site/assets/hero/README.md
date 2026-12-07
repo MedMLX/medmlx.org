@@ -138,7 +138,7 @@ palette (`docs/hero/anatomy.py`); lungs, bone and muscle are filled lightly.
   on-screen text. The yellow fill and outline both follow the predicted mask.
 - SAM 3 compares an AMOS22 abdominal CT slice against the predicted liver mask
   from `sam3-mlx/docs/showcase.png` on a shared 960 × 720 canvas.
-- NV-Segment-CT (`featured-vista3d.webp`) and MedGemma (`featured-medgemma.webp`)
+- MLX-Segment-CT (`featured-vista3d.webp`) and MedGemma (`featured-medgemma.webp`)
   frame the documentation outputs from `mlx-segment-ct/docs/showcase.webp` and
   `med-vlm-mlx/docs/example.png` on the same 960 × 720 black canvas.
 

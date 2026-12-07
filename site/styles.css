@@ -168,6 +168,7 @@ main:focus { outline: none; }
   font-size: 0.875rem;
   letter-spacing: -0.01em;
   text-decoration: none;
+  white-space: nowrap;
   transition: color 200ms var(--ease);
 }
 
@@ -199,7 +200,7 @@ main:focus { outline: none; }
 
 /* Static pages without the menu script show their few links directly. */
 .simple-nav { display: flex; gap: 24px; }
-.simple-nav a { color: rgb(245 245 247 / 0.8); font-size: 0.75rem; letter-spacing: -0.01em; }
+.simple-nav a { color: rgb(245 245 247 / 0.8); font-size: 0.75rem; letter-spacing: -0.01em; white-space: nowrap; }
 .simple-nav a:hover { color: var(--white); text-decoration: none; }
 
 /* Buttons */
@@ -880,6 +881,9 @@ main:focus { outline: none; }
 
 @media (max-width: 860px) {
   :root { --radius-tile: 22px; }
+
+  .header-inner { gap: 20px; }
+  #site-nav { gap: 20px; }
 
   .detail-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .detail-grid .detail-section + .detail-section { padding-top: 0; border-top: 0; }
