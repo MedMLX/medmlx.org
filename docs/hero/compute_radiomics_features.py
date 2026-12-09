@@ -8,9 +8,11 @@
 #     "scipy>=1.16",
 # ]
 # ///
-"""Compute one voxel map per radiomics feature family on the liver ROI of one CT plane.
+"""Compute one voxel map per radiomics feature family on the liver ROI of one CT plane,
+and two maps over the whole body for the Models list thumbnail.
 
-Run from the repository root, then render with render_radiomics_features.py:
+Run from the repository root, then render with render_radiomics_features.py and
+render_radiomics_thumb.py:
     MEDMLX_HERO_SOURCE=/path/to/figure1.npz uv run docs/hero/compute_radiomics_features.py
 
 The CT plane, SwinUNETR prediction, ROI rule (largest 4-connected component of
@@ -49,6 +51,9 @@ PARAMETERS = {
                      'glrlm': ['RunEntropy'], 'glszm': ['ZoneEntropy'],
                      'gldm': ['DependenceEntropy'], 'ngtdm': ['Busyness']},
 }
+# The same settings over the body, for the two maps the thumbnail layers.
+BODY_PARAMETERS = {'setting': PARAMETERS['setting'],
+                   'featureClass': {'firstorder': ['Entropy'], 'glrlm': ['RunEntropy']}}
 
 
 def write_plane(array, path, spacing):
@@ -85,11 +90,17 @@ def main():
     sizes = np.bincount(components.ravel())
     sizes[0] = 0
     roi = components == sizes.argmax()
+    # The body: the largest connected region above -300 HU, holes filled (render_radiomics_features.py's rule).
+    connected, _ = ndimage.label(ct > -300)
+    areas = np.bincount(connected.ravel())
+    areas[0] = 0
+    body = ndimage.binary_fill_holes(connected == areas.argmax())
 
     shutil.rmtree(RUN_DIR, ignore_errors=True)
     RUN_DIR.mkdir(parents=True)
     write_plane(ct, RUN_DIR / 'ct.nii.gz', spacing)
     write_plane(roi.astype(np.uint8), RUN_DIR / 'liver-roi-main.nii.gz', spacing)
+    write_plane(body.astype(np.uint8), RUN_DIR / 'body.nii.gz', spacing)
 
     started = datetime.now(UTC)
     clock = time.perf_counter()
@@ -100,6 +111,10 @@ def main():
     whole = run(image_path=RUN_DIR / 'ct.nii.gz', mask_path=RUN_DIR / 'liver-roi-main.nii.gz',
                 output_dir=RUN_DIR / 'roi', params=PARAMETERS)
     roi_seconds = time.perf_counter() - clock
+    clock = time.perf_counter()
+    body_run = run(image_path=RUN_DIR / 'ct.nii.gz', mask_path=RUN_DIR / 'body.nii.gz',
+                   output_dir=RUN_DIR / 'body', params=BODY_PARAMETERS, voxel=True)
+    body_seconds = time.perf_counter() - clock
     finished = datetime.now(UTC)
 
     roi_values = json.loads(Path(whole['files']['features_json']).read_text())['features']
@@ -115,17 +130,26 @@ def main():
             'local_artifact': Path(path).relative_to(ROOT).as_posix(),
         }
 
+    body_maps = {}
+    for name, path in sorted(body_run['files']['maps'].items()):
+        values = read_plane(path)
+        if not np.isfinite(values[body]).all() or not np.all(values[~body] == 0):
+            raise ValueError(f'{name}: expected finite body values and zero outside the body')
+        body_maps[name] = {'map_range': [float(values[body].min()), float(values[body].max())],
+                           'local_artifact': Path(path).relative_to(ROOT).as_posix()}
+
     record = {
         'schema_version': 1,
         'method': 'Native MLX Radiomics voxel and ROI extraction with mlxradiomics.medmlx.run '
-                  'on one liver ROI',
+                  'on one liver ROI, and two voxel maps over the body',
         'job': {'script': 'docs/hero/compute_radiomics_features.py',
                 'entry_point': 'mlxradiomics.medmlx.run(image_path, mask_path, output_dir, '
                                'params, voxel=True), then the same call with voxel=False',
                 'started_at': started.isoformat(timespec='seconds'),
                 'finished_at': finished.isoformat(timespec='seconds'),
                 'voxel_wall_seconds': round(voxel_seconds, 3),
-                'roi_wall_seconds': round(roi_seconds, 3)},
+                'roi_wall_seconds': round(roi_seconds, 3),
+                'body_wall_seconds': round(body_seconds, 3)},
         'runtime': {
             'package': 'mlxradiomics', 'version': metadata.version('mlxradiomics'),
             'mlx_version': metadata.version('mlx'),
@@ -153,6 +177,9 @@ def main():
             'manual_mask_edits': False,
         },
         'maps': maps,
+        'body_selection': {'rule': 'largest connected region of the CT plane above -300 HU, holes filled',
+                           'pixels': int(body.sum()), 'parameters': BODY_PARAMETERS},
+        'body_maps': body_maps,
     }
     (RUN_DIR / 'compute.json').write_text(json.dumps(record, indent=2) + '\n')
     print(json.dumps({'job': record['job'], 'maps': maps}, indent=2))

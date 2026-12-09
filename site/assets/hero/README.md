@@ -145,6 +145,26 @@ palette (`docs/hero/anatomy.py`); lungs, bone and muscle are filled lightly.
   frame the documentation outputs from `mlx-segment-ct/docs/showcase.webp` and
   `med-vlm-mlx/docs/example.png` on the same 960 × 720 black canvas.
 
+## Models list thumbnails
+
+`docs/hero/render_catalog_thumbs.py` gives every model with page media its
+Models list thumbnail (`catalog-<slug>.webp`): its page image, loop poster
+or comparison output (one panel where there are several), trimmed to the
+subject and fitted on black with a 4% margin. Photos and close-ups stay edge
+to edge. MedGemma's adds a bubble with words from its answer. Rerun it after
+re-rendering a source.
+
+`docs/hero/render_radiomics_thumb.py` draws the Radiomics thumbnail: the
+feature loop's CT plane with its GLRLM run-entropy and first-order entropy
+maps above it as tilted layers, in a magma palette. `compute_radiomics_features.py`
+computes those two maps over the body (largest region above −300 HU, holes
+filled) with the loop's settings.
+
+`docs/hero/render_medsam2_thumb.py` draws the MedSAM2 thumbnail from the
+medsam2-slices CT and mask: the slice where the mask is largest, 11 cm of
+lung around the nodule in a lung window, with the stack's lesion fill and
+outline.
+
 ## MuscleMap views
 
 `docs/hero/render_musclemap_views.py` uses one musclemap-mlx 0.3.1 output for

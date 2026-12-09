@@ -386,12 +386,11 @@ function pageMedia({ slug, distribution, name }) {
   </figure>`;
 }
 
-/** Return the still for a model's catalog row: its page image, the output side of a comparison, or a video poster. */
+// Every model with page media has its own still in the Models list, trimmed to its subject by
+// docs/hero/render_catalog_thumbs.py (render_radiomics_thumb.py and render_medsam2_thumb.py for two).
+/** Return the still for a model's catalog row. */
 function catalogStill(slug) {
-  const media = modelMedia[slug];
-  if (!media) return '';
-  if (media.comparison) return `/assets/hero/${slug}-output.webp`;
-  return `/assets/hero/${media.image ?? `${media.spin ?? media.slices ?? media.loop}-poster`}.webp`;
+  return modelMedia[slug] ? `/assets/hero/catalog-${slug}.webp` : '';
 }
 
 // One plain line per task for the homepage cards.
@@ -518,7 +517,7 @@ function modelsPage(search = '') {
             ${catalog.filter(item => item.task === task).map(item => html`
               <li class="catalog-item" data-package="${item.distribution}" data-search="${`${item.name} ${item.task} ${item.distribution} ${item.description}`.toLowerCase()}">
                 ${catalogStill(item.slug) ? html`<a class="catalog-thumb" href="${item.href}" ${item.internal ? html`data-route` : ''} tabindex="-1" aria-hidden="true">
-                  <img src="${catalogStill(item.slug)}" alt="" width="960" height="720" loading="lazy" decoding="async">
+                  <img src="${catalogStill(item.slug)}" alt="" width="432" height="324" loading="lazy" decoding="async">
                 </a>` : ''}
                 <div class="catalog-body">
                   <h3>${item.internal

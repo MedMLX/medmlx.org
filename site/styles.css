@@ -629,7 +629,7 @@ main:focus { outline: none; }
    so its commands get the width. The areas keep rows aligned if a model has no still. */
 .catalog-item {
   display: grid;
-  grid-template-columns: 144px minmax(0, 1fr) auto;
+  grid-template-columns: 192px minmax(0, 1fr) auto;
   grid-template-areas: 'thumb body meta' 'thumb install install';
   align-items: start;
   gap: 4px 32px;

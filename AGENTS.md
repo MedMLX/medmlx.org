@@ -12,6 +12,8 @@ does not build the site, and there is no `workers.dev` or preview address.
   and run `make release-check`. Never use unreleased `main` instructions for published packages.
 - `site/render.js` renders every page without a DOM; `site/app.js` adds browser behavior only.
   Command builders emit shell text only; fonts and brand assets keep their own terms.
+- Copy, layout and images follow `docs/design.md`; record each image's source in
+  `site/assets/hero/README.md`.
 
 ## Checks and deploy
 
