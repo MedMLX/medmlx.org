@@ -134,12 +134,19 @@ def fetch_text(url: str) -> str:
     if token and urlparse(url).hostname in GITHUB_HOSTS:
         # Unredirected, so a redirect to another host never carries the token.
         request.add_unredirected_header("Authorization", f"Bearer {token}")
-    try:
-        with urlopen(request, timeout=20) as response:
-            body: bytes = response.read()
-        return body.decode("utf-8")
-    except (URLError, TimeoutError, UnicodeError) as error:
-        raise ReleaseError(f"Cannot fetch {url}: {error}") from error
+    # A few percent of PyPI reads stall until the timeout, while a new request
+    # answers at once; with about 40 fetches a run, one stall failed most deploys.
+    attempts = 3
+    while True:
+        attempts -= 1
+        try:
+            with urlopen(request, timeout=10) as response:
+                body: bytes = response.read()
+            return body.decode("utf-8")
+        except (URLError, TimeoutError, UnicodeError) as error:
+            timed_out = isinstance(error, TimeoutError) or isinstance(getattr(error, "reason", None), TimeoutError)
+            if not (timed_out and attempts):
+                raise ReleaseError(f"Cannot fetch {url}: {error}") from error
 
 
 def load_catalog() -> tuple[
