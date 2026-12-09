@@ -403,44 +403,16 @@ function setupHeroFilm() {
   const hero = document.querySelector('.hero');
   if (!hero) return () => {};
   const video = hero.querySelector('video');
-  const controls = hero.querySelector('.film-controls');
-  const toggle = hero.querySelector('[data-film-toggle]');
-  const back = hero.querySelector('[data-film-back]');
-  const next = hero.querySelector('[data-film-next]');
-  // The six equal-length scenes are recorded in assets/hero/sources.json.
-  const sceneCount = Number(video.dataset.scenes);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const connection = navigator.connection;
   let inView = false;
-  let userPaused = false;
   let disposed = false;
 
   const source = setupSeekableVideo(video, () => sync());
-  const updateControl = () => {
-    const paused = userPaused || video.paused;
-    const label = paused ? 'Play film' : 'Pause film';
-    toggle.querySelector('span').textContent = label;
-    toggle.title = label;
-    toggle.querySelector('path').setAttribute('d', paused ? 'M4 2l8 5-8 5z' : 'M3 2h3v10H3zm5 0h3v10H8z');
-    const ready = Number.isFinite(video.duration) && video.duration > 0;
-    controls.hidden = !video.hasAttribute('src') || motion.matches || Boolean(connection?.saveData);
-    back.disabled = next.disabled = !ready;
-  };
-  const play = () => {
-    video.muted = true;
-    video.play().catch(error => {
-      // A later pause() or source reset aborts a pending play(); nothing to undo.
-      if (error?.name === 'AbortError') return;
-      if (error?.name !== 'NotAllowedError') throw error;
-      // Blocked autoplay keeps the poster; the control then offers Play.
-      if (!disposed) updateControl();
-    });
-  };
   const sync = () => {
     const still = motion.matches || connection?.saveData;
-    updateControl();
-    if (disposed || still || userPaused || !inView || document.hidden) {
-      if (disposed || still || !inView || document.hidden || !video.seeking) video.pause();
+    if (disposed || still || !inView || document.hidden) {
+      video.pause();
       if (still) hero.classList.remove('film-playing');
       return;
     }
@@ -448,46 +420,19 @@ function setupHeroFilm() {
       source.load();
       return;
     }
-    play();
+    video.muted = true;
+    video.play().catch(error => {
+      // A later pause() or source reset aborts a pending play(); blocked autoplay keeps the poster.
+      if (error?.name !== 'AbortError' && error?.name !== 'NotAllowedError') throw error;
+    });
   };
-  const onPlaying = () => {
-    hero.classList.add('film-playing');
-    updateControl();
-  };
-  const onToggle = () => { userPaused = !(userPaused || video.paused); sync(); };
-  const stepScene = direction => {
-    const sceneDuration = video.duration / sceneCount;
-    const current = Math.floor(video.currentTime / sceneDuration);
-    const target = (current + direction + sceneCount) % sceneCount;
-    // iPhone Safari can leave a paused seek pending. Run the decoder until
-    // seeked, then hold the requested scene if the user still wants it paused.
-    if (video.paused) {
-      userPaused = true;
-      play();
-    }
-    // Land one frame into the scene, clear of the preceding dissolve.
-    video.currentTime = target * sceneDuration + 1 / 24;
-  };
-  const onBack = () => stepScene(-1);
-  const onNext = () => stepScene(1);
-  const onSeeked = () => {
-    if (video.seeking) return;
-    if (userPaused) video.pause();
-    hero.classList.add('film-playing');
-    updateControl();
-  };
+  const onPlaying = () => hero.classList.add('film-playing');
   const observer = new IntersectionObserver(entries => {
     inView = entries.at(-1).isIntersecting;
     sync();
   }, { threshold: 0 });
   observer.observe(hero);
   video.addEventListener('playing', onPlaying);
-  video.addEventListener('pause', updateControl);
-  video.addEventListener('loadedmetadata', updateControl);
-  video.addEventListener('seeked', onSeeked);
-  toggle.addEventListener('click', onToggle);
-  back.addEventListener('click', onBack);
-  next.addEventListener('click', onNext);
   motion.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
   sync();
@@ -496,13 +441,7 @@ function setupHeroFilm() {
     observer.disconnect();
     motion.removeEventListener('change', sync);
     document.removeEventListener('visibilitychange', sync);
-    toggle.removeEventListener('click', onToggle);
-    back.removeEventListener('click', onBack);
-    next.removeEventListener('click', onNext);
     video.removeEventListener('playing', onPlaying);
-    video.removeEventListener('pause', updateControl);
-    video.removeEventListener('loadedmetadata', updateControl);
-    video.removeEventListener('seeked', onSeeked);
     source.dispose();
   };
 }

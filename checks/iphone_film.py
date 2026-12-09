@@ -2,7 +2,7 @@
 # requires-python = ">=3.13"
 # dependencies = ["pymobiledevice3==11.63.0", "pillow==13.0.0"]
 # ///
-"""Tap the film controls in a physical iPhone's isolated Safari automation tab."""
+"""Check the homepage film in a physical iPhone's isolated Safari automation tab."""
 
 import asyncio
 import os
@@ -18,21 +18,15 @@ from pymobiledevice3.services.webinspector import SAFARI, WebinspectorService
 
 class Film(TypedDict):
     time: float
-    duration: float
     paused: bool
-    seeking: bool
     visible: bool
-    ready: bool
 
 
 async def state(driver: WebDriver) -> Film:
     """Read the media state from the current Safari document."""
     return cast(Film, await driver.execute_script("""
         const v = document.querySelector('.hero-video');
-        return {time: v.currentTime, duration: v.duration, paused: v.paused, seeking: v.seeking,
-                visible: getComputedStyle(v).opacity === "1",
-                ready: !document.querySelector('.film-controls').hidden
-                    && !document.querySelector('[data-film-next]').disabled};
+        return {time: v.currentTime, paused: v.paused, visible: getComputedStyle(v).opacity === "1"};
     """))
 
 
@@ -82,53 +76,27 @@ def difference(first: Image.Image, second: Image.Image) -> float:
 
 
 async def check(driver: WebDriver) -> None:
-    film = await wait(driver, lambda f: f["ready"], "Controls unavailable")
-    if film["paused"]:
-        await touch(driver, "[data-film-toggle]")
-    await wait(driver, lambda f: f["visible"] and not f["paused"] and f["time"] > film["time"] + 0.2, "Play")
-    await touch(driver, "[data-film-toggle]")
-    paused = await wait(driver, lambda f: f["paused"], "Pause")
-    await asyncio.sleep(0.35)
-    held = await state(driver)
-    assert held["paused"] and abs(held["time"] - paused["time"]) < 1 / 24, "Playback advanced while paused"
-
-    duration = paused["duration"] / 6
-    scene = int(paused["time"] / duration)
+    playing = await wait(driver, lambda f: f["visible"] and not f["paused"], "Autoplay")
+    await wait(driver, lambda f: f["time"] > playing["time"] + 0.2, "Playback")
     picture = await driver.find_element_by_css_selector(".hero-media")
     assert picture is not None
-    aspect = float(await driver.execute_script("""
-        const box = document.querySelector('.hero-media').getBoundingClientRect();
-        return box.width / box.height;
-    """))
-    scale = await driver.execute_script("return visualViewport.scale")
-    frames: dict[int, Image.Image] = {}
-    previous: Image.Image | None = None
-    for direction in [1] * 7 + [-1] * 6:
-        scene = (scene + direction) % 6
-        await touch(driver, "[data-film-next]" if direction == 1 else "[data-film-back]")
-        await wait(driver, lambda f, target=scene: f["paused"] and not f["seeking"] and int(f["time"] / duration) == target,
-                   f"Seek to scene {scene + 1}")
-        try:
-            async with asyncio.timeout(5):
-                while True:
-                    frame = Image.open(BytesIO(await picture.get_screenshot_as_png())).convert("RGB")
-                    # Safari includes the overflowing left portion of the video in
-                    # element screenshots. The visible film is aligned to the right.
-                    width = round(frame.height * aspect)
-                    frame = frame.crop((frame.width - width, 0, frame.width, frame.height))
-                    changed = previous is None or difference(previous, frame) > 1
-                    if changed and (scene not in frames or difference(frames[scene], frame) < 1):
-                        break
-                    await asyncio.sleep(0.1)
-        except TimeoutError as error:
-            raise AssertionError(f"Incorrect picture for scene {scene + 1}") from error
-        assert await driver.execute_script("return visualViewport.scale") == scale, "Control tap zoomed the page"
-        frames.setdefault(scene, frame)
-        previous = frame
+    first = Image.open(BytesIO(await picture.get_screenshot_as_png())).convert("RGB")
+    try:
+        async with asyncio.timeout(10):
+            while True:
+                frame = Image.open(BytesIO(await picture.get_screenshot_as_png())).convert("RGB")
+                if difference(first, frame) > 1:
+                    break
+                await asyncio.sleep(0.1)
+    except TimeoutError as error:
+        raise AssertionError("Playback advanced but the picture stayed frozen") from error
 
-    stopped = await state(driver)
-    await touch(driver, "[data-film-toggle]")
-    await wait(driver, lambda f: not f["paused"] and f["time"] > stopped["time"] + 0.2, "Resume")
+    await driver.execute_script("window.scrollTo(0, document.body.scrollHeight)")
+    away = await wait(driver, lambda f: f["paused"], "Pause out of view")
+    await asyncio.sleep(0.35)
+    assert abs((await state(driver))["time"] - away["time"]) < 1 / 24, "Playback advanced out of view"
+    await driver.execute_script("window.scrollTo(0, 0)")
+    await wait(driver, lambda f: not f["paused"] and f["time"] > away["time"] + 0.2, "Resume in view")
 
 
 async def run_safari(check_page: Callable[[WebDriver], Awaitable[None]]) -> None:
@@ -150,4 +118,4 @@ async def run_safari(check_page: Callable[[WebDriver], Awaitable[None]]) -> None
 
 if __name__ == "__main__":
     asyncio.run(asyncio.wait_for(run_safari(check), 120))
-    print("Passed touch playback, pause, all six pictures, wraparound, previous and resume.")
+    print("Passed autoplay, a moving picture, pause out of view and resume.")

@@ -461,21 +461,7 @@ function homePage() {
         </div>
         <div class="hero-media" aria-hidden="true">
           <video class="hero-video" muted loop playsinline preload="metadata" width="1600" height="1000"
-            poster="/assets/hero/poster.webp" data-src="/assets/hero/outputs.mp4" data-scenes="6" tabindex="-1"></video>
-        </div>
-      </div>
-      <div class="container hero-film-bar">
-        <div class="film-controls" role="group" aria-label="Hero visuals" hidden>
-          <button class="film-toggle" type="button" data-film-back aria-label="Previous visual" title="Previous visual" disabled>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
-          </button>
-          <button class="film-toggle" type="button" data-film-toggle title="Pause film">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M3 2h3v10H3zm5 0h3v10H8z"/></svg>
-            <span class="sr-only">Pause film</span>
-          </button>
-          <button class="film-toggle" type="button" data-film-next aria-label="Next visual" title="Next visual" disabled>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
-          </button>
+            poster="/assets/hero/poster.webp" data-src="/assets/hero/outputs.mp4" tabindex="-1"></video>
         </div>
       </div>
     </section>

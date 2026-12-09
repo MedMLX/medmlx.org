@@ -230,8 +230,9 @@ main:focus { outline: none; }
 /* Home */
 
 .hero {
+  --hero-top: clamp(24px, 4svh, 48px);
   position: relative;
-  padding-block: clamp(48px, 7svh, 80px) 24px;
+  padding-block: var(--hero-top) 24px;
   background: var(--black);
 }
 
@@ -241,7 +242,7 @@ main:focus { outline: none; }
   position: relative;
   justify-self: end;
   width: 100%;
-  max-width: min(100%, calc((100svh - var(--header) - 96px) * 0.96));
+  max-width: min(100%, calc((100svh - var(--header) - var(--hero-top) - 24px) * 0.96));
   aspect-ratio: 24 / 25;
   overflow: hidden;
   background: var(--black) url('/assets/hero/poster.webp') right center / calc(100% * 5 / 3) 100% no-repeat;
@@ -251,9 +252,17 @@ main:focus { outline: none; }
 
 .hero-video { position: absolute; inset: 0 0 0 auto; display: block; width: calc(100% * 5 / 3); max-width: none; height: 100%; object-fit: contain; object-position: right center; opacity: 0; transition: opacity 1200ms var(--ease); }
 .film-playing .hero-video { opacity: 1; }
-.hero-layout { display: grid; grid-template-columns: minmax(29rem, 2fr) minmax(0, 3fr); align-items: center; gap: clamp(24px, 3vw, 48px); }
+/* The headline keeps the page's left edge; the film may run 120px into the right margin. */
+.hero-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: clamp(24px, 3vw, 48px);
+  width: auto;
+  margin-inline: max(var(--gutter), (100% - var(--width)) / 2) max(var(--gutter), (100% - var(--width)) / 2 - 120px);
+}
 .hero-inner { min-width: 0; container-type: inline-size; }
-.hero h1 { margin-bottom: 20px; font-size: clamp(2rem, 4.3vw, 3.75rem); line-height: 1.04; letter-spacing: -0.025em; text-wrap: initial; }
+.hero h1 { margin-bottom: 20px; font-size: clamp(2rem, 4.6vw, 4.125rem); line-height: 1.04; letter-spacing: -0.025em; text-wrap: initial; }
 .hero .actions { gap: 12px 24px; margin-top: 28px; }
 .hero-article { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 1rem; white-space: nowrap; }
 .hero-guide { display: inline-flex; align-items: center; gap: 0.25em; min-height: 44px; font-size: 1.0625rem; }
@@ -272,32 +281,6 @@ main:focus { outline: none; }
 @container (min-width: 458px) {
   .hero .command-line code { font-size: 0.8125rem; }
 }
-.hero-film-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 24px; }
-.film-controls { display: inline-flex; align-items: center; flex-shrink: 0; gap: 2px; margin-left: auto; padding: 4px; border-radius: var(--pill); background: var(--tile); }
-.film-controls[hidden] { display: none; }
-
-.film-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--pill);
-  background: transparent;
-  color: var(--secondary);
-  flex-shrink: 0;
-  cursor: pointer;
-  transition: background-color 200ms var(--ease), color 200ms var(--ease);
-}
-
-.film-toggle[hidden] { display: none; }
-.film-toggle[data-film-toggle] { background: var(--raised); color: var(--foreground); }
-.film-toggle:hover { background: var(--raised); color: var(--white); }
-.film-toggle:focus-visible { outline-offset: 0; }
-.film-toggle:disabled { opacity: 0.45; cursor: default; }
-
 .section { padding-block: 120px; }
 .section + .section { padding-top: 0; }
 
@@ -872,7 +855,7 @@ main:focus { outline: none; }
   .doc-toc a { min-height: 44px; padding: 10px 0; font-size: 0.9375rem; }
   .task-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-  .hero-layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .hero-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
   .hero h1 { font-size: clamp(2rem, 5.3vw, 4.25rem); }
 }
 
@@ -958,7 +941,7 @@ main:focus { outline: none; }
   .navigation-ready #site-nav .nav-sheet-link:hover { background: var(--action-hover); }
   .navigation-ready #site-nav .nav-sheet-link[aria-current]::after { display: none; }
 
-  /* One column: headline and buttons, then the film at full bleed, then its controls and the install command. */
+  /* One column: headline and buttons, then the film at full bleed. */
   .hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -979,12 +962,9 @@ main:focus { outline: none; }
     -webkit-mask-image: none; mask-image: none;
   }
   .hero-video { inset: 0 auto 0 calc(-100% * 61 / 96); object-position: left center; }
-  .hero-film-bar { grid-row: 4; justify-content: center; width: 100%; margin: -8px 0 0; padding: 0; }
-  .hero-film-bar .film-controls { margin-inline: auto; }
   .command-line { gap: 12px; padding: 12px; }
   .command-line code { font-size: 0.75rem; line-height: 1.6; }
   .command-line .copy-button { min-width: 44px; min-height: 44px; padding-inline: 8px; font-size: 0.75rem; }
-  .film-toggle { min-height: 44px; }
 
   .statement-section { text-align: left; }
   .statement { margin: 0; font-size: 1.375rem; line-height: 1.35; }
@@ -1038,7 +1018,7 @@ main:focus { outline: none; }
   .terminal-label { min-width: 0; overflow-wrap: anywhere; }
   .terminal-tabs { min-width: 0; }
   .terminal-tabs button { min-height: 44px; padding-inline: 6px; }
-  .copy-button, .film-toggle, .task-chip span, .install-details summary { min-height: 44px; }
+  .copy-button, .task-chip span, .install-details summary { min-height: 44px; }
   .media-toggle { width: 44px; height: 44px; }
   .brand, .lab-mark { min-height: 44px; align-items: center; }
   .catalog-links a { display: inline-flex; align-items: center; min-height: 44px; }
