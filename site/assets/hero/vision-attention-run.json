@@ -25,6 +25,7 @@
   "seriesuid": "1.3.6.1.4.1.14519.5.2.1.6279.6001.511347030803753100045216493273",
   "source_url": "https://zenodo.org/records/3723295",
   "license": "CC BY 4.0",
+  "nifti_sha256": "efd812ef6374c9acce382af6dee319520d7d7bd70873535763275c8fe900f6a8",
   "reference_nodule": {
    "world_lps_mm": [
     60.77506053,
@@ -389,8 +390,9 @@
  ],
  "display": {
   "renderer": "docs/hero/render_vision_attention.py",
-  "attention": "mean over layers 3, 7, ..., 31 of the per-token visual attention, divided by its peak; 8-voxel nearest upsampling and a Gaussian blur of 3.0 voxels; magenta-to-cream ramp with a 12% floor",
-  "slice": "axial crop slice gliding 25% per frame toward the current token's peak",
+  "attention": "mean over layers 3, 7, ..., 31 of the per-token visual attention; 8-voxel nearest upsampling and a Gaussian blur of 3.0 voxels, divided by its peak; magenta-to-cream ramp with a 12% floor",
+  "slice": "axial crop slice gliding 40% per frame toward the slice within 16 voxels of the current one that holds the token's strongest attention",
+  "transition": "a new token's heat ramps in over 2 frames over the previous heat, which fades by a factor of 0.75 per frame; the final heat holds, then fades out with the report text",
   "orientation": "radiological: patient right on image left, anterior at top",
   "crop": "body bounding box (> -500 HU) over the visited slices, padded by 3%",
   "ct_window_hu": {
@@ -398,7 +400,7 @@
    "width": 1200
   },
   "timing": {
-   "lead_frames": 24,
+   "lead_frames": 8,
    "frames_per_token": 5,
    "hold_frames": 60,
    "fade_frames": 12
@@ -413,7 +415,7 @@
    "pix_fmt": "yuv420p",
    "color": "BT.709, limited range",
    "fps": 24,
-   "frames": 261,
+   "frames": 245,
    "size_px": [
     800,
     520
@@ -421,18 +423,18 @@
    "audio": false,
    "movflags": "+faststart",
    "ffmpeg": "ffmpeg version 9.0",
-   "bytes": 286644
+   "bytes": 235138
   },
   "poster": {
    "format": "WebP",
    "quality": 85,
    "method": 6,
-   "frame": 93,
+   "frame": 77,
    "size_px": [
     800,
     520
    ],
-   "bytes": 22150
+   "bytes": 21846
   }
  },
  "outputs": {

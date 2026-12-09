@@ -25,7 +25,7 @@ visual tokens at each full-attention decoder layer (3, 7, ..., 31). The wrapped
 methods return the original outputs; the attention is recomputed in float32
 from the same queries and keys. `render` performs display transforms only:
 mean over those layers, normalization by each token's peak, nearest-token
-upsampling with a light blur, an axial slice that follows the attention peak,
+upsampling with a light blur, an axial slice that follows nearby attention,
 and H.264/WebP encoding. Decoder attention shows where the model's queries
 weighted the scan; it is not an explanation of the report.
 """
@@ -175,10 +175,17 @@ EXCERPT = ('Lungs and airways: Moderate-sized left lower lobe lung mass. Small l
 NODULE_LPS_MM = (60.77506053, 74.1239696, -214.7823466)  # LUNA16 consensus nodule, 25.2 mm
 SIZE = (800, 520)
 FPS = 24
-LEAD_FRAMES = 24          # "Generating" before the first token
+LEAD_FRAMES = 8           # "Generating" before the first token
 FRAMES_PER_TOKEN = 5      # about 4.8 tokens per second
 HOLD_FRAMES = 60
 FADE_FRAMES = 12
+# The slice looks for each token's strongest attention within this many voxels
+# (two token rows), so one far-off peak does not send it across the chest and back.
+SLICE_REACH = 16
+# The previous token's heat fades by this factor per frame under the new one,
+# so a moving spot never dims the whole overlay between tokens.
+TRAIL = 0.75
+GLIDE = 0.4  # share of the remaining distance the slice covers per frame
 LUNG_WINDOW = (-400, 1200)  # level, width in HU: air and padding black
 SCAN_BOX = (0, 0, 470, 470)
 REPORT_BOX = (392, 250, 800, 520)
@@ -219,22 +226,44 @@ def render(args):
     ends = np.cumsum([len(p) for p in pieces])
     steps = [t for t in range(len(pieces)) if ends[t] > begin and ends[t] - len(pieces[t]) < begin + len(EXCERPT)]
 
-    # Per-token heat volume in crop voxels (Z, Y, X), normalized to its own peak.
+    # Per-token heat volume in crop voxels (Z, Y, X), normalized to its own blurred peak.
     def heat_volume(t):
         values = attention[t].reshape(grid)
-        values = values / values.max()
         up = values.repeat(patch, 0).repeat(patch, 1).repeat(patch, 2)
-        return ndimage.gaussian_filter(up, BLUR_VOXELS, mode='constant')
+        blurred = ndimage.gaussian_filter(up, BLUR_VOXELS, mode='constant')
+        return blurred / blurred.max()
 
     heats = {t: heat_volume(t) for t in steps}
     peaks = {t: np.unravel_index(int(np.argmax(attention[t])), grid) for t in steps}
-    target_z = {t: (peaks[t][0] + 0.5) * patch for t in steps}
+    slice_heat = {t: heats[t].max(axis=(1, 2)) for t in steps}
+
+    # Frame schedule: (number of excerpt tokens shown, heat token, heat weight, text alpha).
+    schedule = [(0, None, 0.0, 1.0)] * LEAD_FRAMES
+    for i, t in enumerate(steps):
+        for f in range(FRAMES_PER_TOKEN):
+            schedule.append((i + 1, t, min(1.0, (f + 1) / 2), 1.0))
+    last = steps[-1]
+    schedule += [(len(steps), last, 1.0, 1.0)] * HOLD_FRAMES
+    for f in range(FADE_FRAMES):
+        schedule.append((len(steps), last, 1.0, 1 - (f + 1) / FADE_FRAMES))
+    # The slice glides toward the slice, within SLICE_REACH of where
+    # it is when a token starts, that holds that token's strongest attention.
+    z = (peaks[steps[0]][0] + 0.5) * patch
+    target, current, slices = z, None, []
+    for _, t, _, _ in schedule:
+        if t is not None and t != current:
+            current = t
+            low, high = max(round(z) - SLICE_REACH, 0), min(round(z) + SLICE_REACH + 1, len(slice_heat[t]))
+            target = low + int(np.argmax(slice_heat[t][low:high]))
+        if t is not None:
+            z += (target - z) * GLIDE
+        slices.append(round(float(z)))
 
     level, width = LUNG_WINDOW
     ct = np.clip((crop - (level - width / 2)) / width, 0, 1)
     # One fixed in-plane crop: the body's bounding box over the slices the loop
     # visits, padded by 3%, so the chest fills the scan area.
-    visited = range(int(min(target_z.values())) - patch, int(max(target_z.values())) + patch)
+    visited = range(min(slices) - patch, max(slices) + patch)
     body = (crop[:, :, [z for z in visited if 0 <= z < crop.shape[2]]] > -500).any(axis=2).T
     rows, cols = np.flatnonzero(body.any(axis=1)), np.flatnonzero(body.any(axis=0))
     margin = round(0.03 * body.shape[0])
@@ -260,32 +289,17 @@ def render(args):
                 line = trial
         return lines + [line] if line else lines
 
-    # Frame schedule: (number of excerpt tokens shown, heat token, heat weight, text alpha).
-    schedule = [(0, None, 0.0, 1.0)] * LEAD_FRAMES
-    for i, t in enumerate(steps):
-        for f in range(FRAMES_PER_TOKEN):
-            schedule.append((i + 1, t, min(1.0, (f + 1) / 3), 1.0))
-    last = steps[-1]
-    for f in range(HOLD_FRAMES):
-        schedule.append((len(steps), last, max(0.0, 1 - f / HOLD_FRAMES) ** 0.5, 1.0))
-    for f in range(FADE_FRAMES):
-        schedule.append((len(steps), None, 0.0, 1 - (f + 1) / FADE_FRAMES))
-    # The slice glides toward each token's attention peak.
-    z = target_z[steps[0]]
-    slices = []
-    for _, t, _, _ in schedule:
-        if t is not None:
-            z += (target_z[t] - z) * 0.25
-        slices.append(round(float(z)))
-
     def compose(k, previous_heat):
         shown, t, weight, alpha = schedule[k]
         zi = min(max(slices[k], 0), ct.shape[2] - 1)
         gray = ct[:, :, zi].T[r0:r1, c0:c1]  # rows anterior to posterior, columns patient right to left
         rgb = np.repeat(gray[..., None], 3, axis=2) * 255
-        heat = heats[t][zi][r0:r1, c0:c1] if t is not None else np.zeros_like(gray)
-        heat = previous_heat * (1 - weight) + heat * weight if t is not None else previous_heat * 0.0
+        if t is None:
+            heat = np.zeros_like(gray)
+        else:
+            heat = np.maximum(previous_heat * TRAIL, heats[t][zi][r0:r1, c0:c1] * weight)
         color, a = heat_rgba(heat)
+        a = a * alpha
         rgb = rgb * (1 - a) + color * a
         aspect = (c1 - c0) / (r1 - r0)
         fit = (scan_px[0], round(scan_px[0] / aspect)) if aspect > scan_px[0] / scan_px[1] \
@@ -369,10 +383,14 @@ def render(args):
                            for t in steps],
         'display': {
             'renderer': 'docs/hero/render_vision_attention.py',
-            'attention': 'mean over layers 3, 7, ..., 31 of the per-token visual attention, divided by '
-                         'its peak; 8-voxel nearest upsampling and a Gaussian blur of '
-                         f'{BLUR_VOXELS} voxels; magenta-to-cream ramp with a 12% floor',
-            'slice': 'axial crop slice gliding 25% per frame toward the current token\'s peak',
+            'attention': 'mean over layers 3, 7, ..., 31 of the per-token visual attention; 8-voxel '
+                         f'nearest upsampling and a Gaussian blur of {BLUR_VOXELS} voxels, divided by its '
+                         'peak; magenta-to-cream ramp with a 12% floor',
+            'slice': f'axial crop slice gliding {GLIDE:.0%} per frame toward the slice within {SLICE_REACH} '
+                     'voxels of the current one that holds the token\'s strongest attention',
+            'transition': f'a new token\'s heat ramps in over 2 frames over the previous heat, '
+                          f'which fades by a factor of {TRAIL} per frame; the final heat holds, '
+                          'then fades out with the report text',
             'orientation': 'radiological: patient right on image left, anterior at top',
             'crop': 'body bounding box (> -500 HU) over the visited slices, padded by 3%',
             'ct_window_hu': {'level': LUNG_WINDOW[0], 'width': LUNG_WINDOW[1]},
