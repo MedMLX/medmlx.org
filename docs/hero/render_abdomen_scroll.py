@@ -1,7 +1,7 @@
 # /// script
 # requires-python = ">=3.13,<3.15"
 # dependencies = [
-#     "swin-unetr-mlx==0.2.5",
+#     "swin-unetr-mlx==0.4.1",
 #     "SimpleITK>=2.5",
 #     "numpy>=2",
 #     "pillow>=12",
@@ -12,12 +12,12 @@
 """Render the homepage abdominal CT scroll with SwinUNETR organ labels.
 
 Three stages, run in order from the repository root:
-    uv run docs/hero/render_abdomen_scroll.py prepare   # TCIA DICOM -> NIfTI
+    uv run docs/hero/render_abdomen_scroll.py prepare --dataset HCC_TACE_SEG_DIR   # TCIA DICOM -> NIfTI
     uv run docs/hero/render_abdomen_scroll.py segment   # swin-unetr-mlx on Metal
     uv run docs/hero/render_abdomen_scroll.py render    # MP4, poster, run record
 
 `prepare` converts one HCC-TACE-Seg CT series with SimpleITK after checking it
-against the TCIA download manifest. `segment` runs the published runner
+against the TCIA download manifest (download_manifest.json in the dataset folder). `segment` runs the published runner
 unchanged. `render` performs display transforms only: a fixed soft-tissue
 window, black outside the body, one fixed crop, uniform Lanczos resampling,
 semi-transparent label fills and H.264/WebP encoding. The predicted labels are
@@ -37,18 +37,15 @@ from pathlib import Path
 import imageio_ffmpeg
 import numpy as np
 import SimpleITK as sitk
+from anatomy import lookup
 from PIL import Image
 from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parents[2]
 RUN_DIR = ROOT / 'dist/abdomen-scroll-demo'
 ASSETS = ROOT / 'site/assets/hero'
-DATASET = Path('~/Documents/datasets/HCC-TACE-Seg').expanduser()
 CASE = 'HCC_063'
 SERIES_UID = '1.3.6.1.4.1.14519.5.2.1.1706.8374.125226904930109418407714368092'
-WEIGHTS = Path('~/.cache/medmlx/swin-unetr').expanduser()
-# Hugging Face revision of swinunetr.safetensors that swin-unetr-mlx v0.2.5 pins.
-WEIGHTS_REVISION = '0052abb4bfb1c56bd7d52d5353267393399b8743'
 
 WINDOW = (40, 400)  # level, width in HU
 SIZE = (800, 520)
@@ -62,23 +59,13 @@ CRF = 28  # smallest file in the 24-28 range; about 690 KB
 # Upper-abdominal organs that define the scroll range and the poster slice.
 CORE = {1: 'spleen', 2: 'right kidney', 3: 'left kidney', 6: 'liver', 7: 'stomach', 11: 'pancreas'}
 MIN_AREA_MM2 = 100.0
-# Muted fills for every BTCV label, spaced around the hue wheel. Paired organs
-# (kidneys, adrenal glands) share one color.
-PALETTE = {
-    1: (70, 166, 160),    # spleen: teal
-    2: (222, 142, 62),    # right kidney: amber
-    3: (222, 142, 62),    # left kidney: amber
-    4: (218, 208, 92),    # gallbladder: straw yellow
-    5: (196, 116, 178),   # esophagus: orchid
-    6: (190, 106, 120),   # liver: dusty rose
-    7: (148, 116, 204),   # stomach: lavender
-    8: (214, 72, 66),     # aorta: brick red
-    9: (72, 96, 196),     # inferior vena cava: indigo
-    10: (112, 178, 222),  # portal and splenic veins: sky blue
-    11: (122, 184, 102),  # pancreas: sage green
-    12: (232, 214, 162),  # right adrenal gland: sand
-    13: (232, 214, 162),  # left adrenal gland: sand
-}
+# BTCV label names in the shared anatomy palette (docs/hero/anatomy.py), the colors
+# of the model pages' slice stacks, so an organ looks the same across the site.
+BTCV = {1: 'spleen', 2: 'right kidney', 3: 'left kidney', 4: 'gallbladder', 5: 'esophagus',
+        6: 'liver', 7: 'stomach', 8: 'aorta', 9: 'inferior vena cava',
+        10: 'portal and splenic veins', 11: 'pancreas', 12: 'right adrenal gland',
+        13: 'left adrenal gland'}
+PALETTE = {value: lookup(name) for value, name in BTCV.items()}
 
 
 def write_json(path, value):
@@ -86,8 +73,8 @@ def write_json(path, value):
     path.write_text(json.dumps(value, indent=2) + '\n')
 
 
-def manifest_series():
-    manifest = json.loads((DATASET / 'download_manifest.json').read_text())
+def manifest_series(dataset):
+    manifest = json.loads((dataset / 'download_manifest.json').read_text())
     matches = [s for s in manifest['series'] if s['SeriesInstanceUID'] == SERIES_UID]
     if len(matches) != 1 or matches[0]['PatientID'] != CASE or matches[0]['Modality'] != 'CT':
         raise ValueError(f'{SERIES_UID} is not one {CASE} CT series in the manifest')
@@ -96,8 +83,10 @@ def manifest_series():
 
 def prepare(args):
     """Convert the TCIA DICOM series to an int16 HU NIfTI with SimpleITK/GDCM."""
-    manifest, entry = manifest_series()
-    folder = DATASET / entry['local_path']
+    if args.dataset is None:
+        raise ValueError('prepare needs --dataset')
+    manifest, entry = manifest_series(args.dataset)
+    folder = args.dataset / entry['local_path']
     reader = sitk.ImageSeriesReader()
     if reader.GetGDCMSeriesIDs(str(folder)) != (SERIES_UID,):
         raise ValueError(f'{folder} must hold exactly series {SERIES_UID}')
@@ -172,16 +161,16 @@ def prepare(args):
 
 
 def segment(args):
-    """Run the published swin-unetr-mlx 0.2.5 runner on the converted CT."""
+    """Run the published swin-unetr-mlx 0.4.1 runner on the converted CT."""
     import mlx.core as mx
     from swin_unetr_mlx.medmlx import run
 
-    if metadata.version('swin-unetr-mlx') != '0.2.5':
-        raise ValueError('This record requires swin-unetr-mlx 0.2.5')
+    if metadata.version('swin-unetr-mlx') != '0.4.1':
+        raise ValueError('This record requires swin-unetr-mlx 0.4.1')
     ct_path = args.run_dir / 'ct.nii.gz'
-    # An explicit folder keeps the shared download cache read-only.
-    result = run(image_path=str(ct_path), weights_path=str(WEIGHTS),
-                 output_dir=str(args.run_dir / 'swin-unetr'), overwrite=True)
+    # Without weights_path the runner reuses or downloads its pinned weights revision.
+    result = run(image_path=str(ct_path), output_dir=str(args.run_dir / 'swin-unetr'),
+                 overwrite=True)
     mask_path = Path(result['outputs']['mask'])
     chip = subprocess.run(['sysctl', '-n', 'machdep.cpu.brand_string'],
                           capture_output=True, text=True, check=True).stdout.strip()
@@ -200,7 +189,7 @@ def segment(args):
         'weights': {
             'repository': 'MedMLX/swin-unetr-mlx',
             'file': 'swinunetr.safetensors',
-            'revision': WEIGHTS_REVISION,
+            'revision': result['details']['weights_revision'],
             'upstream_bundle': 'MONAI/swin_unetr_btcv_segmentation',
         },
         'preprocessing': 'Runner defaults from the pinned MONAI bundle config: ITK read, RAS '
@@ -350,6 +339,8 @@ def render(args):
         raise ValueError(f'Outside-body pixels decode to {outside_max}, not black')
 
     names = segmented['details']['labels']
+    if {int(k): v for k, v in names.items() if k != '0'} != BTCV:
+        raise ValueError('The runner\'s label names differ from BTCV')
     organs = {}
     for value, name in names.items():
         value = int(value)
@@ -365,7 +356,7 @@ def render(args):
 
     record = {
         'schema_version': 1,
-        'method': 'swin-unetr-mlx 0.2.5 SwinUNETR BTCV inference on one TCIA contrast CT, '
+        'method': 'swin-unetr-mlx 0.4.1 SwinUNETR BTCV inference on one TCIA contrast CT, '
                   'shown as axial slices with semi-transparent predicted labels',
         'runtime': segmented['runtime'],
         'weights': segmented['weights'],
@@ -463,6 +454,7 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('stage', choices=['prepare', 'segment', 'render'])
     parser.add_argument('--run-dir', type=Path, default=RUN_DIR)
+    parser.add_argument('--dataset', type=Path, help='HCC-TACE-Seg folder with download_manifest.json')
     args = parser.parse_args()
     {'prepare': prepare, 'segment': segment, 'render': render}[args.stage](args)
 

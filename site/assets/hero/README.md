@@ -42,13 +42,15 @@ the video. Routing away disposes the observer, listeners, and media source.
 
 ## Task card loops
 
-Six task cards loop real model output, computed from 2026-10-31 to 2026-11-05. Each has
+Six task cards loop real model output, computed from 2026-10-31 to 2026-12-09. Each has
 `<name>.mp4`, `<name>-poster.webp` (frame 0, shown for reduced motion and data
 saving; the nodule loop starts on its box-center slice), `<name>-run.json` (inputs, runtime, settings and display) and a renderer
 in `docs/hero/`. Raw outputs stay in `dist/<name>-demo/`.
 
-- `abdomen-scroll`: swin-unetr-mlx 0.2.5 organ labels on HCC-TACE-Seg case
-  HCC_063, 35 axial slices, soft-tissue window.
+- `abdomen-scroll`: swin-unetr-mlx 0.4.1 organ labels on HCC-TACE-Seg case
+  HCC_063, 35 axial slices, soft-tissue window, in the slice stacks' anatomy
+  palette. The model labels the upper right kidney as left kidney; both kidneys
+  share one color, so every kidney pixel shows correctly. Keep them one color.
 - `nodule-scroll`: lung-nodule-mlx 0.2.5 on a held-out LUNA16 subset0 CT. The
   whole axial section (soft-tissue window, to match the abdomen loop) sits beside
   a 56 mm inset around the predicted box (lung window). The box is drawn in both

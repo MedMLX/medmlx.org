@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "method": "swin-unetr-mlx 0.2.5 SwinUNETR BTCV inference on one TCIA contrast CT, shown as axial slices with semi-transparent predicted labels",
+  "method": "swin-unetr-mlx 0.4.1 SwinUNETR BTCV inference on one TCIA contrast CT, shown as axial slices with semi-transparent predicted labels",
   "runtime": {
     "package": "swin-unetr-mlx",
-    "version": "0.2.5",
-    "medmlx_core_version": "0.2.5",
-    "mlx_version": "0.32.4",
-    "python_version": "3.13.18",
-    "macos_version": "27.2",
+    "version": "0.4.1",
+    "medmlx_core_version": "0.3.5",
+    "mlx_version": "0.32.5",
+    "python_version": "3.13.17",
+    "macos_version": "27.2.1",
     "device": "Apple M5 Max GPU (Device(gpu, 0))",
     "precision": "float32",
     "entry_point": "swin_unetr_mlx.medmlx.run"
@@ -15,7 +15,7 @@
   "weights": {
     "repository": "MedMLX/swin-unetr-mlx",
     "file": "swinunetr.safetensors",
-    "revision": "0052abb4bfb1c56bd7d52d5353267393399b8743",
+    "revision": "2b7c03e11a20a8822c8db1bdbcff6eda06d72a19",
     "upstream_bundle": "MONAI/swin_unetr_btcv_segmentation"
   },
   "source": {
@@ -37,7 +37,7 @@
     "dicom_bytes": 52163298,
     "conversion": {
       "method": "SimpleITK ImageSeriesReader (GDCM) with rescale slope/intercept to HU, cast to int16 and written as gzip NIfTI by SimpleITK; read-back is voxel-identical. No resampling, reorientation or intensity change.",
-      "simpleitk_version": "2.5.7",
+      "simpleitk_version": "2.5.8",
       "size_xyz": [
         512,
         512,
@@ -93,14 +93,14 @@
       294,
       124
     ],
-    "peak_mlx_bytes": 7427478344,
+    "peak_mlx_bytes": 7129780760,
     "seconds": {
-      "load_inputs_and_weights": 0.2961,
-      "preprocess": 0.2801,
-      "inference": 12.2542,
-      "postprocess_and_write": 4.5856
+      "load_inputs_and_weights": 0.3842,
+      "preprocess": 0.0701,
+      "inference": 23.9432,
+      "postprocess_and_write": 3.0112
     },
-    "local_artifact": "dist/abdomen-scroll-demo/swin-unetr/ct/ct_trans.nii.gz"
+    "local_artifact": "dist/abdomen-scroll-demo/swin-unetr/mask.nii.gz"
   },
   "label_map": {
     "0": "background",
@@ -137,69 +137,69 @@
     },
     "palette_rgb": {
       "spleen": [
-        70,
-        166,
-        160
+        128,
+        88,
+        206
       ],
       "right kidney": [
-        222,
-        142,
-        62
+        242,
+        150,
+        36
       ],
       "left kidney": [
-        222,
-        142,
-        62
+        242,
+        150,
+        36
       ],
       "gallbladder": [
-        218,
-        208,
-        92
+        28,
+        164,
+        138
       ],
       "esophagus": [
-        196,
-        116,
-        178
+        240,
+        150,
+        200
       ],
       "liver": [
-        190,
-        106,
-        120
+        146,
+        62,
+        46
       ],
       "stomach": [
-        148,
-        116,
-        204
+        214,
+        86,
+        160
       ],
       "aorta": [
-        214,
-        72,
-        66
+        224,
+        48,
+        52
       ],
       "inferior vena cava": [
-        72,
-        96,
-        196
+        48,
+        102,
+        224
       ],
       "portal and splenic veins": [
-        112,
-        178,
-        222
+        56,
+        196,
+        232
       ],
       "pancreas": [
-        122,
-        184,
-        102
+        250,
+        210,
+        60
       ],
       "right adrenal gland": [
-        232,
-        214,
-        162
+        184,
+        228,
+        60
       ],
       "left adrenal gland": [
-        232,
-        214,
-        162
+        184,
+        228,
+        60
       ]
     },
     "slice_range": {
@@ -310,10 +310,10 @@
       ],
       "audio": false,
       "movflags": "+faststart",
-      "ffmpeg": "ffmpeg version 7.1",
+      "ffmpeg": "ffmpeg version 9.0",
       "decoded_frames": 192,
-      "outside_body_decoded_max_rgb": 0,
-      "bytes": 687167
+      "outside_body_decoded_max_rgb": 2,
+      "bytes": 694087
     },
     "poster": {
       "format": "WebP",
@@ -323,7 +323,7 @@
         800,
         520
       ],
-      "bytes": 32976
+      "bytes": 34582
     }
   },
   "outputs": {
