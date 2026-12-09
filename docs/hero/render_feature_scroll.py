@@ -57,7 +57,8 @@ CT_XY, CT_SIDE = (16, 36), 448
 HEAT_XY, COLUMN_PX, ROW_PX = (484, 116), 2, 3
 SHOWN_FEATURES = 96
 Z_RANGE = (-0.5, 3.0)
-CELL_OPACITY = 0.62
+CELL_OPACITY = 0.35
+BORDER_SHADE = 0.7  # 1 px cell borders, darkened to this fraction inside the body
 # The radiomics cards' sequential crimson palette, so both quantitative cards read alike.
 PALETTE = [(48, 9, 20), (120, 24, 43), (195, 58, 77), (239, 137, 143), (255, 233, 226)]
 EMPTY_RGB = (22, 22, 24)
@@ -226,8 +227,8 @@ def render(args):
         screen = 255 - (255 - gray[:, :, None]) * (255 - CELL_OPACITY * tint) / 255
         rgb = np.where(body, screen, gray[:, :, None])
         for edge in edges[1:-1]:
-            rgb[:, edge - 1:edge + 1] *= np.where(body[:, edge - 1:edge + 1], 0.55, 1)
-            rgb[edge - 1:edge + 1] *= np.where(body[edge - 1:edge + 1], 0.55, 1)
+            rgb[:, edge] *= np.where(body[:, edge], BORDER_SHADE, 1)
+            rgb[edge] *= np.where(body[edge], BORDER_SHADE, 1)
         panel = Image.fromarray(np.uint8(np.clip(np.round(rgb), 0, 255)))
         canvas.paste(panel.resize((CT_SIDE, CT_SIDE), Image.LANCZOS), CT_XY)
         draw = ImageDraw.Draw(canvas)
@@ -324,7 +325,8 @@ def render(args):
                             'feature statistics use the shown slices only',
             'ct_panel': 'the PNG passed to the runner, Lanczos-resized to '
                         f'{CT_SIDE} px, with the 7 x 7 conv5_block3_out map drawn as cells '
-                        f'screen-blended at {CELL_OPACITY} inside the body, with darkened cell borders',
+                        f'screen-blended at {CELL_OPACITY} inside the body, with 1 px cell borders '
+                        f'darkened to {BORDER_SHADE}',
             'cell_colors': 'first three principal components of all '
                            f'{count * 49} spatial vectors in the scan as RGB, each scaled by its '
                            '2nd-98th percentile',

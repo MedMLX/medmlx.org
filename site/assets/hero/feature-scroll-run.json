@@ -67,7 +67,7 @@
  "display": {
   "renderer": "docs/hero/render_feature_scroll.py",
   "slices_shown": "148 of 152, superior to inferior; the 4 most superior slices (shoulder joints) are not shown, and principal components and feature statistics use the shown slices only",
-  "ct_panel": "the PNG passed to the runner, Lanczos-resized to 448 px, with the 7 x 7 conv5_block3_out map drawn as cells screen-blended at 0.62 inside the body, with darkened cell borders",
+  "ct_panel": "the PNG passed to the runner, Lanczos-resized to 448 px, with the 7 x 7 conv5_block3_out map drawn as cells screen-blended at 0.35 inside the body, with 1 px cell borders darkened to 0.7",
   "cell_colors": "first three principal components of all 7252 spatial vectors in the scan as RGB, each scaled by its 2nd-98th percentile",
   "principal_component_variance_share": [
    0.1545,
@@ -230,14 +230,14 @@
    "audio": false,
    "movflags": "+faststart",
    "ffmpeg": "ffmpeg version 9.0",
-   "bytes": 547477
+   "bytes": 628788
   },
   "poster": {
    "format": "WebP",
    "quality": 85,
    "method": 6,
    "slice": 101,
-   "bytes": 37628
+   "bytes": 38188
   }
  },
  "outputs": {
