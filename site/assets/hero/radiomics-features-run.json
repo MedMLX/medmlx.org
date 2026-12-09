@@ -298,7 +298,7 @@
     "hold_frames": 48,
     "dissolve_frames": 14,
     "dissolve": "smoothstep cross-dissolve of the rendered RGB frames over 14 frames; feature values are never blended before color mapping",
-    "text": "outgoing labels fade out over the first half of each dissolve; incoming labels fade in and the feature name types in over the second half",
+    "text": "the legend switches at the midpoint of each dissolve, so it is never blank or doubled; the feature name then types in",
     "loop_frames": 372,
     "loop_seconds": 15.5,
     "loop": "the last dissolve leads into frame 0, which is the poster"
@@ -319,7 +319,7 @@
       "audio": false,
       "ffmpeg": "ffmpeg version 9.0",
       "imageio_ffmpeg": "0.8.1",
-      "bytes": 208216
+      "bytes": 155277
     },
     "poster": {
       "format": "WebP",

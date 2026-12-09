@@ -8,20 +8,13 @@
 #     "scipy>=1.16",
 # ]
 # ///
-"""Render the TotalSegmentator and MedSAM2 images on the homepage's featured model cards.
+"""Render the model-page images and recropped homepage film panels.
 
 Run from the repository root:
-    uv run docs/hero/render_featured.py anatomy
     uv run docs/hero/render_featured.py panels
     uv run docs/hero/render_featured.py medsam --dataset <LUNA16 folder>
     uv run docs/hero/render_featured.py cards
-    uv run docs/hero/render_featured.py film-panels nodule medsam lesion synthetic
-
-`anatomy` crops the torso from the 3D surface panel of the tagged
-totalsegmentator-mlx documentation figure. That panel's render is clipped flat
-on its right and lower edges, so the crop stops above the hips and the lowest
-20% fades to black. The documentation-panel black level and saturation from
-sources.json are applied, as for the other panels.
+    uv run docs/hero/render_featured.py film-panels nodule medsam lesion synthetic siam
 
 `panels` crops the text-prompt panel of the tagged biomedparse-mlx abdomen
 figure, inside its frame, flipped vertically to standard display orientation
@@ -33,10 +26,11 @@ box drawn around the LUNA16 annotation of its 25 mm nodule, and shows the prompt
 slice with the predicted mask and the box. The mask is never edited or smoothed.
 
 `film-panels` re-crops the named homepage film panels from the figure, revision and
-crop recorded for each in sources.json, with the documentation-panel tone.
+crop recorded for each in sources.json, with the documentation-panel tone. A
+`cropped-render` source is instead one of this site's own renders cut to its subject,
+with no tone change.
 
-`cards` writes the featured-*.webp images, used by the homepage featured cards and the
-model pages, on one canvas and scale. The MedSAM2 card is instead a window centered on
+`cards` writes the featured-*.webp images used by the model pages, on one canvas and scale. The MedSAM2 card is instead a window centered on
 its box prompt.
 """
 
@@ -57,18 +51,14 @@ ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / 'site/assets/hero'
 RUN_DIR = ROOT / 'dist/medsam-slice-demo'
 
-ANATOMY_SOURCE = ('MedMLX/totalsegmentator-mlx', 'v0.1.6', 'docs/example.png')
-# Fractions of the figure (left, top, right, bottom): the 3D panel's torso, neck to hips.
-ANATOMY_CROP = (0.044, 0.1003, 0.238, 0.6217)
-ANATOMY_FADE = 0.2
 # The middle "Four text prompts" panel of the BiomedParse figure, inside its frame.
-PROMPT_SOURCE = ('MedMLX/biomedparse-mlx', 'v0.1.5', 'docs/example-abdomen.png')
+PROMPT_SOURCE = ('MedMLX/biomedparse-mlx', '8171ae483ac92de478e4a8409be1d28d9c0be919', 'docs/example-abdomen.png')
 PROMPT_CROP = (0.337, 0.2, 0.628, 0.8)
 # The middle panel of the SegResNet renal figure: one axial CT slice with its labels.
 SEGRESNET_SOURCE = ('MedMLX/segresnet-mlx', '02cc3c9a535a04ca40c1d84e46f4b92c491c1637', 'docs/example.png')
 SEGRESNET_CROP = (0.3535, 0.11, 0.6695, 0.869)
 # Both panels of the MuscleMap figure below their headings: 3D posterior surfaces and axial hip slice.
-MUSCLEMAP_SOURCE = ('MedMLX/musclemap-mlx', 'v0.3.1', 'docs/example.png')
+MUSCLEMAP_SOURCE = ('MedMLX/musclemap-mlx', 'd1f5538281e411013654a27651a2bc8c510ef83b', 'docs/example.png')
 MUSCLEMAP_CROP = (0.04, 0.11, 0.98, 0.94)
 
 CASE_FILE = 'nifti/nodule_01_25mm.nii.gz'
@@ -83,10 +73,14 @@ MASK_RGB, BOX_RGB, MASK_OPACITY, BOX_WIDTH = (240, 206, 120), (86, 196, 214), 0.
 UPSCALE = 2
 
 
-def documentation_tone(rgb):
-    """The black-level subtraction and desaturation recorded in sources.json."""
+def documentation_tone(rgb, black=None):
+    """The black-level subtraction and desaturation recorded in sources.json.
+
+    A source whose figure background sits above the shared black level records its own.
+    """
     video = json.loads((ASSETS / 'sources.json').read_text())['video']
-    black, saturation = video['black_level_subtraction'], video['color_saturation']
+    black = video['black_level_subtraction'] if black is None else black
+    saturation = video['color_saturation']
     rgb = np.clip(rgb - black, 0, None) * 255 / (255 - black)
     gray = rgb.mean(axis=2, keepdims=True)
     return gray + saturation * (rgb - gray)
@@ -106,8 +100,24 @@ def tagged_figure(source, crop):
     return flat.crop(box)
 
 
-def save_panel(panel, name):
-    rgb = documentation_tone(np.asarray(panel, dtype=np.float64))
+def feather(rgb, inner):
+    """Fade a zoomed crop to black outside the ellipse inscribed in it.
+
+    A zoom cuts through anatomy at its edges, which on the film's black canvas reads as
+    a hard rectangle. Brightness falls from full at ``inner`` of the ellipse's radius to
+    black at the panel edge.
+    """
+    h, w = rgb.shape[:2]
+    y, x = np.ogrid[:h, :w]
+    radius = np.hypot((x + 0.5) / w * 2 - 1, (y + 0.5) / h * 2 - 1)
+    t = np.clip((radius - inner) / (1 - inner), 0, 1)
+    return rgb * (1 - t * t * (3 - 2 * t))[:, :, None]
+
+
+def save_panel(panel, name, black=None, fade_from=None):
+    rgb = documentation_tone(np.asarray(panel, dtype=np.float64), black)
+    if fade_from is not None:
+        rgb = feather(rgb, fade_from)
     Image.fromarray(np.uint8(np.clip(np.round(rgb), 0, 255))).save(
         ASSETS / f'{name}.webp', quality=88, method=6)
 
@@ -133,18 +143,13 @@ def film_panels(args):
     sources = {s['name']: s for s in json.loads((ASSETS / 'sources.json').read_text())['sources']}
     for name in args.names:
         source = sources[name]
+        if source.get('kind') == 'cropped-render':
+            image = Image.open(ASSETS / source['asset']).convert('RGB')
+            image.crop(subject_box(image, source['threshold'])).save(ASSETS / f'{name}.webp', quality=88, method=6)
+            continue
         panel = np.asarray(tagged_figure((source['repository'], source['tag'], source['path']), source['crop']))
-        save_panel(panel[::-1] if source.get('flip_vertical') else panel, name)
-
-
-def anatomy(_args):
-    figure = tagged_figure(ANATOMY_SOURCE, ANATOMY_CROP)
-    rgb = documentation_tone(np.asarray(figure, dtype=np.float64))
-    rows = rgb.shape[0]
-    fade = np.clip((rows - np.arange(rows)) / (ANATOMY_FADE * rows), 0, 1)
-    rgb *= (fade * fade * (3 - 2 * fade))[:, None, None]
-    Image.fromarray(np.uint8(np.clip(np.round(rgb), 0, 255))).save(
-        ASSETS / 'anatomy-torso.webp', quality=88, method=6)
+        save_panel(panel[::-1] if source.get('flip_vertical') else panel, name,
+                   source.get('black_level_subtraction'), source.get('fade_from'))
 
 
 def medsam(args):
@@ -216,14 +221,11 @@ def medsam(args):
 
 # Card image -> source asset. Each card image puts its subject on one 4:3 canvas at
 # one fill, so wide slices and the tall 3D render appear at a consistent size.
-CARDS = {'liver': 'liver', 'anatomy': 'anatomy-torso', 'medsam': 'medsam-slice', 'prompt': 'biomedparse-panel',
+CARDS = {'liver': 'liver', 'medsam': 'medsam-slice', 'prompt': 'biomedparse-panel',
          'segresnet': 'segresnet-axial', 'musclemap': 'musclemap-panel',
-         'radiomics': 'radiomics-texture', 'siam': 'siam-spin-poster', 'reason-ct': 'vision-attention-poster',
          'kidney': 'kidney', 'brain': 'brain', 'xray': 'xray', 'pet': 'pet'}
 CARD_SIZE = (960, 720)
 CARD_FILL = 0.86
-# Crop above the bottom colorbar in radiomics-texture.webp so only the CT and ROI remain.
-RADIOMICS_SLICE_BOTTOM = 870
 # The MedSAM2 card shows a 4:3 window this fraction of the slice image wide, centered
 # on the box prompt, so the 25 mm nodule is not lost in the whole chest.
 MEDSAM_CARD_WIDTH = 0.8
@@ -242,13 +244,23 @@ def medsam_focus(image):
     return image.crop((round(x0), round(y0), round(x0 + width), round(y0 + height)))
 
 
-def cards(args):
-    """Center each subject on a black 4:3 canvas, scaled to fit CARD_FILL of it.
+def subject_box(image, threshold):
+    """Bounding box of every bright region holding at least 2% of the bright pixels.
 
-    The subject is every bright region (max channel > 24, merged across 6-pixel
-    gaps) holding at least 2% of the bright pixels, which leaves out stray figure
-    marks such as table lines.
+    Bright means max channel > threshold; regions merge across 6-pixel gaps. This
+    leaves out stray figure marks such as table lines.
     """
+    bright = np.asarray(image).max(axis=2) > threshold
+    labels, _ = ndimage.label(ndimage.binary_dilation(bright, iterations=6))
+    counts = np.bincount(labels[bright])
+    counts[0] = 0
+    keep = np.flatnonzero(counts >= 0.02 * bright.sum())
+    rows, cols = np.nonzero(np.isin(labels, keep) & bright)
+    return cols.min(), rows.min(), cols.max() + 1, rows.max() + 1
+
+
+def cards(args):
+    """Center each subject (max channel > 24) on a black 4:3 canvas, scaled to fit CARD_FILL of it."""
     selected = set(args.names)
     for card, source in CARDS.items():
         if selected and card not in selected:
@@ -258,19 +270,9 @@ def cards(args):
             medsam_focus(image).resize(CARD_SIZE, Image.LANCZOS).save(
                 ASSETS / 'featured-medsam.webp', quality=88, method=6)
             continue
-        if card == 'radiomics':
-            image = image.crop((0, 0, image.width, RADIOMICS_SLICE_BOTTOM))
-        threshold = 10 if card in {'siam', 'reason-ct'} else 24
-        bright = np.asarray(image).max(axis=2) > threshold
-        labels, _ = ndimage.label(ndimage.binary_dilation(bright, iterations=6))
-        counts = np.bincount(labels[bright])
-        counts[0] = 0
-        keep = np.flatnonzero(counts >= 0.02 * bright.sum())
-        rows, cols = np.nonzero(np.isin(labels, keep) & bright)
-        subject = image.crop((cols.min(), rows.min(), cols.max() + 1, rows.max() + 1))
+        subject = image.crop(subject_box(image, 24))
         width, height = CARD_SIZE
-        fill = 0.9 if card == 'reason-ct' else CARD_FILL
-        scale = min(width * fill / subject.width, height * fill / subject.height)
+        scale = min(width * CARD_FILL / subject.width, height * CARD_FILL / subject.height)
         subject = subject.resize((round(subject.width * scale), round(subject.height * scale)),
                                  Image.LANCZOS)
         canvas = Image.new('RGB', CARD_SIZE)
@@ -280,11 +282,11 @@ def cards(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    parser.add_argument('stage', choices=['anatomy', 'panels', 'medsam', 'film-panels', 'cards'])
+    parser.add_argument('stage', choices=['panels', 'medsam', 'film-panels', 'cards'])
     parser.add_argument('names', nargs='*', help='panel or card names to regenerate')
     parser.add_argument('--dataset', type=Path, default=Path.home() / 'Documents/datasets/LUNA16')
     args = parser.parse_args()
-    {'anatomy': anatomy, 'panels': panels, 'medsam': medsam, 'film-panels': film_panels,
+    {'panels': panels, 'medsam': medsam, 'film-panels': film_panels,
      'cards': cards}[args.stage](args)
 
 

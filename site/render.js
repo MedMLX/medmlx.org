@@ -272,12 +272,6 @@ export const tasks = [...new Set(catalog.map(item => item.task))].sort((a, b) =>
   return rank(a) - rank(b) || a.localeCompare(b);
 });
 
-const featuredImages = {
-  TotalSegmentator: 'featured-anatomy', Radiomics: 'featured-radiomics',
-  SIAM: 'featured-siam', 'MLX-Reason-CT': 'featured-reason-ct',
-};
-/** Let a camel-case name wrap between its words (Total|Segmentator) rather than overflow. */
-const breakable = name => name.split(/(?<=[a-z])(?=[A-Z][a-z])/).flatMap((part, i) => (i ? [html`<wbr>`, part] : [part]));
 // Task cards that loop a saved model run; each has <name>.mp4, <name>-poster.webp and <name>-run.json.
 const taskLoops = { Segmentation: 'abdomen-scroll', Detection: 'nodule-scroll', Generation: 'generation-grid', 'Vision-language': 'vision-attention', 'Quantitative imaging': 'radiomics-features', 'Feature extraction': 'feature-scroll' };
 export const pauseIcon = html`<svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M3 2h3v10H3zm5 0h3v10H8z"/></svg>`;
@@ -400,12 +394,22 @@ function catalogStill(slug) {
   return `/assets/hero/${media.image ?? `${media.spin ?? media.slices ?? media.loop}-poster`}.webp`;
 }
 
-/** Render links to catalog groups with their counts and representative models. */
+// One plain line per task for the homepage cards.
+const taskSummaries = {
+  Segmentation: 'Outline organs, bones and tumors.',
+  Detection: 'Find lung nodules in chest CT.',
+  Generation: 'Create synthetic CT, MRI and PET scans.',
+  'Vision-language': 'Ask questions about scans and get written answers.',
+  'Quantitative imaging': 'Measure brightness, texture and shape inside a region.',
+  'Feature extraction': 'Turn images into numbers for research.',
+};
+
+/** Render links to catalog groups, each with a plain summary of the task. */
 function taskCards() {
   return html`<ul class="task-grid">
     ${tasks.map(task => {
-      const items = catalog.filter(item => item.task === task);
-      const packages = new Set(items.map(item => item.distribution)).size;
+      const summary = taskSummaries[task];
+      if (!summary) throw new Error(`No homepage summary for task: ${task}`);
       const loop = taskLoops[task];
       return html`<li class="task-item"><a class="task-card" href="/models/?task=${encodeURIComponent(task)}" data-route>
         ${loop ? html`
@@ -413,8 +417,7 @@ function taskCards() {
             poster="/assets/hero/${loop}-poster.webp" data-src="/assets/hero/${loop}.mp4"></video>` : html`
           <img class="task-image" src="/assets/hero/total-ct.webp" width="640" height="420" alt="" loading="lazy" decoding="async">`}
         <h3>${task}</h3>
-        <span class="task-count">${packages} ${packages === 1 ? 'package' : 'packages'}</span>
-        <p>${items.slice(0, 3).map(item => item.name).join('\u00a0· ')}</p>
+        <p>${summary}</p>
         <span class="task-link">Explore <span aria-hidden="true">›</span></span>
       </a>${loop ? html`
         <button class="media-toggle" type="button" data-media-toggle aria-label="Pause ${task.toLowerCase()} animation" hidden>${pauseIcon}</button>` : ''}</li>`;
@@ -441,7 +444,7 @@ function tabbedTerminal(id, label, steps) {
 
 // Pages
 
-/** Render the landing page, featured runtimes, and task links. */
+/** Render the landing page and its task links. */
 function homePage() {
   return html`
     <section class="hero" aria-labelledby="hero-title">
@@ -449,13 +452,12 @@ function homePage() {
         <div class="hero-inner">
           <div class="hero-copy">
             <h1 id="hero-title">Medical imaging.<br>Native on Mac.</h1>
-            <p class="hero-lead">Run medical imaging models locally on Apple Silicon.</p>
           </div>
           <div class="actions">
             <a class="button" href="/models/" data-route>Browse models</a>
             <a class="hero-article" href="${articleUrl}">Read the article <span aria-hidden="true">↗</span></a>
           </div>
-          ${installAll('hero-install')}
+          <div class="install-all">${commandLine('hero-install', medmlxInstallCommand, 'MedMLX install command')}</div>
         </div>
         <div class="hero-media" aria-hidden="true">
           <video class="hero-video" muted loop playsinline preload="metadata" width="1600" height="1000"
@@ -463,7 +465,6 @@ function homePage() {
         </div>
       </div>
       <div class="container hero-film-bar">
-        <p>Outputs from MedMLX runtimes. <a href="/assets/hero/credits.html">Image credits</a></p>
         <div class="film-controls" role="group" aria-label="Hero visuals" hidden>
           <button class="film-toggle" type="button" data-film-back aria-label="Previous visual" title="Previous visual" disabled>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
@@ -481,27 +482,7 @@ function homePage() {
 
     <section class="section statement-section" aria-label="Overview">
       <div class="container">
-        <p class="statement">MedMLX reimplements published medical imaging models in MLX, Apple’s machine learning framework.
-          <strong>All inference runs on device.</strong></p>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
-        <div class="explore-heading">
-          <h2 class="section-title">Featured models</h2>
-          <p class="link-row"><a href="/models/" data-route>All models and tools</a></p>
-        </div>
-        <ul class="featured-models">
-          ${catalog.filter(item => featuredNames.includes(item.name)).map(item => html`
-            <li>
-              <a class="featured-image" href="${item.href}" ${item.internal ? html`data-route` : ''} tabindex="-1" aria-hidden="true">
-                <img src="/assets/hero/${featuredImages[item.name]}.webp" width="480" height="360" alt="" loading="lazy" decoding="async">
-              </a>
-              <h3><a href="${item.href}" ${item.internal ? html`data-route` : ''}>${breakable(item.name)}</a></h3>
-              <p>${item.description}</p>
-            </li>`)}
-        </ul>
+        <p class="statement">Published medical imaging models <strong>for Apple Silicon.</strong></p>
       </div>
     </section>
 

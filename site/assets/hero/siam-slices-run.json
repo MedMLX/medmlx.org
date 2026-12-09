@@ -226,6 +226,7 @@
    "Anomalies": "#ff2b2b"
   },
   "mask_resampling": "bilinear indicator, thresholded at 0.5; labels not edited",
+  "defaced_voxels": "labels not drawn where the defaced MRI is zero",
   "poster_slice": 99,
   "orientation": "radiological: patient right on image left, anterior at top"
  },
@@ -263,11 +264,11 @@
    "-1"
   ],
   "ffmpeg": "9.0",
-  "bytes": 3084489
+  "bytes": 3098271
  },
  "runtime": {
   "python_version": "3.13.17",
-  "numpy": "2.5.4"
+  "numpy": "2.5.5"
  },
  "outputs": {
   "video": "site/assets/hero/siam-slices.mp4",

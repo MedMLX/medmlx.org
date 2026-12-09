@@ -145,8 +145,8 @@
  "display": {
   "renderer": "docs/hero/render_slice_stacks.py",
   "ct_window_hu": [
-   -160,
-   240
+   -200,
+   500
   ],
   "slices": [
    64,
@@ -225,11 +225,11 @@
    "-1"
   ],
   "ffmpeg": "9.0",
-  "bytes": 1171209
+  "bytes": 1002076
  },
  "runtime": {
   "python_version": "3.13.17",
-  "numpy": "2.5.4"
+  "numpy": "2.5.5"
  },
  "outputs": {
   "video": "site/assets/hero/medsam2-slices.mp4",

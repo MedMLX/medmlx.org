@@ -3,8 +3,8 @@
     {
       "name": "anatomy",
       "repository": "MedMLX/totalsegmentator-mlx",
-      "tag": "v0.1.5",
-      "path": "docs/example-standard.png",
+      "tag": "c11c3b12ff163ab8ba7516a862a1b2f1364f727a",
+      "path": "docs/example.png",
       "crop": [
         0,
         0.1,
@@ -15,8 +15,8 @@
     {
       "name": "total-ct",
       "repository": "MedMLX/totalsegmentator-mlx",
-      "tag": "v0.1.5",
-      "path": "docs/example-standard.png",
+      "tag": "c11c3b12ff163ab8ba7516a862a1b2f1364f727a",
+      "path": "docs/example.png",
       "crop": [
         0.3,
         0.11,
@@ -27,7 +27,7 @@
     {
       "name": "brain",
       "repository": "MedMLX/synthseg-mlx",
-      "tag": "v0.3.3",
+      "tag": "1c928a106e287b6efbe467baa32790b90284fb92",
       "path": "docs/example.png",
       "crop": [
         0,
@@ -39,7 +39,7 @@
     {
       "name": "liver",
       "repository": "MedMLX/nnunet-mlx",
-      "tag": "v0.6.3",
+      "tag": "b0b56c34658c18497c80ae75bc3827dec628ea9a",
       "path": "docs/example.png",
       "crop": [
         0,
@@ -58,48 +58,51 @@
         0.11,
         0.99,
         0.87
-      ]
+      ],
+      "black_level_subtraction": 11
     },
     {
       "name": "kidney",
       "repository": "MedMLX/unest-mlx",
-      "tag": "v0.2.6",
+      "tag": "91232a1eac288d38dc03f82756978b2ddd299048",
       "path": "docs/showcase.png",
       "crop": [
         0.34,
         0.18,
         0.66,
         0.83
-      ]
+      ],
+      "black_level_subtraction": 10
     },
     {
       "name": "swin",
       "repository": "MedMLX/swin-unetr-mlx",
-      "tag": "v0.2.5",
+      "tag": "ff68eeca88fba12b5515ed6498b0e27b4166e815",
       "path": "docs/showcase.png",
       "crop": [
         0.53,
         0.15,
         0.98,
         0.83
-      ]
+      ],
+      "black_level_subtraction": 10
     },
     {
       "name": "vista",
       "repository": "MedMLX/mlx-segment-ct",
-      "tag": "v0.3.4",
-      "path": "docs/showcase.png",
+      "tag": "26b1da6a9df51e3e7cde63507c688eba7f0a261d",
+      "path": "docs/showcase.webp",
       "crop": [
-        0.33,
-        0.26,
-        0.625,
-        0.73
+        0.65729,
+        0.11304,
+        0.94896,
+        0.94565
       ]
     },
     {
       "name": "prompt",
       "repository": "MedMLX/biomedparse-mlx",
-      "tag": "v0.1.4.post1",
+      "tag": "8171ae483ac92de478e4a8409be1d28d9c0be919",
       "path": "docs/example-abdomen.png",
       "crop": [
         0.34,
@@ -108,19 +111,21 @@
         0.83
       ],
       "flip_vertical": true,
-      "flip_reason": "the figure shows posterior at the top; flipped to standard display, anterior at the top"
+      "flip_reason": "the figure shows posterior at the top; flipped to standard display, anterior at the top",
+      "black_level_subtraction": 10
     },
     {
       "name": "xray",
       "repository": "MedMLX/flexray-mlx",
-      "tag": "v0.2.5",
+      "tag": "adf73a72c66a58c571cad38b4a9971006630fc17",
       "path": "docs/showcase.png",
       "crop": [
         0.76,
         0.22,
         0.98,
         0.88
-      ]
+      ],
+      "black_level_subtraction": 10
     },
     {
       "name": "nodule",
@@ -132,7 +137,8 @@
         0.09664,
         0.99062,
         0.97152
-      ]
+      ],
+      "fade_from": 0.6
     },
     {
       "name": "medsam",
@@ -144,7 +150,8 @@
         0.10474,
         0.63839,
         0.96509
-      ]
+      ],
+      "fade_from": 0.6
     },
     {
       "name": "synthetic",
@@ -168,43 +175,34 @@
         0.57225,
         0.74152,
         0.94581
-      ]
+      ],
+      "fade_from": 0.6
     },
     {
       "name": "pet",
       "repository": "MedMLX/fdg-pet-ct-mlx",
-      "tag": "v0.2.5",
+      "tag": "59b23c193adb1207a61c3eb4e6970342b03e484d",
       "path": "docs/showcase.png",
       "crop": [
         0.67,
         0.23,
         0.98,
         0.84
-      ]
+      ],
+      "black_level_subtraction": 10
     },
     {
       "name": "features",
       "repository": "MedMLX/radimagenet-mlx",
-      "tag": "v0.3.2",
+      "tag": "565c84b22dfd6c1859e6b467eb07f6afde9b47ea",
       "path": "docs/showcase.png",
       "crop": [
         0.26,
         0.32,
         0.49,
         0.87
-      ]
-    },
-    {
-      "name": "brain-coronal",
-      "repository": "MedMLX/synthseg-mlx",
-      "tag": "v0.3.3",
-      "path": "docs/example.png",
-      "crop": [
-        0.51,
-        0.12,
-        1,
-        1
-      ]
+      ],
+      "black_level_subtraction": 10
     },
     {
       "name": "radiomics-texture",
@@ -214,6 +212,14 @@
       "package": "mlxradiomics",
       "version": "0.1.0.dev5",
       "feature": "original_firstorder_Entropy"
+    },
+    {
+      "name": "siam",
+      "kind": "cropped-render",
+      "asset": "siam-spin-poster.webp",
+      "run_manifest": "siam-spin-run.json",
+      "package": "nnunet-mlx",
+      "threshold": 10
     }
   ],
   "scenes": [
@@ -223,7 +229,7 @@
       "brain"
     ],
     [
-      "brain-coronal",
+      "siam",
       "liver",
       "tumor"
     ],

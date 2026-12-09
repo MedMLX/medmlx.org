@@ -251,41 +251,79 @@
     "slices": {
       "type": "Native acquired axial slices; no through-plane interpolation",
       "k_range": [
-        99,
-        119
+        103,
+        115
       ],
-      "count": 21,
+      "count": 13,
       "z_range_ras_mm": [
-        -87.75,
-        -37.75
+        -77.75,
+        -47.75
       ],
       "slice_spacing_mm": 2.5,
       "range_about_box_center_mm": [
-        -25.776,
-        24.224
+        -15.776,
+        14.224
       ],
       "poster_k": 109,
       "poster_z_ras_mm": -62.75,
       "box_center_z_ras_mm": -61.974
     },
     "window_hu": {
-      "center": 40,
-      "width": 400,
-      "range": [
-        -160.0,
-        240.0
-      ]
+      "chest": {
+        "center": 40,
+        "width": 400,
+        "range": [
+          -160.0,
+          240.0
+        ]
+      },
+      "inset": {
+        "center": -600,
+        "width": 1500,
+        "range": [
+          -1350.0,
+          150.0
+        ]
+      }
     },
     "body_mask": "Largest 3D CT > -300 HU component of the displayed slab, holes filled per slice; set to true black outside. Contains the predicted box center.",
     "field_of_view": "The body reaches the first and last image columns, so the flat left and right body edges are the edge of the scan's 360 mm reconstruction field, not a crop.",
-    "source_crop_xyxy": [
-      152.63,
-      204.768,
-      522.408,
-      445.123
-    ],
-    "source_crop_note": "Continuous source-pixel coordinates (columns = i, rows = j) of one crop for every frame: 260 mm wide at 800:520, centered on the predicted box and shifted to stay within the body bounds plus 8 mm; area beyond the scan is black padding.",
-    "scale_px_per_mm": 3.0769,
+    "layout": {
+      "note": "Continuous source-pixel crops (columns = i, rows = j) and frame panels (left, top, width, height), fixed for every frame; area beyond the scan is black padding.",
+      "chest": {
+        "source_crop_xyxy": [
+          -11.378,
+          77.622,
+          523.378,
+          476.378
+        ],
+        "crop_rule": "Body bounds of the displayed slab plus 8 mm",
+        "frame_panel_xywh": [
+          0,
+          58,
+          540,
+          403
+        ],
+        "scale_px_per_mm": 1.4362
+      },
+      "inset": {
+        "source_crop_xyxy": [
+          297.697,
+          285.123,
+          377.341,
+          364.768
+        ],
+        "crop_rule": "56 mm square centered on the predicted box",
+        "frame_panel_xywh": [
+          554,
+          142,
+          236,
+          236
+        ],
+        "scale_px_per_mm": 4.2143,
+        "fade": "Smoothstep to black from 0.88 of the inscribed circle's radius to its edge; the drawn box lies inside the unfaded disk."
+      }
+    },
     "display_resampling": "uniform in-plane Lanczos on the windowed float image",
     "box": {
       "drawn_detection_ranks": [
@@ -312,14 +350,25 @@
         338.48,
         113.161
       ],
-      "frame_stroke_outer_xyxy": [
-        367,
-        227,
-        433,
-        293
-      ],
+      "frame_stroke_outer_xyxy": {
+        "chest": [
+          337,
+          292,
+          368,
+          323
+        ],
+        "inset": [
+          628,
+          216,
+          716,
+          304
+        ]
+      },
       "color": "#ff5a73",
-      "stroke_px": 6,
+      "stroke_px": {
+        "chest": 3,
+        "inset": 5
+      },
       "style": "Pixel-aligned rectangle centered on the box edges; no antialiasing, glow, labels or text",
       "other_detections_in_scroll_range": [],
       "confident_threshold_checked": 0.5
@@ -329,10 +378,13 @@
     "sequence": {
       "pattern": "ping-pong: first to last slice, then back, without repeating either end; rotated to start on the poster slice",
       "first_frame_k": 109,
-      "hold_frames_per_slice": 4,
+      "hold_frames_per_slice": {
+        "with_box": 6,
+        "without_box": 4
+      },
       "fps": 24,
-      "frames": 160,
-      "duration_s": 6.667
+      "frames": 128,
+      "duration_s": 5.333
     },
     "encode": {
       "codec": "H.264 (libx264)",
@@ -342,9 +394,9 @@
       "color": "BT.709 primaries, transfer and matrix; limited range",
       "faststart": true,
       "audio": null,
-      "stream": "Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 800x520, 545 kb/s, 24 fps, 24 tbr, 12288 tbn (default)",
+      "stream": "Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 800x520, 365 kb/s, 24 fps, 24 tbr, 12288 tbn (default)",
       "ffmpeg": "ffmpeg version 9.0 Copyright (c) 2000-2026 the FFmpeg developers",
-      "imageio_ffmpeg_version": "0.8.1",
+      "imageio_ffmpeg_version": "0.8.2",
       "ffmpeg_arguments": [
         "-hide_banner",
         "-loglevel",
@@ -383,15 +435,15 @@
       "poster": "WebP, quality 85, method 6, the slice nearest the box center"
     },
     "decoded_check": {
-      "frames": 160,
-      "max_rgb_outside_body": 3,
-      "outside_body_region": "Body exterior of the first frame, eroded by 6 output pixels"
+      "frames": 128,
+      "max_rgb_outside_body": 5,
+      "outside_body_region": "Body exterior of the first frame in both panels, outside the inset circle and between panels, eroded by 6 output pixels"
     },
     "outputs": {
       "video": "site/assets/hero/nodule-scroll.mp4",
-      "video_bytes": 456840,
+      "video_bytes": 245404,
       "poster": "site/assets/hero/nodule-scroll-poster.webp",
-      "poster_bytes": 31974,
+      "poster_bytes": 30060,
       "size_px": [
         800,
         520

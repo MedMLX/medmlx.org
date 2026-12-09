@@ -4,13 +4,17 @@
 It is encoded with libx264, CRF 25, yuv420p, tagged BT.709, and faststart for
 inline playback. `poster.webp` is its first frame. `docs/hero/render_film.py`
 rebuilds both from `sources.json` and the panel WebPs. Most other WebP files
-are cropped documentation panels, also used for the homepage model and task
-images. The exceptions are the computed radiomics image, the Vision-language
-crop and the three card posters, described below.
+are cropped documentation panels, also used for the model-page and task
+images. The exceptions are the computed radiomics image, the SIAM panel and
+the Vision-language crop, described below.
 
-`sources.json` records documentation source tags and crops, the computed
-radiomics asset, and the six three-panel scenes. Documentation figures were
-read at their release tag or pinned commit, not from working trees.
+`sources.json` records documentation source commits and crops, the computed
+radiomics asset, the cropped SIAM render, and the six three-panel scenes.
+Documentation figures are read at a pinned commit, not from working trees. A
+source whose figure background is above the shared black level records its
+own, so every panel background is true black. The MedSAM2, nodule and lesion
+zooms record `fade_from`: they fade to black outside an inscribed ellipse
+instead of ending in a hard rectangle.
 
 `radiomics-texture.webp` and its lossless PNG were computed for this site.
 They use mlxradiomics 0.1.0.dev5 with `voxel=True`, 10-HU bins, a five-pixel
@@ -45,9 +49,10 @@ in `docs/hero/`. Raw outputs stay in `dist/<name>-demo/`.
 
 - `abdomen-scroll`: swin-unetr-mlx 0.2.5 organ labels on HCC-TACE-Seg case
   HCC_063, 35 axial slices, soft-tissue window.
-- `nodule-scroll`: lung-nodule-mlx 0.2.5 on a held-out LUNA16 subset0 CT; the
-  predicted box is drawn on the 8 slices it spans. Soft-tissue window, to match
-  the abdomen loop.
+- `nodule-scroll`: lung-nodule-mlx 0.2.5 on a held-out LUNA16 subset0 CT. The
+  whole axial section (soft-tissue window, to match the abdomen loop) sits beside
+  a 56 mm inset around the predicted box (lung window). The box is drawn in both
+  on the 8 slices it spans, and those slices hold longer than the 5 around them.
 - `radiomics-features`: mlxradiomics 1.0.0 voxel maps of six features, one
   per family, on the liver ROI of the same AMOS22 slice as `radiomics-texture`.
   Each frame has its own color range and shows the whole-ROI value.
@@ -70,29 +75,22 @@ in `docs/hero/`. Raw outputs stay in `dist/<name>-demo/`.
 The cards play these only while visible, pause off-screen or in a hidden tab,
 and each has its own pause button.
 
-## Featured model images
+## Model page images
 
-The featured model cards and the model pages use `featured-<card>.webp`
-(model pages without one show a task loop or no panel): each subject centered
-on one black 960 × 720 canvas at 86% fill, so wide slices and the tall 3D render
-appear at a consistent size. Their sources are `liver.webp`;
-`anatomy-torso.webp`, the torso of the 3D surface panel of totalsegmentator-mlx
-v0.1.6 `docs/example.png` (the render is clipped flat at the hips, so the crop
-stops there and its lowest 20% fades to black); `medsam-slice.webp`, a
-medsam2-mlx 0.2.8 box-prompted mask on the LUNA16 CT used by the
-Vision-language card, recorded in `medsam-slice-run.json`; and
-`biomedparse-panel.webp`, the text-prompt panel of biomedparse-mlx v0.1.5
-`docs/example-abdomen.png`, flipped vertically because that figure shows
-posterior at the top (the film's `prompt.webp` is flipped the same way, as
-recorded in `sources.json`); and `segresnet-axial.webp`, the labeled axial panel of
-segresnet-mlx `docs/example.png` at commit `02cc3c9a535a`; `musclemap-panel.webp`,
-the 3D surface and axial hip panels of musclemap-mlx `v0.3.1` `docs/example.png`;
-`radiomics-texture.webp` (cropped above its colorbar) for `featured-radiomics.webp`;
-`siam-spin-poster.webp` for `featured-siam.webp`; and `vision-attention-poster.webp`
-for `featured-reason-ct.webp`. `kidney`, `brain`, `xray` and `pet`
-are the film panels. Figure crops carry the documentation-panel black
-level and saturation. All come from `docs/hero/render_featured.py`; the film
-keeps its own panels.
+Model pages without their own spin, slice stack or loop use
+`featured-<card>.webp`: each subject centered on one black 960 × 720 canvas at
+86% fill, so wide slices and 3D renders appear at a consistent size. Their
+sources are `liver.webp`; `medsam-slice.webp`, a medsam2-mlx 0.2.8 box-prompted
+mask on the LUNA16 CT used by the Vision-language card, recorded in
+`medsam-slice-run.json`; `biomedparse-panel.webp`, the text-prompt panel of
+biomedparse-mlx v0.1.5 `docs/example-abdomen.png`, flipped vertically because
+that figure shows posterior at the top (the film's `prompt.webp` is flipped the
+same way, as recorded in `sources.json`); `segresnet-axial.webp`, the labeled
+axial panel of segresnet-mlx `docs/example.png` at commit `02cc3c9a535a`;
+`musclemap-panel.webp`, the 3D surface and axial hip panels of musclemap-mlx
+`v0.3.1` `docs/example.png`; and the film panels `kidney`, `brain`, `xray` and
+`pet`. Figure crops carry the documentation-panel black level and saturation.
+All come from `docs/hero/render_featured.py`; the film keeps its own panels.
 
 ## TotalSegmentator turntable
 
@@ -112,9 +110,11 @@ sub-01 T1 through 360 angles 1° apart, at 30 fps: marching-cubes surfaces with
 translucent scalp and skull, and one octant cut from the scalp, skull, cortex,
 white matter and vessels to show the deep nuclei. `siam-slices.mp4` scrolls through
 the same labels over the T1, from the top of the head to just below the cerebellum,
-and back up; broad tissues are filled without outlines. Both come from
+and back up; broad tissues are filled without outlines, and no label is drawn over
+the zeroed, defaced face. Both come from
 `docs/hero/render_siam_views.py`, which writes `siam-spin-run.json` and
-`siam-slices-run.json`.
+`siam-slices-run.json`. The film's `siam.webp` is the spin's first frame cropped
+to the head (pixels brighter than 10) by `docs/hero/render_featured.py film-panels siam`.
 
 ## Slice stacks
 

@@ -174,14 +174,14 @@ def main():
                         'roi_pixels_clipped': {'below': int((inside < low).sum()),
                                                'above': int((inside > high).sum())}})
 
-    def compose(index, following=None, alpha=0.0, text_out=1.0, text_in=0.0, typed_in=0):
+    def compose(index, following=None, alpha=0.0, typed_in=None):
+        """Blend frame index's map toward following's. With typed_in, the legend is
+        following's, with that many characters of its feature name typed."""
         following = index if following is None else following
         a, b = frames[index], frames[following]
-        typed_out = a['typed'][-1]
+        text, name = (a, a['typed'][-1]) if typed_in is None else (b, b['typed'][typed_in])
         frame = ((1 - alpha) * a['base'] + alpha * b['base']
-                 + MUTED_RGB * (text_out * a['muted'] + text_in * b['muted'])
-                 + TEXT_RGB * (text_out * (a['bright'] + typed_out) + text_in * b['bright'])
-                 + TEXT_RGB * (b['typed'][typed_in] if following != index else 0))
+                 + MUTED_RGB * text['muted'] + TEXT_RGB * (text['bright'] + name))
         return np.uint8(np.clip(np.round(frame), 0, 255))
 
     held = [compose(index) for index in range(len(FRAMES))]
@@ -208,14 +208,13 @@ def main():
             length = len(frames[following]['typed']) - 1
             for _ in range(HOLD):
                 process.stdin.write(held[index].tobytes())
-            # Map and labels cross-dissolve; the outgoing name fades over the first half
-            # and the incoming name types in over the second half.
+            # The map cross-dissolves. The legend switches at the midpoint, so it is
+            # never blank or doubled and an unchanged title stays put; the new feature
+            # name then types in, at least one character per frame.
             for k in range(DISSOLVE):
                 step = (k + 1) / (DISSOLVE + 1)
-                second = max(0.0, 2 * step - 1)
-                frame = compose(index, following, smoothstep(step),
-                                smoothstep(max(0.0, 1 - 2 * step)), smoothstep(second),
-                                round(length * second))
+                typed = None if step < 0.5 else max(1, round(length * (2 * step - 1)))
+                frame = compose(index, following, smoothstep(step), typed)
                 process.stdin.write(frame.tobytes())
             count += HOLD + DISSOLVE
         process.stdin.close()
@@ -258,8 +257,8 @@ def main():
             'fps': FPS, 'hold_frames': HOLD, 'dissolve_frames': DISSOLVE,
             'dissolve': f'smoothstep cross-dissolve of the rendered RGB frames over {DISSOLVE} '
                         'frames; feature values are never blended before color mapping',
-            'text': 'outgoing labels fade out over the first half of each dissolve; incoming '
-                    'labels fade in and the feature name types in over the second half',
+            'text': 'the legend switches at the midpoint of each dissolve, so it is never '
+                    'blank or doubled; the feature name then types in',
             'loop_frames': count, 'loop_seconds': count / FPS,
             'loop': 'the last dissolve leads into frame 0, which is the poster',
         },

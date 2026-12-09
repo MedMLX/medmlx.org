@@ -4,17 +4,20 @@
 # ///
 """Render a slice scroll of a saved lung-nodule-mlx detection over its source CT.
 
-Run after the detection recorded in nodule-scroll-run.json:
-    uv run docs/hero/render_nodule_scroll.py
+Run after the detection recorded in nodule-scroll-run.json, with the folder
+that holds the recorded case file (LUNA16 MetaImage converted to HU NIfTI):
+    uv run docs/hero/render_nodule_scroll.py --dataset LUNA16_DIR
 
-Only display transformations are performed here: one soft-tissue window (the
-same as the Segmentation card, so the solid nodule shows inside black lung), one crop
-around the predicted box shared by every frame, uniform in-plane Lanczos resampling, the model's
-predicted box drawn on the native slices it intersects, and H.264/WebP
-encoding. The box is read from the runner's detections.json and is never
-edited, smoothed or recomputed. There is no through-plane interpolation, and
-the LUNA16 annotation is not drawn. The renderer fills the record's display
-section and raises if the saved output or geometry differ from the record.
+Only display transformations are performed here: the whole axial section in a
+soft-tissue window (the same as the Segmentation card, so the solid nodule shows
+inside black lung) beside a magnified inset centered on the predicted box in a
+lung window, both fixed for every frame and the inset fading to black outside
+an inscribed circle; uniform in-plane Lanczos resampling; the model's predicted
+box drawn in both on the native slices it intersects; and H.264/WebP encoding.
+The box is read from the runner's detections.json and is never edited, smoothed
+or recomputed. There is no through-plane interpolation, and the LUNA16
+annotation is not drawn. The renderer fills the record's display section and
+raises if the saved output or geometry differ from the record.
 """
 
 import argparse
@@ -33,16 +36,22 @@ from scipy import ndimage
 ROOT = Path(__file__).resolve().parents[2]
 FRAME = (800, 520)
 WINDOW = {'center': 40, 'width': 400}
-LOW, HIGH = WINDOW['center'] - WINDOW['width'] / 2, WINDOW['center'] + WINDOW['width'] / 2
+INSET_WINDOW = {'center': -600, 'width': 1500}  # lung window: parenchyma gray around the nodule
 BODY_HU = -300
 MARGIN_MM = 8.0
-FIELD_MM = 260.0  # crop width; the 20 mm box spans about a thirteenth of the frame
-HALF_RANGE_MM = 25.0
+CHEST_WIDTH = 540  # output pixels; the panel height follows the body bounds
+INSET_MM = 56.0  # inset field; the 20 mm box spans about a third of it
+INSET_PX = 236
+INSET_CENTER = (672, 260)
+FADE_FROM = 0.88  # fraction of the inset radius where the fade to black starts
+HALF_RANGE_MM = 15.0
 HOLD = 4
+BOX_HOLD = 6  # slices with the box stay on screen longer
 FPS = 24
 CRF = 26
 BOX_RGB = (0xff, 0x5a, 0x73)
-STROKE = 6
+CHEST_STROKE = 3
+INSET_STROKE = 5
 CONFIDENT = 0.5
 
 
@@ -87,52 +96,76 @@ def body_masks(slab):
     return body
 
 
-def framing(body, spacing, center):
-    """One 800:520 crop, FIELD_MM wide, centered on the predicted box.
+def chest_framing(body, spacing):
+    """The body bounds of the whole slab plus MARGIN_MM, CHEST_WIDTH pixels wide.
 
-    The crop is shifted, never shrunk, to stay inside the body bounds plus
-    MARGIN_MM where they are large enough, so the card shows the nodule's
-    neighborhood rather than the whole chest at a size where the box is lost.
+    Returns the source crop and the panel's (left, top, width, height) in the
+    frame: flush left and vertically centered.
     """
     cols, rows = np.where(body.any(axis=2))  # body axes are (i, j) = (column, row)
     margin = MARGIN_MM / spacing
-    bx0, bx1 = cols.min() - margin, cols.max() + 1 + margin
-    by0, by1 = rows.min() - margin, rows.max() + 1 + margin
-    width = FIELD_MM / spacing
-    height = width * FRAME[1] / FRAME[0]
-    x0 = min(max(center[0] + 0.5 - width / 2, bx0), bx1 - width)
-    y0 = min(max(center[1] + 0.5 - height / 2, by0), by1 - height)
-    return np.array([x0, y0, x0 + width, y0 + height])
+    crop = np.array([cols.min() - margin, rows.min() - margin,
+                     cols.max() + 1 + margin, rows.max() + 1 + margin])
+    height = int(np.rint(CHEST_WIDTH * (crop[3] - crop[1]) / (crop[2] - crop[0])))
+    if height > FRAME[1]:
+        raise ValueError(f'The chest panel is {height} px tall; the frame is {FRAME[1]}')
+    panel = (0, (FRAME[1] - height) // 2, CHEST_WIDTH, height)
+    if panel[0] + panel[2] > INSET_CENTER[0] - INSET_PX / 2:
+        raise ValueError('The chest panel and the inset overlap')
+    return crop, panel
 
 
-def render(hu, body, crop, pad):
+def inset_framing(spacing, center):
+    """A square INSET_MM field centered on the predicted box."""
+    half = INSET_MM / spacing / 2
+    x, y = center[0] + 0.5, center[1] + 0.5
+    crop = np.array([x - half, y - half, x + half, y + half])
+    panel = (INSET_CENTER[0] - INSET_PX // 2, INSET_CENTER[1] - INSET_PX // 2, INSET_PX, INSET_PX)
+    return crop, panel
+
+
+def hu_range(window):
+    return window['center'] - window['width'] / 2, window['center'] + window['width'] / 2
+
+
+def render(hu, body, crop, pad, size, window):
     """Window one axial plane, black outside the body, uniform Lanczos resize."""
-    gray = np.clip((hu - LOW) / (HIGH - LOW), 0, 1).astype(np.float32)
+    low, high = hu_range(window)
+    gray = np.clip((hu - low) / (high - low), 0, 1).astype(np.float32)
     gray[~body] = 0
     gray = np.pad(gray.T, pad)  # rows = j (anterior first), columns = i (patient right first)
     plane = Image.fromarray(gray).resize(
-        FRAME, Image.Resampling.LANCZOS, box=tuple(float(v) for v in crop + pad))
+        size, Image.Resampling.LANCZOS, box=tuple(float(v) for v in crop + pad))
     value = np.uint8(np.rint(np.clip(np.asarray(plane), 0, 1) * 255))
     return np.repeat(value[:, :, None], 3, axis=2)
 
 
-def to_frame(i, j, crop):
-    """Map continuous voxel-center coordinates to output pixel coordinates."""
-    scale = FRAME[0] / (crop[2] - crop[0])
-    return (i + 0.5 - crop[0]) * scale, (j + 0.5 - crop[1]) * scale
+def fade_weight(size, inner):
+    """1 inside inner x the inscribed circle's radius, smoothstep to 0 at its edge."""
+    y, x = np.ogrid[:size, :size]
+    radius = np.hypot((x + 0.5) / size * 2 - 1, (y + 0.5) / size * 2 - 1)
+    t = np.clip((radius - inner) / (1 - inner), 0, 1)
+    return 1 - t * t * (3 - 2 * t)
 
 
-def draw_box(rgb, left, top, right, bottom):
+def to_panel(i, j, crop, panel):
+    """Map continuous voxel-center coordinates to frame pixel coordinates."""
+    scale = panel[2] / (crop[2] - crop[0])
+    return panel[0] + (i + 0.5 - crop[0]) * scale, panel[1] + (j + 0.5 - crop[1]) * scale
+
+
+def draw_box(rgb, edges, stroke, region):
     """A pixel-aligned, unsmoothed stroke centered on the predicted box edges."""
-    l, t, r, b = (int(np.floor(v - STROKE / 2 + 0.5)) for v in (left, top, right, bottom))
-    if l < 0 or t < 0 or r + STROKE > rgb.shape[1] or b + STROKE > rgb.shape[0]:
-        raise ValueError('The predicted box must lie inside the frame')
+    l, t, r, b = (int(np.floor(v - stroke / 2 + 0.5)) for v in edges)
+    x0, y0, x1, y1 = region
+    if l < x0 or t < y0 or r + stroke > x1 or b + stroke > y1:
+        raise ValueError('The predicted box must lie inside its panel')
     color = np.array(BOX_RGB, dtype=np.uint8)
-    rgb[t:t + STROKE, l:r + STROKE] = color
-    rgb[b:b + STROKE, l:r + STROKE] = color
-    rgb[t:b + STROKE, l:l + STROKE] = color
-    rgb[t:b + STROKE, r:r + STROKE] = color
-    return [l, t, r + STROKE, b + STROKE]
+    rgb[t:t + stroke, l:r + stroke] = color
+    rgb[b:b + stroke, l:r + stroke] = color
+    rgb[t:b + stroke, l:l + stroke] = color
+    rgb[t:b + stroke, r:r + stroke] = color
+    return [l, t, r + stroke, b + stroke]
 
 
 def encode(ffmpeg, frames, output):
@@ -177,7 +210,7 @@ def decode(ffmpeg, video):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--record', type=Path, default=ROOT / 'site/assets/hero/nodule-scroll-run.json')
-    parser.add_argument('--dataset', type=Path, default=Path.home() / 'Documents/datasets/LUNA16')
+    parser.add_argument('--dataset', type=Path, required=True)
     parser.add_argument('--run-dir', type=Path, default=ROOT / 'dist/nodule-scroll-demo')
     parser.add_argument('--video', type=Path, default=ROOT / 'site/assets/hero/nodule-scroll.mp4')
     parser.add_argument('--poster', type=Path, default=ROOT / 'site/assets/hero/nodule-scroll-poster.webp')
@@ -237,20 +270,45 @@ def main():
         raise ValueError('The predicted box center must lie inside the body mask')
     # Report, rather than hide, a body wider than the reconstructed field of view.
     truncated = bool(body[0].any() or body[-1].any())
-    crop = framing(body, spacing, (low[:2] + high[:2]) / 2)
-    pad = int(np.ceil(max(0, -crop[0], -crop[1], crop[2] - hu.shape[0], crop[3] - hu.shape[1])))
-    left, top_y = to_frame(low[0], low[1], crop)
-    right, bottom = to_frame(high[0], high[1], crop)
-    if left < 0 or top_y < 0 or right > FRAME[0] or bottom > FRAME[1]:
-        raise ValueError('The predicted box must lie inside the crop')
+    chest_crop, chest_panel = chest_framing(body, spacing)
+    inset_crop, inset_panel = inset_framing(spacing, (low[:2] + high[:2]) / 2)
+    pad = int(np.ceil(max(0, *(-c[0] for c in (chest_crop, inset_crop)),
+                          *(-c[1] for c in (chest_crop, inset_crop)),
+                          *(c[2] - hu.shape[0] for c in (chest_crop, inset_crop)),
+                          *(c[3] - hu.shape[1] for c in (chest_crop, inset_crop)))))
+    weight = fade_weight(INSET_PX, FADE_FROM)[:, :, None]
+
+    def box_edges(crop, panel):
+        left, top_y = to_panel(low[0], low[1], crop, panel)
+        right, bottom = to_panel(high[0], high[1], crop, panel)
+        return left, top_y, right, bottom
+
+    def region(panel):
+        return panel[0], panel[1], panel[0] + panel[2], panel[1] + panel[3]
+
+    # The inset box must sit where the inset is not faded: every corner inside FADE_FROM.
+    half = INSET_PX / 2
+    corners = np.array(box_edges(inset_crop, inset_panel)) - np.tile(INSET_CENTER, 2)
+    if np.hypot(*np.abs(corners).reshape(2, 2).max(axis=0)) > FADE_FROM * half:
+        raise ValueError('The inset box reaches into the faded edge')
 
     frames_dir = args.run_dir / 'frames'
     frames_dir.mkdir(parents=True, exist_ok=True)
-    frames, box_slices, stroke_px = [], [], None
+    for old in frames_dir.glob('slice_*.png'):
+        old.unlink()
+    frames, box_slices, strokes = [], [], {}
     for offset, k in enumerate(range(first, last + 1)):
-        rgb = render(slab[:, :, offset], body[:, :, offset], crop, pad)
+        rgb = np.zeros((FRAME[1], FRAME[0], 3), np.uint8)
+        x, y, w, h = chest_panel
+        rgb[y:y + h, x:x + w] = render(slab[:, :, offset], body[:, :, offset], chest_crop, pad, (w, h), WINDOW)
+        x, y, w, h = inset_panel
+        inset = render(slab[:, :, offset], body[:, :, offset], inset_crop, pad, (w, h), INSET_WINDOW)
+        rgb[y:y + h, x:x + w] = np.uint8(np.rint(inset * weight))
         if low[2] <= k <= high[2]:
-            stroke_px = draw_box(rgb, left, top_y, right, bottom)
+            strokes = {
+                'chest': draw_box(rgb, box_edges(chest_crop, chest_panel), CHEST_STROKE, region(chest_panel)),
+                'inset': draw_box(rgb, box_edges(inset_crop, inset_panel), INSET_STROKE, region(inset_panel)),
+            }
             box_slices.append(k)
         frames.append(rgb)
         Image.fromarray(rgb).save(frames_dir / f'slice_{k:03d}.png')
@@ -260,7 +318,8 @@ def main():
     order = list(range(len(frames))) + list(range(len(frames) - 2, 0, -1))
     start = order.index(center_k - first)
     order = order[start:] + order[:start]
-    sequence = [frames[index] for index in order for _ in range(HOLD)]
+    holds = [BOX_HOLD if first + index in box_slices else HOLD for index in order]
+    sequence = [frames[index] for index, hold in zip(order, holds) for _ in range(hold)]
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
     args.video.parent.mkdir(parents=True, exist_ok=True)
     settings = encode(ffmpeg, sequence, args.video)
@@ -268,9 +327,14 @@ def main():
     decoded = decode(ffmpeg, args.video)
     if len(decoded) != len(sequence):
         raise ValueError(f'Encoded {len(decoded)} frames, expected {len(sequence)}')
-    outside = np.pad(np.uint8(~body[:, :, 0].T) * 255, pad, constant_values=255)
-    outside = np.asarray(Image.fromarray(outside).resize(
-        FRAME, Image.Resampling.NEAREST, box=tuple(float(v) for v in crop + pad))) > 127
+    outside = np.ones(FRAME[::-1], bool)
+    for crop, (x, y, w, h) in ((chest_crop, chest_panel), (inset_crop, inset_panel)):
+        mask = np.pad(np.uint8(~body[:, :, order[0]].T) * 255, pad, constant_values=255)
+        mask = np.asarray(Image.fromarray(mask).resize(
+            (w, h), Image.Resampling.NEAREST, box=tuple(float(v) for v in crop + pad))) > 127
+        if crop is inset_crop:
+            mask |= weight[:, :, 0] == 0
+        outside[y:y + h, x:x + w] = mask
     outside = ndimage.binary_erosion(outside, iterations=6, border_value=1)
     poster = Image.fromarray(frames[center_k - first])
     poster.save(args.poster, quality=85, method=6)
@@ -295,19 +359,33 @@ def main():
             'poster_z_ras_mm': round(float(affine[2, 3] + slice_mm * center_k), 3),
             'box_center_z_ras_mm': round(top['box'][2], 3),
         },
-        'window_hu': {**WINDOW, 'range': [LOW, HIGH]},
+        'window_hu': {'chest': {**WINDOW, 'range': list(hu_range(WINDOW))},
+                      'inset': {**INSET_WINDOW, 'range': list(hu_range(INSET_WINDOW))}},
         'body_mask': f'Largest 3D CT > {BODY_HU} HU component of the displayed slab, holes filled '
                      'per slice; set to true black outside. Contains the predicted box center.',
         'field_of_view': ('The body reaches the first and last image columns, so the flat left '
                           'and right body edges are the edge of the scan\'s '
                           f'{hu.shape[0] * spacing:.0f} mm reconstruction field, not a crop.'
                           if truncated else 'The body lies inside the reconstruction field.'),
-        'source_crop_xyxy': rounded(crop),
-        'source_crop_note': 'Continuous source-pixel coordinates (columns = i, rows = j) of one '
-                            f'crop for every frame: {FIELD_MM:g} mm wide at {FRAME[0]}:{FRAME[1]}, centered on the '
-                            f'predicted box and shifted to stay within the body bounds plus '
-                            f'{MARGIN_MM:g} mm; area beyond the scan is black padding.',
-        'scale_px_per_mm': round(FRAME[0] / ((crop[2] - crop[0]) * spacing), 4),
+        'layout': {
+            'note': 'Continuous source-pixel crops (columns = i, rows = j) and frame panels '
+                    '(left, top, width, height), fixed for every frame; area beyond the scan '
+                    'is black padding.',
+            'chest': {
+                'source_crop_xyxy': rounded(chest_crop),
+                'crop_rule': f'Body bounds of the displayed slab plus {MARGIN_MM:g} mm',
+                'frame_panel_xywh': list(chest_panel),
+                'scale_px_per_mm': round(chest_panel[2] / ((chest_crop[2] - chest_crop[0]) * spacing), 4),
+            },
+            'inset': {
+                'source_crop_xyxy': rounded(inset_crop),
+                'crop_rule': f'{INSET_MM:g} mm square centered on the predicted box',
+                'frame_panel_xywh': list(inset_panel),
+                'scale_px_per_mm': round(INSET_PX / INSET_MM, 4),
+                'fade': f'Smoothstep to black from {FADE_FROM:g} of the inscribed circle\'s '
+                        'radius to its edge; the drawn box lies inside the unfaded disk.',
+            },
+        },
         'display_resampling': 'uniform in-plane Lanczos on the windowed float image',
         'box': {
             'drawn_detection_ranks': [1],
@@ -315,9 +393,9 @@ def main():
             'rule': 'Drawn on native slices whose z lies within the box depth',
             'box_voxel_ijk_min': rounded(low),
             'box_voxel_ijk_max': rounded(high),
-            'frame_stroke_outer_xyxy': stroke_px,
+            'frame_stroke_outer_xyxy': strokes,
             'color': '#ff5a73',
-            'stroke_px': STROKE,
+            'stroke_px': {'chest': CHEST_STROKE, 'inset': INSET_STROKE},
             'style': 'Pixel-aligned rectangle centered on the box edges; no antialiasing, glow, '
                      'labels or text',
             'other_detections_in_scroll_range': in_view,
@@ -329,7 +407,7 @@ def main():
             'pattern': 'ping-pong: first to last slice, then back, without repeating either end; '
                        'rotated to start on the poster slice',
             'first_frame_k': first + order[0],
-            'hold_frames_per_slice': HOLD,
+            'hold_frames_per_slice': {'with_box': BOX_HOLD, 'without_box': HOLD},
             'fps': FPS,
             'frames': len(sequence),
             'duration_s': round(len(sequence) / FPS, 3),
@@ -345,7 +423,8 @@ def main():
         'decoded_check': {
             'frames': len(decoded),
             'max_rgb_outside_body': int(decoded[0][outside].max()),
-            'outside_body_region': 'Body exterior of the first frame, eroded by 6 output pixels',
+            'outside_body_region': 'Body exterior of the first frame in both panels, outside '
+                                   'the inset circle and between panels, eroded by 6 output pixels',
         },
         'outputs': {
             'video': 'site/assets/hero/nodule-scroll.mp4',

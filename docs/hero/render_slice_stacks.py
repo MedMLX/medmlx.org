@@ -83,7 +83,8 @@ STACKS = {
         'source': {'dataset': 'LUNA16 subset0', 'case': 'nodule_01_25mm', 'license': 'CC BY 4.0',
                    'series_uid': '1.3.6.1.4.1.14519.5.2.1.6279.6001.511347030803753100045216493273'},
         'segmentation': 'one box prompt on slice 67, propagated in both directions',
-        'window': (-160, 240), 'pad_slices': 10,
+        # Contrast-enhanced blood in the heart reads 300-470 HU; a 240 HU ceiling turns it white.
+        'window': (-200, 500), 'pad_slices': 10,
         'maps': [{1: 'lesion'}], 'colours': {'lesion': (240, 206, 120)},
     },
 }

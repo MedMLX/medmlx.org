@@ -28,7 +28,9 @@ with it. The neck, where the scan ends, fades to black.
 
 slices: the axial MRI slices from the top of the head to just below the
 cerebellum, radiological orientation, every label a translucent fill with a solid
-outline. The video runs down the stack and back up so it loops without a seam.
+outline. Labels are not drawn where the defaced MRI is zero: SIAM's head and skull
+extend into the removed face, which would show as a flat block over black. The
+video runs down the stack and back up so it loops without a seam.
 
 Both are encoded as H.264 with frequent keyframes so the page can seek to any
 frame as the viewer drags.
@@ -359,9 +361,10 @@ def slices(args):
         out = np.asarray(Image.fromarray(np.uint8(np.round(gray * 255))).resize(size, Image.LANCZOS),
                          dtype=np.float64)[:, :, None].repeat(3, axis=2)
         plane = labels[k, r0:r1, c0:c1]
+        scanned = mri[k, r0:r1, c0:c1] != 0
         shown = 0
         for value in present:
-            indicator = (plane == value).astype(np.float32)
+            indicator = ((plane == value) & scanned).astype(np.float32)
             if not indicator.any():
                 continue
             shown += 1
@@ -397,6 +400,7 @@ def slices(args):
             'outline_px': 2, 'outlines': 'every label except ' + ', '.join(LABELS[v] for v in sorted(FILL_ONLY)),
             'labels_shown': {LABELS[v]: COLOURS[v] for v in present},
             'mask_resampling': 'bilinear indicator, thresholded at 0.5; labels not edited',
+            'defaced_voxels': 'labels not drawn where the defaced MRI is zero',
             'poster_slice': first + poster,
             'orientation': 'radiological: patient right on image left, anterior at top',
         },
