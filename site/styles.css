@@ -668,15 +668,36 @@ main:focus { outline: none; }
 .catalog-group > h2 { display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px; font-size: 1.75rem; letter-spacing: 0.007em; }
 .catalog-count { color: var(--muted); font-size: 1rem; font-weight: 400; letter-spacing: -0.016em; }
 .catalog-list { margin: 0; padding: 0; list-style: none; }
-/* The install toggle spans the row so its commands get the full width. */
-.catalog-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 40px; padding-block: 24px; border-top: 1px solid var(--rule); }
+/* Each row leads with a still of the model's output; the install toggle spans the text columns
+   so its commands get the width. The areas keep rows aligned if a model has no still. */
+.catalog-item {
+  display: grid;
+  grid-template-columns: 144px minmax(0, 1fr) auto;
+  grid-template-areas: 'thumb body meta' 'thumb install install';
+  align-items: start;
+  gap: 4px 32px;
+  padding-block: 24px;
+  border-top: 1px solid var(--rule);
+}
+.catalog-thumb { grid-area: thumb; display: block; overflow: hidden; border-radius: var(--radius); background: var(--tile); }
+.catalog-thumb img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.catalog-body { grid-area: body; }
+.catalog-item .install-details { grid-area: install; }
 .catalog-item h3 { margin-bottom: 6px; }
 .catalog-item h3 a { color: var(--foreground); }
 .catalog-item .catalog-body p { max-width: 40em; margin-bottom: 0; color: var(--muted); }
-.catalog-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-top: 4px; font-size: 0.8125rem; }
+.catalog-facts { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 12px 0 0; font-size: 0.875rem; letter-spacing: -0.016em; }
+.catalog-facts div { display: flex; gap: 8px; }
+.catalog-facts dt { color: var(--muted); }
+.catalog-facts dd { margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; }
+.catalog-meta { grid-area: meta; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-top: 4px; font-size: 0.8125rem; }
 .catalog-version { color: var(--muted); font-size: 0.8125rem; white-space: nowrap; }
 .catalog-links { display: flex; gap: 16px; white-space: nowrap; }
 .catalog-group[hidden], .catalog-item[hidden], .catalog-empty[hidden] { display: none; }
+.catalog-install { margin-top: 80px; }
+.catalog-install:focus { outline: none; }
+.catalog-install h2 { font-size: 1.75rem; letter-spacing: 0.007em; }
+.catalog-install .install-all { margin-top: 16px; }
 
 .model-request {
   display: grid;
@@ -1030,7 +1051,21 @@ main:focus { outline: none; }
   .task-chip span { min-height: 44px; }
   .install-details summary { min-height: 44px; }
   .task-card h3 { font-size: 1.5rem; }
-  .catalog-item { grid-template-columns: minmax(0, 1fr); }
+  .catalog-item { grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: 'thumb body' 'meta meta' 'install install'; gap: 4px 16px; }
+  .catalog-install { margin-top: 56px; }
+  /* Task filters become one swipeable row, so the list starts higher on a phone. A fieldset
+     otherwise keeps its min-content width and would widen the page instead of scrolling. */
+  .catalog-controls { grid-template-columns: minmax(0, 1fr); }
+  .task-chips {
+    flex-wrap: nowrap;
+    min-inline-size: 0;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 4px var(--gutter);
+    overflow-x: auto;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .task-chips::-webkit-scrollbar { display: none; }
   .catalog-meta { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding-top: 8px; }
   .catalog-version { white-space: normal; overflow-wrap: anywhere; }
   .catalog-group { padding-top: 40px; }

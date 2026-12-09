@@ -62,6 +62,14 @@ function filterCatalog({ updateQuery = false } = {}) {
   }
 }
 
+/** Scroll the phone's swipeable task row to a filter chosen through the URL, such as Feature extraction. */
+function revealTaskChip() {
+  const chip = document.querySelector('.task-chip input:checked')?.parentElement;
+  const row = chip?.parentElement;
+  if (!row || row.scrollWidth <= row.clientWidth) return;
+  row.scrollLeft += chip.getBoundingClientRect().left - row.getBoundingClientRect().left - parseFloat(getComputedStyle(row).paddingLeft);
+}
+
 // Routing
 
 /**
@@ -534,6 +542,7 @@ function renderPage({ moveFocus = false } = {}) {
   disposeScrubs = setupScrubs();
   updateHead(page);
   filterCatalog();
+  revealTaskChip();
   for (const link of document.querySelectorAll('.site-header a[data-route]:not(.brand)')) {
     const linkPath = link.pathname.replace(/\/+$/, '') || '/';
     const current = page.noindex ? null

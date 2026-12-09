@@ -181,6 +181,38 @@ function memorySection(card) {
     </section>`;
 }
 
+const sizeUnits = { MB: 1e6, GB: 1e9, GiB: 2 ** 30 };
+/** Join README sizes such as '0.8 GB' or 'about 16 GB' into one size or a smallest-to-largest range. */
+function sizeRange(labels) {
+  const sizes = [...new Set(labels)].map(label => {
+    const match = label.match(/^(about )?([\d.]+) (MB|GB|GiB)$/);
+    if (!match) throw new Error(`Unrecognized size: ${label}`);
+    return { label, approximate: Boolean(match[1]), value: match[2], unit: match[3], bytes: Number(match[2]) * sizeUnits[match[3]] };
+  }).sort((a, b) => a.bytes - b.bytes);
+  if (!sizes.length) return '';
+  const [low, high] = [sizes[0], sizes.at(-1)];
+  if (low === high) return low.label;
+  return low.unit === high.unit && !low.approximate && !high.approximate
+    ? `${low.value}–${high.value} ${high.unit}`
+    : `${low.label} to ${high.label}`;
+}
+
+/**
+ * Summarize a runtime's memory table for its catalog row: the download and measured peak,
+ * as a range when the package holds several models. Unmeasured peaks ('—') are left out.
+ */
+function catalogFacts(card) {
+  const rows = card.measurements.find(fact => fact.table)?.table ?? [];
+  const downloads = rows.length
+    ? rows.filter(row => row.weight !== null).map(row => row.download ?? card.weights[row.weight].size)
+    : card.weights.map(weight => weight.size);
+  const facts = [
+    ['Download', sizeRange(downloads) || 'None'],
+    ['Peak memory', sizeRange(rows.map(row => row.peak).filter(peak => peak !== '—'))],
+  ].filter(([, value]) => value);
+  return html`<dl class="catalog-facts">${facts.map(([term, value]) => html`<div><dt>${term}</dt><dd>${value}</dd></div>`)}</dl>`;
+}
+
 /** Render a button linked to the id of the command it copies. */
 function copyButton(target, label) {
   return html`<button class="copy-button" type="button" data-copy="${target}" aria-label="Copy ${label}">Copy</button>`;
@@ -360,6 +392,14 @@ function pageMedia({ slug, distribution, name }) {
   </figure>`;
 }
 
+/** Return the still for a model's catalog row: its page image, the output side of a comparison, or a video poster. */
+function catalogStill(slug) {
+  const media = modelMedia[slug];
+  if (!media) return '';
+  if (media.comparison) return `/assets/hero/${slug}-output.webp`;
+  return `/assets/hero/${media.image ?? `${media.spin ?? media.slices ?? media.loop}-poster`}.webp`;
+}
+
 /** Render links to catalog groups with their counts and representative models. */
 function taskCards() {
   return html`<ul class="task-grid">
@@ -487,9 +527,8 @@ function modelsPage(search = '') {
   return html`
     <section class="container page-head">
       <h1>Models</h1>
-      <p class="lead">Search by task, anatomy or name. The command below installs every model family, and each entry has its own install command.</p>
-      <p class="link-row"><a href="#request-model">Missing a model? Request a port</a></p>
-      ${installAll('models-install')}
+      <p class="lead">Search by task, anatomy or name.</p>
+      <p class="link-row"><a href="#install-every-model">Install every model</a> <a href="#request-model">Missing a model? Request a port</a></p>
     </section>
     <section class="container page-body">
       <form class="catalog-controls" role="search">
@@ -511,11 +550,15 @@ function modelsPage(search = '') {
           <ul class="catalog-list">
             ${catalog.filter(item => item.task === task).map(item => html`
               <li class="catalog-item" data-package="${item.distribution}" data-search="${`${item.name} ${item.task} ${item.distribution} ${item.description}`.toLowerCase()}">
+                ${catalogStill(item.slug) ? html`<a class="catalog-thumb" href="${item.href}" ${item.internal ? html`data-route` : ''} tabindex="-1" aria-hidden="true">
+                  <img src="${catalogStill(item.slug)}" alt="" width="960" height="720" loading="lazy" decoding="async">
+                </a>` : ''}
                 <div class="catalog-body">
                   <h3>${item.internal
                     ? html`<a href="${item.href}" data-route>${item.name}</a>`
                     : html`<a href="${item.href}">${item.name}</a>`}</h3>
                   <p>${item.description}</p>
+                  ${catalogFacts(modelCards[item.slug])}
                 </div>
                 <div class="catalog-meta">
                   <code class="catalog-version">${item.distribution} ${item.version}</code>
@@ -532,6 +575,10 @@ function modelsPage(search = '') {
           </ul>
         </section>`)}
       </div>
+      <section id="install-every-model" class="catalog-install" aria-labelledby="install-every-model-title" tabindex="-1">
+        <h2 id="install-every-model-title">Install every model</h2>
+        ${installAll('models-install')}
+      </section>
       <section id="request-model" class="model-request" aria-labelledby="request-model-title" tabindex="-1">
         <div>
           <h2 id="request-model-title">Request a model</h2>
