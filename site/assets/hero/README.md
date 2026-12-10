@@ -167,11 +167,12 @@ outline.
 
 ## MuscleMap views
 
-`docs/hero/render_musclemap_views.py` uses one musclemap-mlx 0.3.1 output for
-the neck-to-thigh portion of autoPET-III-Lite case fdg_0117d7f11f on a 1.5 mm
-RAS grid. The turntable uses the `spin` renderer. The `hip` renderer shows
-canonical axial slice 69 with the femurs, gluteus maximus and obturator
-internus in the same palette as the turntable.
+`docs/hero/render_musclemap_views.py` draws musclemap-mlx labels for the
+neck-to-thigh portion of autoPET-III-Lite case fdg_0117d7f11f on a 1.5 mm RAS
+grid. The `spin` renderer draws the turntable from 720 angles 0.5° apart at
+60 fps, a 12-second turn, from the `dev` a1708de mask at 75% overlap. The `hip`
+renderer shows canonical axial slice 69 of the 0.3.1 mask at 90% overlap, with
+the femurs, gluteus maximus and obturator internus in the turntable's palette.
 
 See [credits.html](credits.html) for source-image attribution and terms.
 Media is not covered by the website's Apache-2.0 code license.

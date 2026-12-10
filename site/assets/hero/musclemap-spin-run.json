@@ -1,17 +1,17 @@
 {
  "schema_version": 1,
- "method": "Marching-cubes surfaces of a saved musclemap-mlx label map, rendered from 360 camera angles about the vertical axis",
+ "method": "Marching-cubes surfaces of a saved musclemap-mlx label map, rendered from 720 camera angles about the vertical axis",
  "source": {
   "dataset": "autoPET-III-Lite (subset of the autoPET III challenge data)",
   "case": "fdg_0117d7f11f",
   "license": "CC BY-NC 4.0",
-  "segmentation": "musclemap-mlx 0.3.1 default settings (chunk_size=8, overlap_percent=90) on 1.5 mm CT",
+  "segmentation": "musclemap-mlx dev a1708de (chunk_size=8, overlap_percent=75, source-fp32) on 1.5 mm CT",
   "label_grid_mm": [
    1.5,
    1.5,
    1.5
   ],
-  "labels_present": 80,
+  "labels_present": 81,
   "labels_drawn": [
    "levator scapulae (left)",
    "levator scapulae (right)",
@@ -23,6 +23,7 @@
    "splenius capitis (right)",
    "sternocleidomastoid (left)",
    "sternocleidomastoid (right)",
+   "longus colli (left)",
    "longus colli (right)",
    "trapezius (left)",
    "trapezius (right)",
@@ -95,11 +96,1042 @@
    "adductor brevis (right)"
   ]
  },
- "runners": [],
+ "runners": [
+  {
+   "outputs": {
+    "mask": "/Users/josesand/Desktop/GitHub/MedMLX/medmlx.org/dist/musclemap-views-demo/out/mask.nii.gz"
+   },
+   "artifacts": {
+    "mask": {
+     "kind": "label_map",
+     "coordinate_space": "image_physical",
+     "labels": [
+      {
+       "value": 0,
+       "name": "background"
+      },
+      {
+       "value": 1101,
+       "name": "left levator scapulae"
+      },
+      {
+       "value": 1102,
+       "name": "right levator scapulae"
+      },
+      {
+       "value": 1111,
+       "name": "left semispinalis cervicis and multifidus"
+      },
+      {
+       "value": 1112,
+       "name": "right semispinalis cervicis and multifidus"
+      },
+      {
+       "value": 1121,
+       "name": "left semispinalis capitis"
+      },
+      {
+       "value": 1122,
+       "name": "right semispinalis capitis"
+      },
+      {
+       "value": 1131,
+       "name": "left splenius capitis"
+      },
+      {
+       "value": 1132,
+       "name": "right splenius capitis"
+      },
+      {
+       "value": 1141,
+       "name": "left sternocleidomastoid"
+      },
+      {
+       "value": 1142,
+       "name": "right sternocleidomastoid"
+      },
+      {
+       "value": 1151,
+       "name": "left longus colli"
+      },
+      {
+       "value": 1152,
+       "name": "right longus colli"
+      },
+      {
+       "value": 1161,
+       "name": "left trapezius"
+      },
+      {
+       "value": 1162,
+       "name": "right trapezius"
+      },
+      {
+       "value": 2101,
+       "name": "left supraspinatus"
+      },
+      {
+       "value": 2102,
+       "name": "right supraspinatus"
+      },
+      {
+       "value": 2111,
+       "name": "left subscapularis"
+      },
+      {
+       "value": 2112,
+       "name": "right subscapularis"
+      },
+      {
+       "value": 2121,
+       "name": "left infraspinatus"
+      },
+      {
+       "value": 2122,
+       "name": "right infraspinatus"
+      },
+      {
+       "value": 2141,
+       "name": "left deltoid"
+      },
+      {
+       "value": 2142,
+       "name": "right deltoid"
+      },
+      {
+       "value": 4101,
+       "name": "left rhomboid"
+      },
+      {
+       "value": 4102,
+       "name": "right rhomboid"
+      },
+      {
+       "value": 5101,
+       "name": "left thoracolumbar multifidus"
+      },
+      {
+       "value": 5102,
+       "name": "right thoracolumbar multifidus"
+      },
+      {
+       "value": 5111,
+       "name": "left erector spinae"
+      },
+      {
+       "value": 5112,
+       "name": "right erector spinae"
+      },
+      {
+       "value": 5121,
+       "name": "left psoas major"
+      },
+      {
+       "value": 5122,
+       "name": "right psoas major"
+      },
+      {
+       "value": 5131,
+       "name": "left quadratus lumborum"
+      },
+      {
+       "value": 5132,
+       "name": "right quadratus lumborum"
+      },
+      {
+       "value": 5141,
+       "name": "left latissimus dorsi"
+      },
+      {
+       "value": 5142,
+       "name": "right latissimus dorsi"
+      },
+      {
+       "value": 6101,
+       "name": "left gluteus minimus"
+      },
+      {
+       "value": 6102,
+       "name": "right gluteus minimus"
+      },
+      {
+       "value": 6111,
+       "name": "left gluteus medius"
+      },
+      {
+       "value": 6112,
+       "name": "right gluteus medius"
+      },
+      {
+       "value": 6121,
+       "name": "left gluteus maximus"
+      },
+      {
+       "value": 6122,
+       "name": "right gluteus maximus"
+      },
+      {
+       "value": 6131,
+       "name": "left tensor fasciae latae"
+      },
+      {
+       "value": 6132,
+       "name": "right tensor fasciae latae"
+      },
+      {
+       "value": 6141,
+       "name": "left iliacus"
+      },
+      {
+       "value": 6142,
+       "name": "right iliacus"
+      },
+      {
+       "value": 6151,
+       "name": "left ilium"
+      },
+      {
+       "value": 6152,
+       "name": "right ilium"
+      },
+      {
+       "value": 6160,
+       "name": "sacrum"
+      },
+      {
+       "value": 6171,
+       "name": "left femur"
+      },
+      {
+       "value": 6172,
+       "name": "right femur"
+      },
+      {
+       "value": 6181,
+       "name": "left piriformis"
+      },
+      {
+       "value": 6182,
+       "name": "right piriformis"
+      },
+      {
+       "value": 6191,
+       "name": "left pectineus"
+      },
+      {
+       "value": 6192,
+       "name": "right pectineus"
+      },
+      {
+       "value": 6201,
+       "name": "left obturator internus"
+      },
+      {
+       "value": 6202,
+       "name": "right obturator internus"
+      },
+      {
+       "value": 6211,
+       "name": "left obturator externus"
+      },
+      {
+       "value": 6212,
+       "name": "right obturator externus"
+      },
+      {
+       "value": 6221,
+       "name": "left gemelli and quadratus femoris"
+      },
+      {
+       "value": 6222,
+       "name": "right gemelli and quadratus femoris"
+      },
+      {
+       "value": 7101,
+       "name": "left vastus lateralis"
+      },
+      {
+       "value": 7102,
+       "name": "right vastus lateralis"
+      },
+      {
+       "value": 7111,
+       "name": "left vastus intermedius"
+      },
+      {
+       "value": 7112,
+       "name": "right vastus intermedius"
+      },
+      {
+       "value": 7121,
+       "name": "left vastus medialis"
+      },
+      {
+       "value": 7122,
+       "name": "right vastus medialis"
+      },
+      {
+       "value": 7131,
+       "name": "left rectus femoris"
+      },
+      {
+       "value": 7132,
+       "name": "right rectus femoris"
+      },
+      {
+       "value": 7141,
+       "name": "left sartorius"
+      },
+      {
+       "value": 7142,
+       "name": "right sartorius"
+      },
+      {
+       "value": 7151,
+       "name": "left gracilis"
+      },
+      {
+       "value": 7152,
+       "name": "right gracilis"
+      },
+      {
+       "value": 7161,
+       "name": "left semimembranosus"
+      },
+      {
+       "value": 7162,
+       "name": "right semimembranosus"
+      },
+      {
+       "value": 7171,
+       "name": "left semitendinosus"
+      },
+      {
+       "value": 7172,
+       "name": "right semitendinosus"
+      },
+      {
+       "value": 7181,
+       "name": "left biceps femoris long head"
+      },
+      {
+       "value": 7182,
+       "name": "right biceps femoris long head"
+      },
+      {
+       "value": 7191,
+       "name": "left biceps femoris short head"
+      },
+      {
+       "value": 7192,
+       "name": "right biceps femoris short head"
+      },
+      {
+       "value": 7201,
+       "name": "left adductor magnus"
+      },
+      {
+       "value": 7202,
+       "name": "right adductor magnus"
+      },
+      {
+       "value": 7211,
+       "name": "left adductor longus"
+      },
+      {
+       "value": 7212,
+       "name": "right adductor longus"
+      },
+      {
+       "value": 7221,
+       "name": "left adductor brevis"
+      },
+      {
+       "value": 7222,
+       "name": "right adductor brevis"
+      },
+      {
+       "value": 7231,
+       "name": "left patella"
+      },
+      {
+       "value": 7232,
+       "name": "right patella"
+      },
+      {
+       "value": 8101,
+       "name": "left tibialis anterior"
+      },
+      {
+       "value": 8102,
+       "name": "right tibialis anterior"
+      },
+      {
+       "value": 8111,
+       "name": "left tibialis posterior"
+      },
+      {
+       "value": 8112,
+       "name": "right tibialis posterior"
+      },
+      {
+       "value": 8121,
+       "name": "left peroneus longus"
+      },
+      {
+       "value": 8122,
+       "name": "right peroneus longus"
+      },
+      {
+       "value": 8131,
+       "name": "left soleus"
+      },
+      {
+       "value": 8132,
+       "name": "right soleus"
+      },
+      {
+       "value": 8141,
+       "name": "left medial gastrocnemius"
+      },
+      {
+       "value": 8142,
+       "name": "right medial gastrocnemius"
+      },
+      {
+       "value": 8151,
+       "name": "left lateral gastrocnemius"
+      },
+      {
+       "value": 8152,
+       "name": "right lateral gastrocnemius"
+      },
+      {
+       "value": 8161,
+       "name": "left tibia"
+      },
+      {
+       "value": 8162,
+       "name": "right tibia"
+      },
+      {
+       "value": 8171,
+       "name": "left fibula"
+      },
+      {
+       "value": 8172,
+       "name": "right fibula"
+      },
+      {
+       "value": 8181,
+       "name": "left flexor hallucis longus"
+      },
+      {
+       "value": 8182,
+       "name": "right flexor hallucis longus"
+      },
+      {
+       "value": 8191,
+       "name": "left extensor digitorum / hallucis longus"
+      },
+      {
+       "value": 8192,
+       "name": "right extensor digitorum / hallucis longus"
+      },
+      {
+       "value": 8201,
+       "name": "left flexor digitorum longus"
+      },
+      {
+       "value": 8202,
+       "name": "right flexor digitorum longus"
+      },
+      {
+       "value": 8211,
+       "name": "left popliteus"
+      },
+      {
+       "value": 8212,
+       "name": "right popliteus"
+      },
+      {
+       "value": 8221,
+       "name": "left plantaris"
+      },
+      {
+       "value": 8222,
+       "name": "right plantaris"
+      }
+     ],
+     "grid_of": "image_path",
+     "units": null
+    }
+   },
+   "details": {
+    "weights_revision": "52bb2c3c4c5c0a9eb1e130cfa36b51d103ef0ab4",
+    "labels": [
+     {
+      "value": 0,
+      "name": "background"
+     },
+     {
+      "value": 1101,
+      "name": "left levator scapulae"
+     },
+     {
+      "value": 1102,
+      "name": "right levator scapulae"
+     },
+     {
+      "value": 1111,
+      "name": "left semispinalis cervicis and multifidus"
+     },
+     {
+      "value": 1112,
+      "name": "right semispinalis cervicis and multifidus"
+     },
+     {
+      "value": 1121,
+      "name": "left semispinalis capitis"
+     },
+     {
+      "value": 1122,
+      "name": "right semispinalis capitis"
+     },
+     {
+      "value": 1131,
+      "name": "left splenius capitis"
+     },
+     {
+      "value": 1132,
+      "name": "right splenius capitis"
+     },
+     {
+      "value": 1141,
+      "name": "left sternocleidomastoid"
+     },
+     {
+      "value": 1142,
+      "name": "right sternocleidomastoid"
+     },
+     {
+      "value": 1151,
+      "name": "left longus colli"
+     },
+     {
+      "value": 1152,
+      "name": "right longus colli"
+     },
+     {
+      "value": 1161,
+      "name": "left trapezius"
+     },
+     {
+      "value": 1162,
+      "name": "right trapezius"
+     },
+     {
+      "value": 2101,
+      "name": "left supraspinatus"
+     },
+     {
+      "value": 2102,
+      "name": "right supraspinatus"
+     },
+     {
+      "value": 2111,
+      "name": "left subscapularis"
+     },
+     {
+      "value": 2112,
+      "name": "right subscapularis"
+     },
+     {
+      "value": 2121,
+      "name": "left infraspinatus"
+     },
+     {
+      "value": 2122,
+      "name": "right infraspinatus"
+     },
+     {
+      "value": 2141,
+      "name": "left deltoid"
+     },
+     {
+      "value": 2142,
+      "name": "right deltoid"
+     },
+     {
+      "value": 4101,
+      "name": "left rhomboid"
+     },
+     {
+      "value": 4102,
+      "name": "right rhomboid"
+     },
+     {
+      "value": 5101,
+      "name": "left thoracolumbar multifidus"
+     },
+     {
+      "value": 5102,
+      "name": "right thoracolumbar multifidus"
+     },
+     {
+      "value": 5111,
+      "name": "left erector spinae"
+     },
+     {
+      "value": 5112,
+      "name": "right erector spinae"
+     },
+     {
+      "value": 5121,
+      "name": "left psoas major"
+     },
+     {
+      "value": 5122,
+      "name": "right psoas major"
+     },
+     {
+      "value": 5131,
+      "name": "left quadratus lumborum"
+     },
+     {
+      "value": 5132,
+      "name": "right quadratus lumborum"
+     },
+     {
+      "value": 5141,
+      "name": "left latissimus dorsi"
+     },
+     {
+      "value": 5142,
+      "name": "right latissimus dorsi"
+     },
+     {
+      "value": 6101,
+      "name": "left gluteus minimus"
+     },
+     {
+      "value": 6102,
+      "name": "right gluteus minimus"
+     },
+     {
+      "value": 6111,
+      "name": "left gluteus medius"
+     },
+     {
+      "value": 6112,
+      "name": "right gluteus medius"
+     },
+     {
+      "value": 6121,
+      "name": "left gluteus maximus"
+     },
+     {
+      "value": 6122,
+      "name": "right gluteus maximus"
+     },
+     {
+      "value": 6131,
+      "name": "left tensor fasciae latae"
+     },
+     {
+      "value": 6132,
+      "name": "right tensor fasciae latae"
+     },
+     {
+      "value": 6141,
+      "name": "left iliacus"
+     },
+     {
+      "value": 6142,
+      "name": "right iliacus"
+     },
+     {
+      "value": 6151,
+      "name": "left ilium"
+     },
+     {
+      "value": 6152,
+      "name": "right ilium"
+     },
+     {
+      "value": 6160,
+      "name": "sacrum"
+     },
+     {
+      "value": 6171,
+      "name": "left femur"
+     },
+     {
+      "value": 6172,
+      "name": "right femur"
+     },
+     {
+      "value": 6181,
+      "name": "left piriformis"
+     },
+     {
+      "value": 6182,
+      "name": "right piriformis"
+     },
+     {
+      "value": 6191,
+      "name": "left pectineus"
+     },
+     {
+      "value": 6192,
+      "name": "right pectineus"
+     },
+     {
+      "value": 6201,
+      "name": "left obturator internus"
+     },
+     {
+      "value": 6202,
+      "name": "right obturator internus"
+     },
+     {
+      "value": 6211,
+      "name": "left obturator externus"
+     },
+     {
+      "value": 6212,
+      "name": "right obturator externus"
+     },
+     {
+      "value": 6221,
+      "name": "left gemelli and quadratus femoris"
+     },
+     {
+      "value": 6222,
+      "name": "right gemelli and quadratus femoris"
+     },
+     {
+      "value": 7101,
+      "name": "left vastus lateralis"
+     },
+     {
+      "value": 7102,
+      "name": "right vastus lateralis"
+     },
+     {
+      "value": 7111,
+      "name": "left vastus intermedius"
+     },
+     {
+      "value": 7112,
+      "name": "right vastus intermedius"
+     },
+     {
+      "value": 7121,
+      "name": "left vastus medialis"
+     },
+     {
+      "value": 7122,
+      "name": "right vastus medialis"
+     },
+     {
+      "value": 7131,
+      "name": "left rectus femoris"
+     },
+     {
+      "value": 7132,
+      "name": "right rectus femoris"
+     },
+     {
+      "value": 7141,
+      "name": "left sartorius"
+     },
+     {
+      "value": 7142,
+      "name": "right sartorius"
+     },
+     {
+      "value": 7151,
+      "name": "left gracilis"
+     },
+     {
+      "value": 7152,
+      "name": "right gracilis"
+     },
+     {
+      "value": 7161,
+      "name": "left semimembranosus"
+     },
+     {
+      "value": 7162,
+      "name": "right semimembranosus"
+     },
+     {
+      "value": 7171,
+      "name": "left semitendinosus"
+     },
+     {
+      "value": 7172,
+      "name": "right semitendinosus"
+     },
+     {
+      "value": 7181,
+      "name": "left biceps femoris long head"
+     },
+     {
+      "value": 7182,
+      "name": "right biceps femoris long head"
+     },
+     {
+      "value": 7191,
+      "name": "left biceps femoris short head"
+     },
+     {
+      "value": 7192,
+      "name": "right biceps femoris short head"
+     },
+     {
+      "value": 7201,
+      "name": "left adductor magnus"
+     },
+     {
+      "value": 7202,
+      "name": "right adductor magnus"
+     },
+     {
+      "value": 7211,
+      "name": "left adductor longus"
+     },
+     {
+      "value": 7212,
+      "name": "right adductor longus"
+     },
+     {
+      "value": 7221,
+      "name": "left adductor brevis"
+     },
+     {
+      "value": 7222,
+      "name": "right adductor brevis"
+     },
+     {
+      "value": 7231,
+      "name": "left patella"
+     },
+     {
+      "value": 7232,
+      "name": "right patella"
+     },
+     {
+      "value": 8101,
+      "name": "left tibialis anterior"
+     },
+     {
+      "value": 8102,
+      "name": "right tibialis anterior"
+     },
+     {
+      "value": 8111,
+      "name": "left tibialis posterior"
+     },
+     {
+      "value": 8112,
+      "name": "right tibialis posterior"
+     },
+     {
+      "value": 8121,
+      "name": "left peroneus longus"
+     },
+     {
+      "value": 8122,
+      "name": "right peroneus longus"
+     },
+     {
+      "value": 8131,
+      "name": "left soleus"
+     },
+     {
+      "value": 8132,
+      "name": "right soleus"
+     },
+     {
+      "value": 8141,
+      "name": "left medial gastrocnemius"
+     },
+     {
+      "value": 8142,
+      "name": "right medial gastrocnemius"
+     },
+     {
+      "value": 8151,
+      "name": "left lateral gastrocnemius"
+     },
+     {
+      "value": 8152,
+      "name": "right lateral gastrocnemius"
+     },
+     {
+      "value": 8161,
+      "name": "left tibia"
+     },
+     {
+      "value": 8162,
+      "name": "right tibia"
+     },
+     {
+      "value": 8171,
+      "name": "left fibula"
+     },
+     {
+      "value": 8172,
+      "name": "right fibula"
+     },
+     {
+      "value": 8181,
+      "name": "left flexor hallucis longus"
+     },
+     {
+      "value": 8182,
+      "name": "right flexor hallucis longus"
+     },
+     {
+      "value": 8191,
+      "name": "left extensor digitorum / hallucis longus"
+     },
+     {
+      "value": 8192,
+      "name": "right extensor digitorum / hallucis longus"
+     },
+     {
+      "value": 8201,
+      "name": "left flexor digitorum longus"
+     },
+     {
+      "value": 8202,
+      "name": "right flexor digitorum longus"
+     },
+     {
+      "value": 8211,
+      "name": "left popliteus"
+     },
+     {
+      "value": 8212,
+      "name": "right popliteus"
+     },
+     {
+      "value": 8221,
+      "name": "left plantaris"
+     },
+     {
+      "value": 8222,
+      "name": "right plantaris"
+     }
+    ],
+    "voxel_counts": {
+     "1101": 3571,
+     "1102": 4284,
+     "1111": 5534,
+     "1112": 5641,
+     "1121": 3720,
+     "1122": 4793,
+     "1131": 4546,
+     "1132": 4730,
+     "1141": 4461,
+     "1142": 5107,
+     "1151": 7,
+     "1152": 444,
+     "1161": 29295,
+     "1162": 34957,
+     "2101": 8770,
+     "2102": 8487,
+     "2111": 31454,
+     "2112": 19993,
+     "2121": 25208,
+     "2122": 21361,
+     "2141": 24928,
+     "2142": 8725,
+     "4101": 7323,
+     "4102": 10933,
+     "5101": 44433,
+     "5102": 44503,
+     "5111": 110298,
+     "5112": 105156,
+     "5121": 30925,
+     "5122": 27992,
+     "5131": 9852,
+     "5132": 8257,
+     "5141": 49649,
+     "5142": 38855,
+     "6101": 26016,
+     "6102": 29786,
+     "6111": 74754,
+     "6112": 75604,
+     "6121": 152075,
+     "6122": 158977,
+     "6131": 9233,
+     "6132": 11267,
+     "6141": 38320,
+     "6142": 37310,
+     "6151": 65212,
+     "6152": 68295,
+     "6160": 49944,
+     "6171": 40946,
+     "6172": 39642,
+     "6181": 7847,
+     "6182": 5567,
+     "6191": 7862,
+     "6192": 8232,
+     "6201": 11281,
+     "6202": 12643,
+     "6211": 10575,
+     "6212": 10483,
+     "6221": 10485,
+     "6222": 9991,
+     "7101": 34225,
+     "7102": 28255,
+     "7111": 21217,
+     "7112": 16539,
+     "7121": 5959,
+     "7122": 3417,
+     "7131": 19827,
+     "7132": 17821,
+     "7141": 8688,
+     "7142": 8770,
+     "7151": 2811,
+     "7152": 2053,
+     "7171": 4233,
+     "7172": 3132,
+     "7181": 1374,
+     "7182": 277,
+     "7201": 43022,
+     "7202": 36238,
+     "7211": 12397,
+     "7212": 11532,
+     "7221": 12269,
+     "7222": 13343
+    },
+    "shape": [
+     543,
+     543,
+     567
+    ],
+    "dtype": "int16",
+    "input_orientation": "RAS",
+    "chunk_size": 8,
+    "chunked": true,
+    "overlap_percent": 75,
+    "precision": "source-fp32",
+    "mlx_device": "Device(gpu, 0)",
+    "peak_memory_bytes": 4783635358,
+    "duration_seconds": 218.054,
+    "requires_human_review": true
+   }
+  }
+ ],
  "display": {
   "renderer": "docs/hero/render_musclemap_views.py",
-  "frames": 360,
-  "step_degrees": 1.0,
+  "frames": 720,
+  "step_degrees": 0.5,
   "start_azimuth_degrees": 202.0,
   "frame_px": [
    960,
@@ -118,11 +1150,11 @@
   "codec": "H.264 (libx264)",
   "preset": "veryslow",
   "crf": 20,
-  "fps": 30,
-  "keyframe_interval": 10,
+  "fps": 60,
+  "keyframe_interval": 20,
   "pix_fmt": "yuv420p",
   "color": "BT.709, limited range",
-  "frames": 360,
+  "frames": 720,
   "audio": false,
   "movflags": "+faststart",
   "arguments": [
@@ -135,7 +1167,7 @@
    "-pix_fmt",
    "yuv420p",
    "-g",
-   "10",
+   "20",
    "-vf",
    "scale=out_color_matrix=bt709:out_range=tv,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709",
    "-colorspace",
@@ -152,7 +1184,7 @@
    "-map_metadata",
    "-1"
   ],
-  "bytes": 1722760
+  "bytes": 1940724
  },
  "outputs": {
   "video": "site/assets/hero/musclemap-spin.mp4",

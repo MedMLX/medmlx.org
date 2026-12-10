@@ -278,7 +278,7 @@ const taskLoops = { Segmentation: 'abdomen-scroll', Detection: 'nodule-scroll', 
 // Sources are on the credits page.
 const modelMedia = {
   'nnunet-mlx': { image: 'featured-liver' }, 'totalsegmentator-mlx': { spin: 'totalseg-spin', slices: 'totalseg-slices' },
-  'musclemap-mlx': { spin: 'musclemap-spin', hip: 'musclemap-hip', spinFps: 30, resumeAfterScrub: true },
+  'musclemap-mlx': { spin: 'musclemap-spin', hip: 'musclemap-hip', resumeAfterScrub: true },
   'mlx-segment-ct': { image: 'featured-vista3d' },
   'medsam2-mlx': { slices: 'medsam2-slices' }, 'biomedparse-mlx': { image: 'featured-prompt' },
   'sam3-mlx': {

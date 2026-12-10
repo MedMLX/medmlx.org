@@ -58,7 +58,7 @@ SOURCE = {
     'dataset': 'autoPET-III-Lite (subset of the autoPET III challenge data)',
     'case': 'fdg_0117d7f11f',
     'license': 'CC BY-NC 4.0',
-    'segmentation': 'musclemap-mlx 0.3.1 default settings (chunk_size=8, overlap_percent=90) on 1.5 mm CT',
+    'segmentation': 'musclemap-mlx dev a1708de (chunk_size=8, overlap_percent=75, source-fp32) on 1.5 mm CT',
 }
 
 # Exact 113 anatomical IDs from musclemap_mlx.labels.
@@ -249,7 +249,8 @@ ID_TO_INFO: dict[int, tuple[str, str, str]] = {
     lid: (region, name, side) for lid, region, name, side in LABELS
 }
 
-SPIN_FRAMES, SPIN_FPS, SPIN_KEYFRAMES, SPIN_CRF = 360, 30, 10, 20
+# Half-degree steps at 60 fps: a 12-second turn.
+SPIN_FRAMES, SPIN_FPS, SPIN_KEYFRAMES, SPIN_CRF = 720, 60, 20, 20
 START_AZIMUTH = 202.0  # 3/4 posterior view, showing back, shoulder and gluteal anatomy
 FADE = 0.08
 SUPERSAMPLE = 2
