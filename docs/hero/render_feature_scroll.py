@@ -63,7 +63,8 @@ BORDER_SHADE = 0.7  # 1 px cell borders, darkened to this fraction inside the bo
 PALETTE = [(48, 9, 20), (120, 24, 43), (195, 58, 77), (239, 137, 143), (255, 233, 226)]
 EMPTY_RGB = (22, 22, 24)
 TEXT_RGB, MUTED_RGB = (236, 236, 240), (161, 161, 166)
-FPS, FRAMES_PER_SLICE, HOLD, DISSOLVE = 24, 1, 48, 12
+# 20 fps divides 60 and 120 Hz displays evenly.
+FPS, FRAMES_PER_SLICE, HOLD, DISSOLVE = 20, 1, 48, 12
 POSTER_SLICE = 100
 # Stored slices run superior to inferior, the order the card scrolls. The first 4
 # (the top of the scan, at the shoulder joints) are left out.

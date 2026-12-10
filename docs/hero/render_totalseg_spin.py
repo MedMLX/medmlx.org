@@ -25,7 +25,7 @@ The camera then turns a full circle about the vertical axis in FRAMES equal step
 starting from the figure's view. Every surface is clipped at the top of the hip
 bones, because the scan's field of view cuts the hips and thighs flat, and the
 lowest part of each frame fades to black. The frames are encoded as one looping
-H.264 video, one degree per frame, with frequent keyframes so the page can seek to
+H.264 video, half a degree per frame at 60 fps, with frequent keyframes so the page can seek to
 any angle as the viewer drags.
 """
 
@@ -51,7 +51,8 @@ ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / 'site/assets/hero'
 RUN_DIR = ROOT / 'dist/totalseg-spin-demo'
 
-FRAMES, FPS, KEYFRAME_INTERVAL, CRF = 360, 30, 10, 18
+# Half-degree steps at 60 fps: the same 12-second turn, twice as smooth.
+FRAMES, FPS, KEYFRAME_INTERVAL, CRF = 720, 60, 20, 18
 FRAME = (960, 720)
 START_AZIMUTH = 22.0  # degrees from straight anterior, the documentation figure's view
 FADE = 0.14  # fraction of the frame height that fades to black at the bottom

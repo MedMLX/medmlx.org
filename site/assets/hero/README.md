@@ -1,6 +1,6 @@
 # Homepage output film
 
-`outputs.mp4` is a silent, 36-second H.264 loop at 1600 × 1000 and 24 fps.
+`outputs.mp4` is a silent, 36-second H.264 loop at 1600 × 1000 and 60 fps.
 It is encoded with libx264, CRF 25, yuv420p, tagged BT.709, and faststart for
 inline playback. `poster.webp` is its first frame. `docs/hero/render_film.py`
 rebuilds both from `sources.json` and the panel WebPs. Most other WebP files
@@ -94,11 +94,11 @@ All come from `docs/hero/render_featured.py`; the film keeps its own panels.
 
 ## TotalSegmentator turntable
 
-`totalseg-spin.mp4` is a 12-second, 30 fps H.264 loop at 960 × 720: the
+`totalseg-spin.mp4` is a 12-second, 60 fps H.264 loop at 960 × 720: the
 totalsegmentator-mlx standard-mode labels for autoPET-III-Lite case
 fdg_0117d7f11f, on the model's 1.5 mm grid, drawn as marching-cubes surfaces and
-rendered from 360 angles 1° apart, with the lights turning with the camera.
-Keyframes every 10 frames let the page seek to any angle as the viewer drags.
+rendered from 720 angles 0.5° apart, with the lights turning with the camera.
+Keyframes every 20 frames let the page seek to any angle as the viewer drags.
 Surfaces are clipped at the top of the hip bones and the bottom of each frame
 fades to black. `docs/hero/render_totalseg_spin.py` renders it and writes
 `totalseg-spin-run.json`.
@@ -106,11 +106,11 @@ fades to black. `docs/hero/render_totalseg_spin.py` renders it and writes
 ## SIAM views
 
 `siam-spin.mp4` turns the nnunet-mlx `siam()` labels for the OpenNeuro ds000001
-sub-01 T1 through 360 angles 1° apart, at 30 fps: marching-cubes surfaces with
+sub-01 T1 through 1,200 angles 0.3° apart, at 60 fps (a 20-second turn): marching-cubes surfaces with
 translucent scalp and skull, and one octant cut from the scalp, skull, cortex,
 white matter and vessels to show the deep nuclei. `siam-slices.mp4` scrolls through
-the same labels over the T1, from the top of the head to just below the cerebellum,
-and back up; broad tissues are filled without outlines, and no label is drawn over
+the same labels over the T1, from where the head reaches 15% of its widest section to just below the cerebellum,
+and back up at 20 fps; broad tissues are filled without outlines, and no label is drawn over
 the zeroed, defaced face. Both come from
 `docs/hero/render_siam_views.py`, which writes `siam-spin-run.json` and
 `siam-slices-run.json`. The film's `siam.webp` is the spin's first frame cropped
@@ -120,7 +120,7 @@ to the head (pixels brighter than 10) by `docs/hero/render_featured.py film-pane
 
 `<stack>.mp4` for `totalseg-slices` and `medsam2-slices` scrolls
 through the axial slices that hold a runtime's labels, over the source CT, and back
-up, at 24 fps with keyframes every 8 frames so the model pages can seek to any slice
+up, at 20 fps with keyframes every 8 frames so the model pages can seek to any slice
 as the viewer drags. Labels are translucent fills with solid outlines in the shared
 palette (`docs/hero/anatomy.py`); lungs, bone and muscle are filled lightly.
 `docs/hero/render_slice_stacks.py` renders each from a saved label map and writes

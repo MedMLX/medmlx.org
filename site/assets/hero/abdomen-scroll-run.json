@@ -302,8 +302,8 @@
       "crf": 28,
       "pix_fmt": "yuv420p",
       "color": "BT.709, limited range",
-      "fps": 24,
-      "seconds": 8,
+      "fps": 20,
+      "seconds": 9.6,
       "size_px": [
         800,
         520
@@ -313,7 +313,7 @@
       "ffmpeg": "ffmpeg version 9.0",
       "decoded_frames": 192,
       "outside_body_decoded_max_rgb": 2,
-      "bytes": 694087
+      "bytes": 694088
     },
     "poster": {
       "format": "WebP",

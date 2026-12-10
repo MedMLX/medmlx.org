@@ -23,10 +23,10 @@ label with a per-tissue PBR material. Scalp and skull are translucent so the cor
 shows from every side, and one octant (left, posterior, superior of the brain's
 center) is cut out of the scalp, skull, cortex, white matter and vessels so the
 deep nuclei and ventricles show inside. The camera turns a full circle about the
-vertical axis in FRAMES one-degree steps from a view into the cut; the lights turn
+vertical axis in FRAMES equal steps from a view into the cut; the lights turn
 with it. The neck, where the scan ends, fades to black.
 
-slices: the axial MRI slices from the top of the head to just below the
+slices: the axial MRI slices from near the top of the head to just below the
 cerebellum, radiological orientation, every label a translucent fill with a solid
 outline. Labels are not drawn where the defaced MRI is zero: SIAM's head and skull
 extend into the removed face, which would show as a flat block over black. The
@@ -108,7 +108,8 @@ def load_labels(path):
 
 # ---------------------------------------------------------------- spin
 
-SPIN_FRAMES, SPIN_FPS, SPIN_KEYFRAMES, SPIN_CRF = 360, 30, 10, 18
+# 0.3-degree steps at 60 fps: a 20-second turn that stays smooth when played slowly.
+SPIN_FRAMES, SPIN_FPS, SPIN_KEYFRAMES, SPIN_CRF = 1200, 60, 20, 18
 START_AZIMUTH = 228.0  # degrees from anterior towards the patient's left: into the cut
 ELEVATION = 18.0
 SUPERSAMPLE = 2
@@ -315,11 +316,14 @@ def spin(args):
 
 # ---------------------------------------------------------------- slices
 
-SLICE_FPS, SLICE_KEYFRAMES, SLICE_CRF = 24, 8, 20
+# 20 fps divides 60 and 120 Hz displays evenly, so every slice shows for the same time.
+SLICE_FPS, SLICE_KEYFRAMES, SLICE_CRF = 20, 8, 20
 MARGIN = 0.92
 FILL = 0.42
 CONTEXT_FILL = {16: 0.12, 15: 0.22, 13: 0.30}
 PAD_BELOW_CEREBELLUM = 6
+# The stack starts where the head is 15% of its widest section: higher slices are specks.
+TOP_SECTION = 0.15
 # Broad tissues are filled only; at this resolution their outlines turn the cortex to noise.
 FILL_ONLY = {1, 2, 3, 13, 15, 16}
 
@@ -339,8 +343,8 @@ def slices(args):
     labels = display(labels_ras)
     head = labels > 0
     low, high = np.percentile(mri[head], [0.5, 99.6])
-    held = np.flatnonzero(head.any(axis=(1, 2)))
-    first = int(held[0])
+    area = head.sum(axis=(1, 2))
+    first = int(np.flatnonzero(area >= TOP_SECTION * area.max())[0])
     cerebellum = np.flatnonzero((labels == 5).any(axis=(1, 2)))
     last = min(int(cerebellum[-1]) + PAD_BELOW_CEREBELLUM, len(labels) - 1)
     union = head[first:last + 1].any(axis=0)
@@ -393,7 +397,7 @@ def slices(args):
             'renderer': 'docs/hero/render_siam_views.py slices',
             'intensity_window': 'MRI 0.5th to 99.6th percentile inside the head',
             'slices': [first, last], 'slice_count': last - first + 1,
-            'range': f'top of the head to {PAD_BELOW_CEREBELLUM} slices below the cerebellum',
+            'range': f'from the first slice where the head is {TOP_SECTION:.0%} of its widest section to {PAD_BELOW_CEREBELLUM} slices below the cerebellum',
             'order': 'superior to inferior, then back up', 'grid_spacing_mm': spacing,
             'canvas_px': list(FRAME), 'slice_px': list(size), 'fill_opacity': FILL,
             'context_fill_opacity': {LABELS[k]: v for k, v in CONTEXT_FILL.items()},

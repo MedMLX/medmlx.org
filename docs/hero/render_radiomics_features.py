@@ -36,7 +36,8 @@ OPACITY = 0.78
 SIZE = (800, 520)
 PANEL_X = 20
 LEGEND_X = 572
-FPS, HOLD, DISSOLVE = 24, 48, 14
+# 20 fps divides 60 and 120 Hz displays evenly.
+FPS, HOLD, DISSOLVE = 20, 48, 14
 CRF = 24
 VIDEO_FILTER = ('scale=out_color_matrix=bt709:out_range=tv,'
                 'setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709')

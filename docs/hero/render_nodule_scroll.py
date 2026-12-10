@@ -47,7 +47,8 @@ FADE_FROM = 0.88  # fraction of the inset radius where the fade to black starts
 HALF_RANGE_MM = 15.0
 HOLD = 4
 BOX_HOLD = 6  # slices with the box stay on screen longer
-FPS = 24
+# 20 fps divides 60 and 120 Hz displays evenly.
+FPS = 20
 CRF = 26
 BOX_RGB = (0xff, 0x5a, 0x73)
 CHEST_STROKE = 3

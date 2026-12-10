@@ -344,29 +344,6 @@ main:focus { outline: none; }
 .task-link { margin-top: auto; color: var(--link); font-size: 1.0625rem; }
 .task-item:hover .task-link { text-decoration: underline; }
 
-/* Looping cards get a small pause button over the media, outside the card link. */
-.task-item { position: relative; }
-
-.media-toggle {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 50%;
-  background: rgb(66 66 69 / 0.72);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  color: var(--foreground);
-  cursor: pointer;
-  transition: background-color 200ms var(--ease);
-}
-
-.media-toggle[hidden] { display: none; }
-.media-toggle:hover { background: rgb(88 88 92 / 0.8); }
 
 /* The scan and text are excerpts of the same saved model run. */
 /* The scan sits top left and the report card overlaps only its lower right corner. */
@@ -528,11 +505,14 @@ main:focus { outline: none; }
 .page-head .credit { max-width: 36em; margin: 16px 0 0; color: var(--foreground); font-size: 1.0625rem; letter-spacing: -0.016em; }
 .page-body { padding-bottom: 140px; }
 
-/* Model pages: the model's own output beside the title, the same tile as the homepage. */
-.page-head.with-media { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); gap: 0 56px; align-items: center; padding-block: 96px 64px; }
+/* Model pages: the model's own output beside the title, larger than the text and on true black. */
+.page-head.with-media { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 0 40px; align-items: center; padding-block: 96px 64px; }
 .page-head.with-media .breadcrumb { grid-column: 1 / -1; }
 .page-head.with-media h1 { font-size: clamp(2.75rem, 1.6rem + 3vw, 4.5rem); }
-.page-media { position: relative; margin: 0; padding: 28px 28px 20px; border-radius: var(--radius-tile); background: var(--tile); }
+.page-head-copy { container-type: inline-size; }
+.page-head.with-media h1.title-long { font-size: min(clamp(2.75rem, 1.6rem + 3vw, 4.5rem), 11.9cqi); }
+.page-head.with-media h1.title-longer { font-size: min(clamp(2.75rem, 1.6rem + 3vw, 4.5rem), 10.2cqi); }
+.page-media { position: relative; margin: 0; }
 .page-media-visual { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; mix-blend-mode: lighten; }
 .scrub[data-scrub="loop"] { aspect-ratio: 800 / 520; }
 /* Interactive views: dragging turns the turntable or scrolls the slice stack. */
@@ -547,9 +527,7 @@ main:focus { outline: none; }
 .view-switch button { min-height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--secondary); font: inherit; font-size: 0.8125rem; cursor: pointer; }
 .view-switch button[aria-pressed="true"] { background: var(--foreground); color: var(--black); }
 .view-switch button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
-.page-media figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.3em; min-height: 44px; margin-top: 6px; padding-right: 56px; color: var(--muted); font-size: 0.8125rem; }
-/* On model pages the pause button sits in the caption row, clear of every loop's labels. */
-.page-media .media-toggle { top: auto; right: 16px; bottom: 16px; }
+.page-media figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.3em; min-height: 44px; margin-top: 10px; color: var(--muted); font-size: 0.8125rem; }
 .page-media figcaption a { color: var(--secondary); }
 
 .hip-key { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0; margin: 5px 0 10px; list-style: none; font-size: 0.8125rem; color: var(--secondary); }
@@ -873,7 +851,7 @@ main:focus { outline: none; }
 
   /* One column: the output panel follows the breadcrumb, ahead of the title. */
   .page-head.with-media { grid-template-columns: minmax(0, 1fr); padding-block: 40px 40px; }
-  .page-media { order: 1; margin-bottom: 36px; padding: 20px 20px 16px; }
+  .page-media { order: 1; margin-bottom: 36px; }
   .page-head-copy { order: 2; }
 }
 
@@ -981,7 +959,6 @@ main:focus { outline: none; }
   .terminal-tabs button { flex: 1 1 auto; min-height: 44px; }
   .terminal-tabs:has(> button:nth-child(4)) button { flex-basis: calc(50% - 1px); }
   .copy-button { min-height: 44px; }
-  .media-toggle { width: 44px; height: 44px; top: 12px; right: 12px; }
   .task-chip span { min-height: 44px; }
   .install-details summary { min-height: 44px; }
   .task-card h3 { font-size: 1.5rem; }
@@ -1019,7 +996,6 @@ main:focus { outline: none; }
   .terminal-tabs { min-width: 0; }
   .terminal-tabs button { min-height: 44px; padding-inline: 6px; }
   .copy-button, .task-chip span, .install-details summary { min-height: 44px; }
-  .media-toggle { width: 44px; height: 44px; }
   .brand, .lab-mark { min-height: 44px; align-items: center; }
   .catalog-links a { display: inline-flex; align-items: center; min-height: 44px; }
   .lab-credit { flex-direction: column; align-items: flex-start; gap: 24px; }

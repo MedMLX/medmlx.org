@@ -42,7 +42,8 @@ ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / 'site/assets/hero'
 CANVAS = (960, 720)
 MARGIN = 0.92  # the body crop fills this fraction of the canvas
-FPS, KEYFRAME_INTERVAL, CRF = 24, 8, 20
+# 20 fps divides 60 and 120 Hz displays evenly.
+FPS, KEYFRAME_INTERVAL, CRF = 20, 8, 20
 FILL = 0.42
 # Lungs, bone and muscle cover much of every slice; a lighter fill keeps the CT and
 # the organs beside them readable. Their outlines stay solid.

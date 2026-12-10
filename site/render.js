@@ -274,12 +274,11 @@ export const tasks = [...new Set(catalog.map(item => item.task))].sort((a, b) =>
 
 // Task cards that loop a saved model run; each has <name>.mp4, <name>-poster.webp and <name>-run.json.
 const taskLoops = { Segmentation: 'abdomen-scroll', Detection: 'nodule-scroll', Generation: 'generation-grid', 'Vision-language': 'vision-attention', 'Quantitative imaging': 'radiomics-features', 'Feature extraction': 'feature-scroll' };
-export const pauseIcon = html`<svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M3 2h3v10H3zm5 0h3v10H8z"/></svg>`;
 // Model pages lead with saved outputs or panels from their documentation.
 // Sources are on the credits page.
 const modelMedia = {
   'nnunet-mlx': { image: 'featured-liver' }, 'totalsegmentator-mlx': { spin: 'totalseg-spin', slices: 'totalseg-slices' },
-  'musclemap-mlx': { spin: 'musclemap-spin', hip: 'musclemap-hip', resumeAfterScrub: true },
+  'musclemap-mlx': { spin: 'musclemap-spin', hip: 'musclemap-hip', spinFps: 30, resumeAfterScrub: true },
   'mlx-segment-ct': { image: 'featured-vista3d' },
   'medsam2-mlx': { slices: 'medsam2-slices' }, 'biomedparse-mlx': { image: 'featured-prompt' },
   'sam3-mlx': {
@@ -313,7 +312,6 @@ const modelMedia = {
   'mlx-reason-ct': { loop: 'vision-attention' }, 'med-vlm-mlx': { image: 'featured-medgemma' },
   'radimagenet-mlx': { loop: 'feature-scroll' }, mlxradiomics: { loop: 'radiomics-features' }, siam: { spin: 'siam-spin', slices: 'siam-slices' },
 };
-export const playIcon = html`<svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M4 2l8 5-8 5z"/></svg>`;
 
 /** Render a model page's output panel, or nothing for a model without one. */
 function pageMedia({ slug, distribution, name }) {
@@ -337,7 +335,7 @@ function pageMedia({ slug, distribution, name }) {
   // Interactive views: a turntable that dragging turns, and a slice stack that dragging
   // scrolls. Each is a video whose frames are angles or slices.
   const scrub = (mode, asset, hidden) => html`
-      <div class="page-media-visual scrub" data-scrub="${mode}" data-fps="${mode === 'turn' ? 30 : 24}"
+      <div class="page-media-visual scrub" data-scrub="${mode}" data-fps="${mode === 'turn' ? media.spinFps ?? 60 : 20}"
         data-rate="${mode === 'slices' && media.rate ? media.rate : 1}" tabindex="0" role="img"
         ${mode === 'turn' && media.resumeAfterScrub ? html`data-resume-after-scrub` : ''}
         ${hidden ? html`hidden` : ''}
@@ -346,7 +344,6 @@ function pageMedia({ slug, distribution, name }) {
         <video muted loop playsinline preload="metadata" width="960" height="720" disablepictureinpicture
           poster="/assets/hero/${asset}-poster.webp" data-src="/assets/hero/${asset}.mp4"></video>
       </div>`;
-  const playbackButton = html`<button class="media-toggle" type="button" data-media-toggle aria-label="Pause ${name} output animation" hidden>${pauseIcon}</button>`;
   if (media.spin || media.slices) {
     const secondView = media.hip ? 'hip' : media.slices ? 'slices' : '';
     return html`<figure class="page-media">
@@ -360,7 +357,6 @@ function pageMedia({ slug, distribution, name }) {
           <li class="hip-obturator">Obturator internus</li>
         </ul>
       </div>` : ''}
-      ${playbackButton}
       <figcaption>
         ${media.spin && secondView ? html`<span class="view-switch" role="group" aria-label="View">
           <button type="button" data-view="turn" aria-pressed="true">3D</button>
@@ -375,12 +371,11 @@ function pageMedia({ slug, distribution, name }) {
   }
   return html`<figure class="page-media">
     ${media.loop ? html`
-      <div class="page-media-visual scrub" data-scrub="loop" data-fps="24" tabindex="0" role="img"
+      <div class="page-media-visual scrub" data-scrub="loop" data-fps="20" tabindex="0" role="img"
         aria-label="${name} output. Drag or use the arrow keys to move through the animation.">
         <video muted loop playsinline preload="metadata" width="800" height="520"
           poster="/assets/hero/${media.loop}-poster.webp" data-src="/assets/hero/${media.loop}.mp4"></video>
-      </div>
-      ${playbackButton}` : html`
+      </div>` : html`
       <img class="page-media-visual" src="/assets/hero/${media.image}.webp" alt="" width="960" height="720" decoding="async">`}
     <figcaption>Output from ${source}.${media.loop ? ' Drag to scrub.' : ''} <a href="/assets/hero/credits.html">Image credits</a></figcaption>
   </figure>`;
@@ -418,8 +413,7 @@ function taskCards() {
         <h3>${task}</h3>
         <p>${summary}</p>
         <span class="task-link">Explore <span aria-hidden="true">›</span></span>
-      </a>${loop ? html`
-        <button class="media-toggle" type="button" data-media-toggle aria-label="Pause ${task.toLowerCase()} animation" hidden>${pauseIcon}</button>` : ''}</li>`;
+      </a></li>`;
     })}
   </ul>`;
 }
@@ -949,8 +943,16 @@ function runSection(item) {
     </section>`;
 }
 
+// Model names wider than the title column next to the model view get a smaller title, so each
+// stays on one line. Widths are estimated in em from the character mix and round up.
+function titleFit(name) {
+  const em = [...name].reduce((sum, char) => sum + (/[A-Z0-9]/.test(char) ? 0.66 : /[a-z]/.test(char) ? 0.5 : 0.3), 0);
+  return em > 8.4 ? 'title-longer' : em > 6.7 ? 'title-long' : '';
+}
+
 /** Render a published model's card, setup link and related models. */
 function runtimePage(item) {
+  const fit = titleFit(item.name);
   const related = catalog.filter(other => other.task === item.task && other !== item);
   return html`
     <section class="container page-head${modelMedia[item.slug] ? ' with-media' : ''}">
@@ -961,7 +963,7 @@ function runtimePage(item) {
       </nav>
       <div class="page-head-copy">
         ${item.request ? html`<a class="request-tag" href="${item.request}">User requested</a>` : ''}
-        <h1>${item.name}</h1>
+        <h1${fit ? html` class="${fit}"` : ''}>${item.name}</h1>
         <p class="lead">${item.description}</p>
         ${item.upstream ? html`<p class="credit">Original model: ${item.upstream.name} by ${item.upstream.authors} ·
           <a href="${item.upstream.repository}">Repository</a> · <a href="${item.upstream.paper}">Paper</a></p>` : ''}

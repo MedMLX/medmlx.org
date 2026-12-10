@@ -414,7 +414,7 @@
    "crf": 26,
    "pix_fmt": "yuv420p",
    "color": "BT.709, limited range",
-   "fps": 24,
+   "fps": 20,
    "frames": 245,
    "size_px": [
     800,
@@ -423,7 +423,7 @@
    "audio": false,
    "movflags": "+faststart",
    "ffmpeg": "ffmpeg version 9.0",
-   "bytes": 235138
+   "bytes": 235139
   },
   "poster": {
    "format": "WebP",

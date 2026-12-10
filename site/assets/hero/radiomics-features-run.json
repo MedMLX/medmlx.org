@@ -294,7 +294,7 @@
     "fonts": "Inter SemiBold 34 px (family), IBM Plex Mono 26 px (feature), Inter Regular 24 px (labels); SIL Open Font License"
   },
   "animation": {
-    "fps": 24,
+    "fps": 20,
     "hold_frames": 48,
     "dissolve_frames": 14,
     "dissolve": "smoothstep cross-dissolve of the rendered RGB frames over 14 frames; feature values are never blended before color mapping",
@@ -310,7 +310,7 @@
       "crf": 24,
       "pix_fmt": "yuv420p",
       "color": "BT.709, limited range",
-      "fps": 24,
+      "fps": 20,
       "frames": 372,
       "size_px": [
         800,
@@ -319,7 +319,7 @@
       "audio": false,
       "ffmpeg": "ffmpeg version 9.0",
       "imageio_ffmpeg": "0.8.1",
-      "bytes": 155277
+      "bytes": 155278
     },
     "poster": {
       "format": "WebP",

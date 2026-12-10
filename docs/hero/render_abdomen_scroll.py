@@ -49,8 +49,9 @@ SERIES_UID = '1.3.6.1.4.1.14519.5.2.1.1706.8374.125226904930109418407714368092'
 
 WINDOW = (40, 400)  # level, width in HU
 SIZE = (800, 520)
-FPS = 24
-SECONDS = 8
+# 20 fps divides 60 and 120 Hz displays evenly.
+FPS = 20
+SECONDS = 9.6
 ALPHA = 0.5
 # BT.709 limited-range conversion, tagged as BT.709 primaries, transfer and matrix.
 COLOR_FILTER = ('scale=out_color_matrix=bt709:out_range=tv,'
@@ -294,7 +295,7 @@ def render(args):
     crop = (x0, y0, x1, y1)
 
     # Cosine ping-pong over the range, phased to start on the poster slice.
-    frames = FPS * SECONDS
+    frames = round(FPS * SECONDS)
     phase = math.acos(1 - 2 * (poster_slice - first) / (count - 1))
     schedule = [first + round((count - 1) * (1 - math.cos(2 * math.pi * k / frames + phase)) / 2)
                 for k in range(frames)]

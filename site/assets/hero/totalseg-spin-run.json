@@ -136,8 +136,8 @@
    "lung": 0.16
   },
   "clip": "every surface clipped at the top of the hip bones (276.0 mm above the grid origin); the field of view cuts the hips flat",
-  "frames": 360,
-  "step_degrees": 1.0,
+  "frames": 720,
+  "step_degrees": 0.5,
   "start_azimuth_degrees": 22.0,
   "frame_px": [
    960,
@@ -157,14 +157,14 @@
   "codec": "H.264 (libx264)",
   "preset": "veryslow",
   "crf": 18,
-  "fps": 30,
-  "keyframe_interval": 10,
+  "fps": 60,
+  "keyframe_interval": 20,
   "pix_fmt": "yuv420p",
   "color": "BT.709, limited range",
-  "frames": 360,
+  "frames": 720,
   "audio": false,
   "movflags": "+faststart",
-  "bytes": 3276070
+  "bytes": 3647051
  },
  "outputs": {
   "video": "site/assets/hero/totalseg-spin.mp4",

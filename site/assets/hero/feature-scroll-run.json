@@ -208,7 +208,7 @@
   "font": "Inter SemiBold 40 px, Inter Regular 30 px (SIL Open Font License)"
  },
  "animation": {
-  "fps": 24,
+  "fps": 20,
   "frames_per_slice": 1,
   "hold_frames": 48,
   "dissolve_frames": 12,
@@ -221,7 +221,7 @@
    "crf": 28,
    "pix_fmt": "yuv420p",
    "color": "BT.709, limited range",
-   "fps": 24,
+   "fps": 20,
    "frames": 208,
    "size_px": [
     800,
@@ -230,7 +230,7 @@
    "audio": false,
    "movflags": "+faststart",
    "ffmpeg": "ffmpeg version 9.0",
-   "bytes": 628788
+   "bytes": 628789
   },
   "poster": {
    "format": "WebP",

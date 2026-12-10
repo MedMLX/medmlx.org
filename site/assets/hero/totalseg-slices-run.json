@@ -626,7 +626,7 @@
  },
  "encode": {
   "codec": "H.264 (libx264)",
-  "fps": 24,
+  "fps": 20,
   "crf": 20,
   "keyframe_interval": 8,
   "frames": 520,
@@ -658,7 +658,7 @@
    "-1"
   ],
   "ffmpeg": "9.0",
-  "bytes": 7983890
+  "bytes": 7983891
  },
  "runtime": {
   "python_version": "3.13.17",

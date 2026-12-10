@@ -174,9 +174,10 @@ EXCERPT = ('Lungs and airways: Moderate-sized left lower lobe lung mass. Small l
            'bilaterally, including a moderate-sized right lung base nodule.')
 NODULE_LPS_MM = (60.77506053, 74.1239696, -214.7823466)  # LUNA16 consensus nodule, 25.2 mm
 SIZE = (800, 520)
-FPS = 24
+# 20 fps divides 60 and 120 Hz displays evenly.
+FPS = 20
 LEAD_FRAMES = 8           # "Generating" before the first token
-FRAMES_PER_TOKEN = 5      # about 4.8 tokens per second
+FRAMES_PER_TOKEN = 5      # four tokens per second
 HOLD_FRAMES = 60
 FADE_FRAMES = 12
 # The slice looks for each token's strongest attention within this many voxels

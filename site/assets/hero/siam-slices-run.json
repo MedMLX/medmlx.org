@@ -179,11 +179,11 @@
   "renderer": "docs/hero/render_siam_views.py slices",
   "intensity_window": "MRI 0.5th to 99.6th percentile inside the head",
   "slices": [
-   32,
+   36,
    150
   ],
-  "slice_count": 119,
-  "range": "top of the head to 6 slices below the cerebellum",
+  "slice_count": 115,
+  "range": "from the first slice where the head is 15% of its widest section to 6 slices below the cerebellum",
   "order": "superior to inferior, then back up",
   "grid_spacing_mm": [
    1.0,
@@ -232,10 +232,10 @@
  },
  "encode": {
   "codec": "H.264 (libx264)",
-  "fps": 24,
+  "fps": 20,
   "crf": 20,
   "keyframe_interval": 8,
-  "frames": 236,
+  "frames": 228,
   "arguments": [
    "-c:v",
    "libx264",
@@ -264,7 +264,7 @@
    "-1"
   ],
   "ffmpeg": "9.0",
-  "bytes": 3098271
+  "bytes": 3283923
  },
  "runtime": {
   "python_version": "3.13.17",

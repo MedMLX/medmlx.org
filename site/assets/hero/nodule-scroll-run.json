@@ -382,9 +382,9 @@
         "with_box": 6,
         "without_box": 4
       },
-      "fps": 24,
+      "fps": 20,
       "frames": 128,
-      "duration_s": 5.333
+      "duration_s": 6.4
     },
     "encode": {
       "codec": "H.264 (libx264)",
@@ -394,7 +394,7 @@
       "color": "BT.709 primaries, transfer and matrix; limited range",
       "faststart": true,
       "audio": null,
-      "stream": "Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 800x520, 365 kb/s, 24 fps, 24 tbr, 12288 tbn (default)",
+      "stream": "Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 800x520, 304 kb/s, 20 fps, 20 tbr, 10240 tbn (default)",
       "ffmpeg": "ffmpeg version 9.0 Copyright (c) 2000-2026 the FFmpeg developers",
       "imageio_ffmpeg_version": "0.8.2",
       "ffmpeg_arguments": [

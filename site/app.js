@@ -1,6 +1,6 @@
 // Browser behavior: routing, page metadata, media and interactive controls.
 // render.js builds the markup; the exporter prerenders the same markup.
-import { pauseIcon, playIcon, route, siteUrl, tasks } from './render.js';
+import { route, siteUrl, tasks } from './render.js';
 
 const main = document.querySelector('#main');
 const header = document.querySelector('.site-header');
@@ -74,55 +74,35 @@ function revealTaskChip() {
 
 /**
  * Play task-card loops only while they are on screen. Reduced motion and data
- * saving keep the poster, and each loop has its own pause button.
+ * saving keep the poster.
  */
 function setupTaskLoops() {
   const items = [...document.querySelectorAll('.task-item')]
-    .filter(item => item.querySelector('video') && item.querySelector('[data-media-toggle]'));
+    .filter(item => item.querySelector('video'));
   if (!items.length) return () => {};
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const visible = new Set();
-  const paused = new Set();
   let disposed = false;
-  const showControl = item => {
-    const toggle = item.querySelector('[data-media-toggle]');
-    const stopped = paused.has(item);
-    toggle.setAttribute('aria-label', toggle.getAttribute('aria-label').replace(/^(Play|Pause)/, stopped ? 'Play' : 'Pause'));
-    toggle.innerHTML = stopped ? playIcon : pauseIcon;
-  };
   const sync = () => {
     if (disposed) return;
     const still = motion.matches || navigator.connection?.saveData;
     for (const item of items) {
       const video = item.querySelector('video');
-      item.querySelector('[data-media-toggle]').hidden = Boolean(still);
       if (still) {
         // Unloading the source shows the poster again.
         if (video.hasAttribute('src')) {
           video.removeAttribute('src');
           video.load();
         }
-      } else if (paused.has(item) || document.hidden || !visible.has(item)) {
+      } else if (document.hidden || !visible.has(item)) {
         video.pause();
       } else {
         if (!video.hasAttribute('src')) video.src = video.dataset.src;
         video.muted = true;
-        video.play().catch(error => {
-          // Blocked autoplay keeps the poster; the button then offers Play.
-          if (disposed || error?.name !== 'NotAllowedError') return;
-          paused.add(item);
-          showControl(item);
-        });
+        // Blocked autoplay keeps the poster; a pause interrupts a pending play.
+        video.play().catch(() => {});
       }
-      showControl(item);
     }
-  };
-  const onClick = event => {
-    const item = event.target.closest('[data-media-toggle]')?.closest('.task-item');
-    if (!item) return;
-    if (paused.has(item)) paused.delete(item);
-    else paused.add(item);
-    sync();
   };
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -134,14 +114,12 @@ function setupTaskLoops() {
   items.forEach(item => observer.observe(item));
   motion.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
-  document.addEventListener('click', onClick);
   sync();
   return () => {
     disposed = true;
     observer.disconnect();
     motion.removeEventListener('change', sync);
     document.removeEventListener('visibilitychange', sync);
-    document.removeEventListener('click', onClick);
     for (const item of items) {
       const video = item.querySelector('video');
       video.pause();
@@ -202,7 +180,6 @@ function setupScrubs() {
   for (const view of views) {
     const video = view.querySelector('video');
     const slices = view.dataset.scrub === 'slices';
-    const toggle = view.parentElement.querySelector('[data-media-toggle]');
     const turn = view.dataset.scrub === 'turn';
     const resumeAfterScrub = view.hasAttribute('data-resume-after-scrub');
     const fps = Number(view.dataset.fps);
@@ -270,11 +247,6 @@ function setupScrubs() {
     };
     const sync = () => {
       const still = motion.matches || navigator.connection?.saveData;
-      if (toggle && !view.hidden) {
-        toggle.hidden = Boolean(still);
-        toggle.setAttribute('aria-label', toggle.getAttribute('aria-label').replace(/^(Play|Pause)/, userPaused ? 'Play' : 'Pause'));
-        toggle.innerHTML = userPaused ? playIcon : pauseIcon;
-      }
       if (visible && !view.hidden && !userPaused && !drag && !keyboardIdleTimer && !still && !document.hidden) {
         load();
         if (video.hasAttribute('src')) {
@@ -292,10 +264,10 @@ function setupScrubs() {
       if (pendingPosition) show(pendingPosition.position, pendingPosition.offset);
       sync();
     };
+    // A tap pauses a playing view and resumes a paused one.
     const onToggle = () => {
       if (!view.hidden) { userPaused = !userPaused; sync(); }
     };
-    if (toggle) toggle.addEventListener('click', onToggle);
     syncs.set(view, sync);
     const down = event => {
       if (drag) return;
@@ -370,7 +342,6 @@ function setupScrubs() {
       video.removeEventListener('loadedmetadata', onMetadata);
       video.cancelVideoFrameCallback(frameCallback);
       clearTimeout(keyboardIdleTimer);
-      if (toggle) toggle.removeEventListener('click', onToggle);
       dispose();
     });
   }
@@ -388,7 +359,6 @@ function setupScrubs() {
     const still = figure.querySelector('[data-still-view]');
     if (still) {
       still.hidden = still.dataset.stillView !== button.dataset.view;
-      if (!still.hidden) figure.querySelector('[data-media-toggle]').hidden = true;
     }
   };
   document.addEventListener('click', onSwitch);

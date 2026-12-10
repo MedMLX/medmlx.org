@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "method": "marching-cubes surfaces of a saved nnunet-mlx siam() label map, rendered from 360 camera angles about the vertical axis",
+ "method": "marching-cubes surfaces of a saved nnunet-mlx siam() label map, rendered from 1200 camera angles about the vertical axis",
  "package": "nnunet-mlx",
  "source": {
   "dataset": "OpenNeuro ds000001",
@@ -197,11 +197,11 @@
    "Head": 0.16,
    "Skull": 0.3
   },
-  "cut": "left, posterior and superior octant of the brain centre removed from GM, WM, vascular, Skull, Head",
+  "cut": "left, posterior and superior octant of the brain center removed from GM, WM, vascular, Skull, Head",
   "pieces": "connected pieces of more than 30 voxels, 60 for vessels",
   "detached_voxels_not_drawn": 160,
-  "frames": 360,
-  "step_degrees": 1.0,
+  "frames": 1200,
+  "step_degrees": 0.3,
   "start_azimuth_degrees": 228.0,
   "elevation_degrees": 18.0,
   "frame_px": [
@@ -215,10 +215,10 @@
  },
  "encode": {
   "codec": "H.264 (libx264)",
-  "fps": 30,
+  "fps": 60,
   "crf": 18,
-  "keyframe_interval": 10,
-  "frames": 360,
+  "keyframe_interval": 20,
+  "frames": 1200,
   "arguments": [
    "-c:v",
    "libx264",
@@ -229,7 +229,7 @@
    "-pix_fmt",
    "yuv420p",
    "-g",
-   "10",
+   "20",
    "-vf",
    "scale=out_color_matrix=bt709:out_range=tv,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709",
    "-colorspace",
@@ -247,7 +247,7 @@
    "-1"
   ],
   "ffmpeg": "9.0",
-  "bytes": 3638918
+  "bytes": 5611128
  },
  "runtime": {
   "vtk": "9.7.2",
