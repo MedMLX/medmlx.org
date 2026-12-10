@@ -276,6 +276,13 @@ BONE_FILL = 0.28
 HIP_STRUCTURES = {'gluteus maximus', 'obturator internus', 'femur'}
 
 
+def runner(path: Path) -> dict[str, object]:
+    """The runner's saved result, with output paths reduced to file names."""
+    result = json.loads(path.read_text())
+    result['outputs'] = {role: Path(value).name for role, value in result.get('outputs', {}).items()}
+    return result
+
+
 def label_title(region: str, name: str, side: str) -> str:
     return name if side == 'no side' else f'{name} ({side})'
 
@@ -463,7 +470,7 @@ def render_spin(args: argparse.Namespace) -> None:
 
     video = ASSETS / 'musclemap-spin.mp4'
     encode_args = encode(frames, video, SPIN_FPS, SPIN_KEYFRAMES, SPIN_CRF)
-    runs = [json.loads(args.run.read_text())] if args.run else []
+    runs = [runner(args.run)] if args.run else []
     record = {
         'schema_version': 1,
         'method': f'Marching-cubes surfaces of a saved musclemap-mlx label map, rendered from {SPIN_FRAMES} camera angles about the vertical axis',
@@ -593,7 +600,7 @@ def render_slices(args: argparse.Namespace) -> None:
     encode_args = encode(loop_frames, video, SLICE_FPS, SLICE_KEYFRAMES, SLICE_CRF)
     poster_idx = int(np.argmax(counts))
     Image.fromarray(frames[poster_idx]).save(ASSETS / 'musclemap-slices-poster.webp', quality=88, method=6)
-    runs = [json.loads(args.run.read_text())] if args.run else []
+    runs = [runner(args.run)] if args.run else []
     record = {
         'schema_version': 1,
         'method': 'musclemap-mlx label map over its source CT, shown as axial slices',

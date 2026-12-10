@@ -99,7 +99,7 @@
  "runners": [
   {
    "outputs": {
-    "mask": "/Users/josesand/Desktop/GitHub/MedMLX/medmlx.org/dist/musclemap-views-demo/out/mask.nii.gz"
+    "mask": "mask.nii.gz"
    },
    "artifacts": {
     "mask": {
