@@ -17,7 +17,7 @@ export const releases = {
   'sam3-mlx': { version: '0.4.2', repository: 'MedMLX/sam3-mlx' },
   'biomedparse-mlx': { version: '0.3.1', repository: 'MedMLX/biomedparse-mlx' },
   'totalsegmentator-mlx': { version: '0.4.2', repository: 'MedMLX/totalsegmentator-mlx' },
-  'musclemap-mlx': { version: '0.3.1', repository: 'MedMLX/musclemap-mlx' },
+  'musclemap-mlx': { version: '0.4.0', repository: 'MedMLX/musclemap-mlx' },
   'synthseg-mlx': { version: '0.5.1', repository: 'MedMLX/synthseg-mlx' },
   'flexray-mlx': { version: '0.3.2', repository: 'MedMLX/flexray-mlx' },
   'flexible-unet-mlx': { version: '0.4.1', repository: 'MedMLX/flexible-unet-mlx' },

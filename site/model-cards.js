@@ -1316,7 +1316,7 @@ export const modelCards = {
     }
   },
   "musclemap-mlx": {
-    "version": "0.3.1",
+    "version": "0.4.0",
     "rows": [
       [
         "Input",
@@ -1359,9 +1359,9 @@ export const modelCards = {
     ],
     "measurements": [
       {
-        "table": [{"model":"MuscleMap","weight":0,"peak":"0.5 GB","input":"543×543×568 whole-body CT, 1.5 mm"}],
+        "table": [{"model":"MuscleMap","weight":0,"peak":"2.4 GB","input":"543×543×567 whole-body CT, 1.5 mm"}],
         "sources": [
-          "| `musclemap` | 105 MB | 0.5 GB | 543×543×568 whole-body CT, 1.5 mm |"
+          "| `musclemap` | 105 MB | 2.4 GB | 543×543×567 whole-body CT, 1.5 mm |"
         ]
       }
     ],
@@ -1374,9 +1374,9 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [MIT](https://github.com/MedMLX/musclemap-mlx/blob/v0.3.1/LICENSE). Model weights: MIT (Zenodo record 21929873).",
+      "text": "Software: [MIT](https://github.com/MedMLX/musclemap-mlx/blob/v0.4.0/LICENSE). Model weights: MIT (Zenodo record 21929873).",
       "sources": [
-        "[MIT](https://github.com/MedMLX/musclemap-mlx/blob/v0.3.1/LICENSE). See [upstream license](https://github.com/MedMLX/musclemap-mlx/blob/v0.3.1/UPSTREAM_LICENSE) and [third-party notices](https://github.com/MedMLX/musclemap-mlx/blob/v0.3.1/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms ([Zenodo record 21929873](https://zenodo.org/records/21929873), MIT)."
+        "[MIT](https://github.com/MedMLX/musclemap-mlx/blob/v0.4.0/LICENSE). See [upstream license](https://github.com/MedMLX/musclemap-mlx/blob/v0.4.0/UPSTREAM_LICENSE) and [third-party notices](https://github.com/MedMLX/musclemap-mlx/blob/v0.4.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms ([Zenodo record 21929873](https://zenodo.org/records/21929873), MIT)."
       ]
     }
   }
