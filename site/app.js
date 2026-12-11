@@ -1,12 +1,9 @@
 // Browser behavior: routing, page metadata, media and interactive controls.
 // render.js builds the markup; the exporter prerenders the same markup.
 import { matchesModel, portraitSizes, route, siteUrl, tasks } from './render.js';
+import { closeMenu } from './navigation.js';
 
 const main = document.querySelector('#main');
-const header = document.querySelector('.site-header');
-const nav = document.querySelector('#site-nav');
-const menuButton = document.querySelector('.menu-toggle');
-const menuLabel = menuButton.querySelector('[data-menu-label]');
 const announcer = document.querySelector('#announcer');
 const copyResets = new WeakMap();
 let disposeHeroFilm = () => {};
@@ -339,6 +336,34 @@ function setupScrubs() {
       dispose();
     });
   }
+  const figure = document.querySelector('.page-media:has(.viewer-expand)');
+  if (figure) {
+    // Keep the videos in place so expanding a paused view preserves the decoded frame.
+    const expand = figure.querySelector('.viewer-expand');
+    const close = figure.querySelector('.viewer-close');
+    const background = document.querySelectorAll('.site-header, .skip-link, .site-footer, .breadcrumb, .page-head-copy, .page-body');
+    const setExpanded = open => {
+      for (const element of background) element.inert = open;
+      if (open) {
+        figure.setAttribute('role', 'dialog');
+        figure.setAttribute('aria-modal', 'true');
+        figure.setAttribute('aria-labelledby', 'viewer-title');
+      } else {
+        figure.removeAttribute('role');
+        figure.removeAttribute('aria-modal');
+        figure.removeAttribute('aria-labelledby');
+      }
+      (open ? close : expand).focus({ preventScroll: true });
+    };
+    expand.addEventListener('click', () => setExpanded(true));
+    close.addEventListener('click', () => setExpanded(false));
+    figure.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && figure.hasAttribute('aria-modal')) setExpanded(false);
+    });
+    cleanups.push(() => {
+      if (figure.hasAttribute('aria-modal')) setExpanded(false);
+    });
+  }
   const onSwitch = event => {
     const button = event.target.closest('[data-view]');
     const figure = button?.closest('.page-media');
@@ -442,6 +467,8 @@ function renderPage({ moveFocus = false } = {}) {
   disposeTaskLoops();
   disposeScrubs();
   main.innerHTML = page.body;
+  const sections = document.querySelector('.mcp-sections');
+  if (sections) sections.open = !matchMedia('(max-width: 1068px)').matches;
   disposeHeroFilm = setupHeroFilm();
   disposeTaskLoops = setupTaskLoops();
   disposeScrubs = setupScrubs();
@@ -467,17 +494,17 @@ function renderPage({ moveFocus = false } = {}) {
 function scrollToFragment(moveFocus = false) {
   const fragment = location.hash && document.getElementById(location.hash.slice(1));
   if (fragment) {
+    if (fragment.id === 'downloads') selectDownloads();
+    if (fragment.id === 'connect-agent') fragment.querySelector('[value="agent"]').checked = true;
     fragment.scrollIntoView();
     if (moveFocus) fragment.focus({ preventScroll: true });
   }
 }
 
-/** Collapse the mobile navigation and update its accessibility state. */
-function closeMenu() {
-  nav.classList.remove('is-open');
-  document.documentElement.classList.remove('menu-open');
-  menuButton.setAttribute('aria-expanded', 'false');
-  menuLabel.textContent = 'Menu';
+// A Weights link should land on the download links even when the hash is unchanged.
+function selectDownloads() {
+  const download = document.querySelector('.metric-switch [value="download"]');
+  if (download) download.checked = true;
 }
 
 // Interaction
@@ -487,19 +514,22 @@ async function copyCommand(button) {
   const code = document.getElementById(button.dataset.copy);
   try {
     await navigator.clipboard.writeText(code.textContent);
-    showCopyResult(button, 'Copied', 'Command copied.');
+    showCopyResult(button, 'Copied', button.dataset.copy === 'article-bibtex' ? 'Citation copied.' : 'Command copied.');
   } catch {
+    // The citation is collapsed until manual selection is needed.
+    code.classList.add('manual-copy');
     getSelection().selectAllChildren(code);
-    showCopyResult(button, 'Selected', 'Automatic copying failed. The command is selected for manual copying.');
+    showCopyResult(button, 'Selected', 'Automatic copying failed. The text is selected for manual copying.');
   }
 }
 
 /** Announce copy feedback and restore the button label after a short delay. */
 function showCopyResult(button, label, message) {
   announcer.textContent = message;
+  button.dataset.copyLabel ??= button.textContent;
   button.textContent = label;
   clearTimeout(copyResets.get(button));
-  copyResets.set(button, setTimeout(() => { button.textContent = 'Copy'; }, 2000));
+  copyResets.set(button, setTimeout(() => { button.textContent = button.dataset.copyLabel; }, 2000));
   clearTimeout(announcerReset);
   announcerReset = setTimeout(() => { announcer.textContent = ''; }, 2000);
 }
@@ -516,6 +546,7 @@ function selectStep(tab) {
 }
 
 document.addEventListener('click', event => {
+  if (event.target.closest('a[href="#downloads"]')) selectDownloads();
   const link = event.target.closest('a[data-route]');
   if (link && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
     event.preventDefault();
@@ -529,8 +560,6 @@ document.addEventListener('click', event => {
     }
     return;
   }
-  // A click outside the open menu closes it.
-  if (nav.classList.contains('is-open') && !nav.contains(event.target) && !menuButton.contains(event.target)) closeMenu();
   const copy = event.target.closest('[data-copy]');
   if (copy) copyCommand(copy);
   const step = event.target.closest('[data-step]');
@@ -538,10 +567,6 @@ document.addEventListener('click', event => {
 });
 
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && nav.classList.contains('is-open')) {
-    closeMenu();
-    menuButton.focus();
-  }
   if (event.target.matches('[role="tab"]') && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
     event.preventDefault();
     const tabs = [...event.target.parentElement.querySelectorAll('[role="tab"]')];
@@ -567,6 +592,12 @@ document.addEventListener('input', event => {
 
 document.addEventListener('change', event => {
   const control = event.target;
+  if (control.name === 'method' && control.closest('.setup-run')) {
+    // A reload or a shared setup URL should open the selected instructions.
+    const fragment = control.value === 'agent' ? '#connect-agent' : '';
+    history.replaceState(history.state, '', location.pathname + location.search + fragment);
+    return;
+  }
   if (control.id === 'catalog-task') {
     const radios = control.form.elements.namedItem('task');
     radios.value = control.value;
@@ -583,29 +614,13 @@ document.addEventListener('change', event => {
 
 document.addEventListener('submit', event => event.preventDefault());
 
-menuButton.addEventListener('click', event => {
-  const open = nav.classList.toggle('is-open');
-  document.documentElement.classList.toggle('menu-open', open);
-  menuButton.setAttribute('aria-expanded', String(open));
-  menuLabel.textContent = open ? 'Close' : 'Menu';
-  // Keyboard activation has no click count; only then move focus into the menu.
-  if (open && event.detail === 0) nav.querySelector('a')?.focus();
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#connect-agent') scrollToFragment();
 });
-
-// This is a disclosure, so Tab can leave the links without a focus trap.
-header.addEventListener('focusout', event => {
-  // WebKit can clear focus during a pointer click inside the menu.
-  // Outside clicks are handled separately from keyboard focus changes.
-  if (event.relatedTarget && !header.contains(event.relatedTarget)) closeMenu();
-});
-
-// The phone menu does not survive a resize to the desktop layout.
-matchMedia('(min-width: 721px)').addEventListener('change', closeMenu);
 
 // Fragment-only changes, such as the skip link, keep the rendered page.
 window.addEventListener('popstate', () => {
   if (location.pathname + location.search !== renderedLocation) renderPage({ moveFocus: true });
 });
 
-header.classList.add('navigation-ready');
 renderPage();

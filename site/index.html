@@ -66,41 +66,58 @@
     </main>
     <footer class="site-footer">
       <div class="container">
-        <a class="footer-brand" href="/" data-route><img src="/assets/brand/wordmark-dark.svg" alt="MedMLX home" width="93" height="24"></a>
+        <div class="footer-mast">
+          <a class="footer-brand" href="/" data-route><img src="/assets/brand/wordmark-dark.svg" alt="MedMLX home" width="93" height="24"></a>
+          <a class="circle-button" href="#main" aria-label="Back to top">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg>
+          </a>
+        </div>
         <div class="footer-columns">
           <nav aria-labelledby="footer-explore">
-            <h2 id="footer-explore">Explore</h2>
-            <ul>
-              <li><a href="/models/" data-route>Models</a></li>
-              <li><a href="/community/" data-route>Community</a></li>
-              <li><a href="/community/#request-model" data-route>Request a model</a></li>
-              <li><a href="/get-started/" data-route>Get started</a></li>
-              <li><a href="/about/" data-route>About</a></li>
-              <li><a href="https://www.medrxiv.org/content/10.64898/2026.10.28.26366762v1">Article</a></li>
-              <li><a href="/assets/hero/credits.html">Image credits</a></li>
-            </ul>
+            <details>
+              <summary id="footer-explore">Explore
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </summary>
+              <ul>
+                <li><a href="/models/" data-route>Models</a></li>
+                <li><a href="/community/" data-route>Community</a></li>
+                <li><a href="/community/#request-model" data-route>Request a model</a></li>
+                <li><a href="/get-started/" data-route>Get started</a></li>
+                <li><a href="/about/" data-route>About</a></li>
+                <li><a href="https://www.medrxiv.org/content/10.64898/2026.10.28.26366762v1">Article</a></li>
+                <li><a href="/assets/hero/credits.html">Image credits</a></li>
+              </ul>
+            </details>
           </nav>
           <nav aria-labelledby="footer-models">
-            <h2 id="footer-models">Models by task</h2>
-            <ul>
-              <li><a href="/models/?task=Segmentation" data-route>Segmentation</a></li>
-              <li><a href="/models/?task=Detection" data-route>Detection</a></li>
-              <li><a href="/models/?task=Generation" data-route>Generation</a></li>
-              <li><a href="/models/?task=Vision-language" data-route>Vision-language</a></li>
-              <li><a href="/models/?task=Quantitative%20imaging" data-route>Quantitative imaging</a></li>
-              <li><a href="/models/?task=Feature%20extraction" data-route>Feature extraction</a></li>
-            </ul>
+            <details>
+              <summary id="footer-models">Models by task
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </summary>
+              <ul>
+                <li><a href="/models/?task=Segmentation" data-route>Segmentation</a></li>
+                <li><a href="/models/?task=Detection" data-route>Detection</a></li>
+                <li><a href="/models/?task=Generation" data-route>Generation</a></li>
+                <li><a href="/models/?task=Vision-language" data-route>Vision-language</a></li>
+                <li><a href="/models/?task=Quantitative%20imaging" data-route>Quantitative imaging</a></li>
+                <li><a href="/models/?task=Feature%20extraction" data-route>Feature extraction</a></li>
+              </ul>
+            </details>
           </nav>
           <nav aria-labelledby="footer-developers">
-            <h2 id="footer-developers">Developers</h2>
-            <ul>
-              <li><a href="/python/" data-route>Python API</a></li>
-              <li><a href="/cli/" data-route>Command line</a></li>
-              <li><a href="/mcp/" data-route>MCP guide</a></li>
-              <li><a href="https://github.com/MedMLX">GitHub</a></li>
-              <li><a href="https://pypi.org/project/medmlx/">PyPI</a></li>
-              <li><a href="https://huggingface.co/MedMLX">Hugging Face</a></li>
-            </ul>
+            <details>
+              <summary id="footer-developers">Developers
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </summary>
+              <ul>
+                <li><a href="/python/" data-route>Python API</a></li>
+                <li><a href="/cli/" data-route>Command line</a></li>
+                <li><a href="/mcp/" data-route>MCP guide</a></li>
+                <li><a href="https://github.com/MedMLX">GitHub</a></li>
+                <li><a href="https://pypi.org/project/medmlx/">PyPI</a></li>
+                <li><a href="https://huggingface.co/MedMLX">Hugging Face</a></li>
+              </ul>
+            </details>
           </nav>
         </div>
         <p class="footer-note">Maintained by <a href="https://josephsandoval.org/">Joseph Sandoval</a> and <a href="https://alfredo-sandoval.com/">Alfredo Sandoval Jr.</a> in the <a href="https://ai-ir.org/">AI-IR lab</a> at the University of Texas Medical Branch.</p>
