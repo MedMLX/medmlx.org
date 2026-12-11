@@ -7,7 +7,7 @@ import { catalogJson, llmsFullText, llmsText, markdownUrl, modelMarkdown, preren
 import { catalog, matchesModel, route, routes, siteUrl } from '../site/render.js';
 import { releases } from '../site/releases.js';
 import { modelCards } from '../site/model-cards.js';
-import { runExamples } from '../site/models.js';
+import { runCommand, runExamples } from '../site/models.js';
 
 const shell = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
 const tag = (html, pattern) => html.match(pattern)?.[1];
@@ -93,7 +93,7 @@ test('MedGemma quotes the model under the full chest radiograph', () => {
 
 test('model comparisons expose the labeled CT pair and interactive mask sliders', () => {
   const kidney = prerender(shell, '/models/lesiondiffusion-mlx/');
-  const pair = tag(kidney, /comparison-pair">([\s\S]*?)<figcaption>/);
+  const pair = tag(kidney, /comparison-pair">([\s\S]*?)<\/figure>/);
   assert.match(pair, /Original CT<img src="\/assets\/hero\/lesiondiffusion-mlx-original\.webp"/);
   assert.match(pair, /Synthetic lesion<img src="\/assets\/hero\/lesiondiffusion-mlx-output\.webp"/);
   for (const slug of ['sam3-mlx', 'flexible-unet-mlx']) {
@@ -106,12 +106,27 @@ test('every catalog entry has a page in the route list', () => {
   assert.equal(new Set(routes).size, routes.length);
 });
 
+test('every model offers both run methods with the exact reviewed commands and prompt', () => {
+  for (const item of catalog) {
+    const html = prerender(shell, item.href);
+    const run = runExamples[item.slug];
+    const command = tag(html, /<code id="model-run-command">([\s\S]*?)<\/code>/);
+    const prompt = tag(html, /<code id="agent-prompt">([\s\S]*?)<\/code>/);
+    const text = value => value.replace(/<\/?span[^>]*>/g, '').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
+    assert.equal(text(command), runCommand(run), item.slug);
+    assert.equal(text(prompt), run.prompt, item.slug);
+    assert.match(html, /value="terminal" aria-controls="run-terminal" checked/);
+    assert.match(html, /value="agent" aria-controls="run-agent"/);
+    assert.match(html, /class="container page-head with-media showcase"/);
+    assert.match(html, /href="\/assets\/hero\/credits.html"/);
+  }
+});
+
 test('every runtime card exposes its reviewed source, limits and resource evidence without a browser', () => {
   for (const item of catalog) {
     const body = String(route(item.href.replace(/\/$/, '')).body);
     assert.match(body, /Model card/);
     assert.ok(body.includes(item.source), item.distribution);
-    assert.ok(body.includes(`medmlx run ${runExamples[item.slug].id} `), `${item.slug} run command`);
     const card = modelCards[item.slug];
     assert.equal(card.version, item.version);
     if (card.limitations.length) assert.match(body, /Before you run/);
@@ -172,7 +187,9 @@ test('both abdominal 3D views expose a poster and a draggable 60 fps turntable',
 });
 
 test('catalog URLs restore search text and task selection when revisited', () => {
-  const body = String(route('/models', '?q=SynthSeg&task=Segmentation').body);
+  assert.match(String(route('/models').body), /name="view" value="gallery"[^>]* checked/);
+  const body = String(route('/models', '?q=SynthSeg&task=Segmentation&view=list').body);
+  assert.match(body, /name="view" value="list"[^>]* checked/);
   assert.match(body, /id="model-search"[^>]*value="SynthSeg"/);
   assert.match(body, /name="task" value="Segmentation"\s+checked/);
   assert.match(body, /<option value="Segmentation" selected>/);

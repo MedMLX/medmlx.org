@@ -1,6 +1,6 @@
 // Browser behavior: routing, page metadata, media and interactive controls.
 // render.js builds the markup; the exporter prerenders the same markup.
-import { matchesModel, route, siteUrl, tasks } from './render.js';
+import { matchesModel, portraitSizes, route, siteUrl, tasks } from './render.js';
 
 const main = document.querySelector('#main');
 const header = document.querySelector('.site-header');
@@ -56,6 +56,8 @@ function filterCatalog({ updateQuery = false } = {}) {
     else parameters.delete('q');
     if (task) parameters.set('task', task);
     else parameters.delete('task');
+    if (search.form.elements.namedItem('view').value === 'list') parameters.set('view', 'list');
+    else parameters.delete('view');
     const searchString = parameters.toString();
     history.replaceState(history.state, '', `${location.pathname}${searchString ? `?${searchString}` : ''}${location.hash}`);
     renderedLocation = location.pathname + location.search;
@@ -570,6 +572,9 @@ document.addEventListener('change', event => {
     radios.value = control.value;
   } else if (control.name === 'task') {
     document.querySelector('#catalog-task').value = control.value;
+  } else if (control.name === 'view') {
+    const sizes = portraitSizes(control.value === 'list');
+    for (const source of document.querySelectorAll('.catalog-thumb source[sizes]')) source.sizes = sizes;
   } else {
     return;
   }

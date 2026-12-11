@@ -324,7 +324,7 @@ export const modelMedia = {
   },
   'synthseg-mlx': {
     previewTask: 'Brain segmentation on MRI',
-    image: 'featured-brain', caption: 'Brain regions on synthetic T1 MRI',
+    image: 'featured-brain', caption: 'Brain regions on synthetic T1 MRI', square: true,
   },
   'flexray-mlx': {
     previewTask: 'Chest radiograph segmentation',
@@ -405,7 +405,6 @@ function pageMedia({ slug, name }) {
           <div>${original}<img src="/assets/hero/${slug}-original.webp" alt="${originalAlt}" width="960" height="720"></div>
           <div>${output}<img src="/assets/hero/${slug}-output.webp" alt="${outputAlt}" width="960" height="720"></div>
         </div>
-        <figcaption><a href="/assets/hero/credits.html">Image credits</a></figcaption>
       </figure>`;
     }
     return html`<figure class="page-media page-comparison">
@@ -417,7 +416,7 @@ function pageMedia({ slug, name }) {
         <input type="range" class="comparison-slider" data-comparison-slider min="0" max="100" value="50"
           aria-label="Compare ${original} and ${output}">
       </div>
-      <figcaption><span>Drag to compare.</span> <a href="/assets/hero/credits.html">Image credits</a></figcaption>
+      <figcaption>Drag to compare</figcaption>
     </figure>`;
   }
   // Interactive views: a turntable that dragging turns, and a slice stack that dragging
@@ -453,9 +452,8 @@ function pageMedia({ slug, name }) {
         ${media.spin ? html`<span class="turn-guidance">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20M6 8l-4 4 4 4m12-8 4 4-4 4"/></svg>
           Drag to rotate</span>` : ''}
-        ${media.slices ? html`<span class="slice-guidance">${media.spin ? 'Drag up or down' : `${media.caption}. Drag up or down through the slices.`}</span>` : ''}
+        ${media.slices ? html`<span class="slice-guidance">Drag up or down</span>` : ''}
         ${media.hip ? html`<span class="hip-guidance">Hip CT</span>` : ''}
-        ${!media.spin ? html`<a href="/assets/hero/credits.html">Image credits</a>` : ''}
       </figcaption>
     </figure>`;
   }
@@ -466,8 +464,8 @@ function pageMedia({ slug, name }) {
         <video muted loop playsinline preload="metadata" width="800" height="520"
           poster="/assets/hero/${media.loop}-poster.webp" data-src="/assets/hero/${media.loop}.mp4"></video>
       </div>` : html`
-      <img class="page-media-visual" src="/assets/hero/${media.image}.webp" alt="${media.alt ?? media.caption}" width="960" height="720" decoding="async">`}
-    <figcaption>${media.caption}.${media.loop ? ' Drag to scrub.' : ''} <a href="/assets/hero/credits.html">Image credits</a></figcaption>
+      <img class="page-media-visual${media.square ? ' square' : ''}" src="/assets/hero/${media.image}.webp" alt="${media.alt ?? media.caption}" width="960" height="720" decoding="async">`}
+    ${media.loop ? html`<figcaption>Drag to scrub</figcaption>` : ''}
   </figure>`;
 }
 
@@ -606,12 +604,16 @@ export function matchesModel(index, query) {
       : words.some(word => word.startsWith(term)));
 }
 
-/** Portrait crops fill the tile's height, so the 4:3 source extends beyond its sides. */
-function catalogThumbnail(slug, portrait) {
+/** For object-fit: cover, the visible height determines the required 4:3 source width. */
+export function portraitSizes(list) {
+  return list ? 'calc((100vw - 40px) * 0.34 * 1.12 * 4 / 3)' : 'calc((100vw - 55px) * 2 / 3)';
+}
+
+function catalogThumbnail(slug, portrait, list) {
   const base = `/assets/hero/catalog-${slug}`;
   return html`<picture>
     ${portrait ? html`<source media="(max-width: 580px)"
-      sizes="calc((100vw - 40px) * 0.34 * 1.12 * 4 / 3)"
+      sizes="${portraitSizes(list)}"
       srcset="${base}-compact.webp 432w, ${base}-portrait.webp 672w">` : ''}
     <source media="(max-width: 580px), (max-resolution: 2.25dppx)" srcset="${base}-compact.webp">
     <img src="${base}.webp" alt="" width="432" height="324" loading="lazy" decoding="async">
@@ -621,12 +623,13 @@ function catalogThumbnail(slug, portrait) {
 /** Render the catalog with its search text and recognized task from the URL. */
 function modelsPage(search = '') {
   const parameters = new URLSearchParams(search);
+  const list = parameters.get('view') === 'list';
   const requestedTask = parameters.get('task');
   const selectedTask = tasks.includes(requestedTask) ? requestedTask : '';
   const choice = (value, label) => html`<label class="task-chip"><input type="radio" name="task" value="${value}"
     ${value === selectedTask ? html`checked` : ''}><span>${label}</span></label>`;
   return html`
-    <section class="container page-body">
+    <section class="container page-body model-catalog">
       <div class="catalog-top">
         <div class="page-head catalog-head">
           <h1>Models</h1>
@@ -642,6 +645,18 @@ function modelsPage(search = '') {
             <option value="">All tasks</option>
             ${tasks.map(task => html`<option value="${task}" ${task === selectedTask ? html`selected` : ''}>${task}</option>`)}
           </select>
+          <fieldset class="view-options catalog-view">
+            <legend class="sr-only">Catalog view</legend>
+            <label title="Gallery"><input type="radio" name="view" value="gallery" aria-label="Gallery" ${!list ? html`checked` : ''}>
+              <span><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="2" width="8.5" height="8.5" rx="2"/><rect x="13" y="2" width="8.5" height="8.5" rx="2"/>
+                <rect x="2" y="13" width="8.5" height="8.5" rx="2"/><rect x="13" y="13" width="8.5" height="8.5" rx="2"/>
+              </svg></span>
+            </label>
+            <label title="List with memory, downloads and installation"><input type="radio" name="view" value="list" aria-label="List with memory, downloads and installation" ${list ? html`checked` : ''}>
+              <span><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></svg></span>
+            </label>
+          </fieldset>
           <fieldset class="task-chips">
             <legend class="sr-only">Task</legend>
             ${choice('', 'All')}
@@ -658,7 +673,7 @@ function modelsPage(search = '') {
             ${catalog.filter(item => item.task === task).map(item => html`
               <li class="catalog-item" data-package="${item.distribution}" data-search="${searchIndex(item)}">
                 ${modelMedia[item.slug] ? html`<a class="catalog-thumb${modelMedia[item.slug].portrait ? ' portrait' : ''}" href="${item.href}" ${item.internal ? html`data-route` : ''} tabindex="-1" aria-hidden="true">
-                  ${catalogThumbnail(item.slug, modelMedia[item.slug].portrait)}
+                  ${catalogThumbnail(item.slug, modelMedia[item.slug].portrait, list)}
                 </a>` : ''}
                 <div class="catalog-body">
                   <h3>${item.internal
@@ -1071,17 +1086,38 @@ function notFoundPage() {
     </section>`;
 }
 
-/** Render how to run one runtime page's model: an agent prompt, then the terminal commands. */
+/** Leave the original newlines in textContent so Copy gets the exact shell input. */
+function shellLines(command) {
+  return command.split('\n').map((line, index) => {
+    const space = line.indexOf(' ');
+    return html`${index ? html`<span class="command-gap">${'\n'}</span>` : ''}<span class="executable">${line.slice(0, space)}</span>${line.slice(space)}`;
+  });
+}
+
+/** Keep both methods available in the static page, with Terminal selected first. */
 function runSection(item) {
   const run = runExamples[item.slug];
   return html`
     <section class="detail-section run-it" id="run-it">
       <h2>Run it</h2>
-      <p>Ask your agent, once it is <a href="/get-started/#connect-agent" data-route>connected to MedMLX</a>:</p>
-      ${commandLine('agent-prompt', run.prompt, 'agent prompt', 'prompt')}
-      <p>Or run it from the terminal, in the folder that holds your files. Weights download on the first run.</p>
-      ${terminal('model-run-command', `Run ${item.name}`, runCommand(run))}
-      <p class="note">${run.output ? html`${cardText(run.output)} ` : ''}${run.also ? html`${cardText(run.also)} ` : ''}<code>describe</code> lists every argument the model takes.</p>
+      <fieldset class="view-options run-modes">
+        <legend class="sr-only">Run method</legend>
+        <label><input type="radio" name="method" value="terminal" aria-controls="run-terminal" checked>
+          <span><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 7 7-7 7M13 19h8"/></svg>Terminal</span>
+        </label>
+        <label><input type="radio" name="method" value="agent" aria-controls="run-agent">
+          <span><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 20 18H9l-6 4V5.5A1.5 1.5 0 0 1 4 4Z M7 9h10M7 13h6"/></svg>Agent</span>
+        </label>
+      </fieldset>
+      <div id="run-terminal">
+        <p>Run these commands in your working folder.${run.before ? '' : ' Weights download on the first run.'}</p>
+        ${terminal('model-run-command', `Run ${item.name}`, shellLines(runCommand(run)))}
+        <p class="note">${run.output ? html`${cardText(run.output)} ` : ''}${run.also ? html`${cardText(run.also)} ` : ''}<code>describe</code> lists every argument the model takes.</p>
+      </div>
+      <div id="run-agent">
+        <p><a href="/get-started/#connect-agent" data-route>Connect your agent</a>, then send this prompt.</p>
+        ${commandLine('agent-prompt', run.prompt, 'agent prompt', 'prompt')}
+      </div>
     </section>`;
 }
 
@@ -1096,13 +1132,13 @@ function titleFit(name) {
 function runtimePage(item) {
   const { weights } = modelCards[item.slug];
   const media = modelMedia[item.slug];
-  const showcase = media?.spin || media?.answer;
+  const source = media?.dataset || media?.caption;
   const version = html`<p class="meta">${item.slug === item.distribution ? 'Version' : `Runs in ${item.distribution}`} <a href="${item.source}">${item.version}</a> · <a href="${item.latest}">Latest release</a> · Apple Silicon</p>`;
   const weightLink = weights.length === 1 ? weights[0].url : '#downloads';
   const fit = titleFit(item.name);
   const related = catalog.filter(other => other.task === item.task && other !== item);
   return html`
-    <section class="container page-head${media ? ' with-media' : ''}${showcase ? ' showcase' : ''}">
+    <section class="container page-head${media ? ' with-media showcase' : ''}">
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="/models/" data-route>Models</a> <span aria-hidden="true">/</span>
         <a href="/models/?task=${encodeURIComponent(item.task)}" data-route>${item.task}</a> <span aria-hidden="true">/</span>
@@ -1114,14 +1150,13 @@ function runtimePage(item) {
         <p class="lead">${item.description}</p>
         ${item.upstream ? html`<p class="credit">Original model: ${item.upstream.name} by ${item.upstream.authors} ·
           <a href="${item.upstream.repository}">Repository</a> · <a href="${item.upstream.paper}">Paper</a></p>` : ''}
-        ${showcase ? '' : version}
         <div class="actions">
           <a class="button" href="#run-it">Run it</a>
           <a class="button secondary" href="${item.source}">GitHub</a>
           ${weights.length ? html`<a class="button secondary" href="${weightLink}">Weights</a>` : ''}
         </div>
-        ${showcase ? version : ''}
-        ${media?.spin ? html`<p class="image-source"><a href="/assets/hero/credits.html">${media.dataset} · Image credits</a></p>` : ''}
+        ${version}
+        ${media && !media.answer ? html`<p class="image-source"><a href="/assets/hero/credits.html">${source ? `${source} · ` : ''}Image credits</a></p>` : ''}
       </div>
       ${pageMedia(item)}
     </section>
