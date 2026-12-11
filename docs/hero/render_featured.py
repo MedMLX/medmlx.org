@@ -265,6 +265,8 @@ def cards(args):
     selected = set(args.names)
     if not selected or 'medgemma' in selected:
         figure = tagged_figure(MEDGEMMA_SOURCE, (0, 0, 1, 1))
+        # Left panel of the pinned example, including both orientation markers.
+        figure.crop((24, 90, 868, 1056)).save(ASSETS / 'medgemma-chest.webp', lossless=True, method=6)
         frame_subject(figure, 0.94).save(ASSETS / 'featured-medgemma.webp', lossless=True, method=6)
     for card, source in CARDS.items():
         if selected and card not in selected:

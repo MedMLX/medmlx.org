@@ -65,6 +65,32 @@ test('mobile catalog thumbnails have local lossless sources sized for the crop',
   }
 });
 
+test('the task gallery links every scan to its catalog filter', () => {
+  const home = prerender(shell, '/');
+  for (const task of new Set(catalog.map(item => item.task))) {
+    const link = `href="/models/?task=${encodeURIComponent(task)}"`;
+    const card = home.split(link)[1]?.split('</a>')[0];
+    assert.ok(card?.includes(`<h3>${task}</h3>`), task);
+    assert.match(card, /class="task-image"/);
+  }
+});
+
+test('turntables keep source attribution and the controls for each available view', () => {
+  for (const [slug, second] of [['totalsegmentator-mlx', 'slices'], ['siam', 'slices'],
+    ['musclemap-mlx', 'hip'], ['mlx-segment-ct'], ['segresnet-mlx']]) {
+    const html = prerender(shell, `/models/${slug}/`);
+    assert.match(html, /class="image-source"><a href="\/assets\/hero\/credits.html">[^<]+ · Image credits/);
+    assert.match(html, /data-scrub="turn"/);
+    assert.match(html, /Drag to rotate/);
+    if (second) assert.ok(html.includes(`data-view="${second}"`), slug);
+  }
+});
+
+test('MedGemma quotes the model under the full chest radiograph', () => {
+  const html = prerender(shell, '/models/med-vlm-mlx/');
+  assert.match(html, /medgemma-chest\.webp"[^>]*>\s*<figcaption>\s*<q>Overall, this is a normal chest radiograph\.<\/q>\s*<span>MedGemma 1\.5 4B/);
+});
+
 test('model comparisons expose the labeled CT pair and interactive mask sliders', () => {
   const kidney = prerender(shell, '/models/lesiondiffusion-mlx/');
   const pair = tag(kidney, /comparison-pair">([\s\S]*?)<figcaption>/);

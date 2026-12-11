@@ -173,9 +173,10 @@ posters retain the 1920 × 1440 first frame directly from VTK.
 To regenerate just the still, use `--poster-only` with the TotalSegmentator or
 MuscleMap spin command, or `poster` in place of `spin` for SIAM.
 
-The MedGemma page uses its full-size catalog image.
-MedGemma pairs the radiograph from `featured-medgemma.webp` (from
-`med-vlm-mlx/docs/example.png`) with a short excerpt from the model response.
+Run `uv run docs/hero/render_featured.py cards medgemma` to extract
+`medgemma-chest.webp` from the left panel of `med-vlm-mlx/docs/example.png`.
+The page quotes the last sentence of the response below the radiograph.
+The catalog uses `featured-medgemma.webp` from the same example.
 The VISTA-3D image uses the MLX-Segment-CT `segment_all` prediction on
 AMOS22 case `amos_0008`. Rebuild it with
 `uv run docs/hero/render_vista_thumb.py MASK.nii.gz run_result.json`.

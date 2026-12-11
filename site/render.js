@@ -367,8 +367,8 @@ export const modelMedia = {
   },
   'med-vlm-mlx': {
     previewTask: 'Questions about medical images',
-    image: 'catalog-med-vlm-mlx', caption: 'MedGemma’s chest X-ray summary',
-    alt: 'Chest X-ray with an excerpt from MedGemma’s response, “Normal chest radiograph.”',
+    image: 'medgemma-chest', alt: 'Posteroanterior chest radiograph',
+    answer: 'Overall, this is a normal chest radiograph.', model: 'MedGemma 1.5 4B',
   },
   'radimagenet-mlx': {
     previewTask: 'Image feature extraction',
@@ -388,6 +388,15 @@ export const modelMedia = {
 function pageMedia({ slug, name }) {
   const media = modelMedia[slug];
   if (!media) return '';
+  if (media.answer) {
+    return html`<figure class="page-media model-answer">
+      <img src="/assets/hero/${media.image}.webp" alt="${media.alt}" width="844" height="966" decoding="async">
+      <figcaption>
+        <q>${media.answer}</q>
+        <span>${media.model} · <a href="/assets/hero/credits.html">Image credits</a></span>
+      </figcaption>
+    </figure>`;
+  }
   if (media.comparison) {
     const { original, output, originalAlt, outputAlt } = media.comparison;
     if (media.comparison.sideBySide) {
@@ -425,7 +434,7 @@ function pageMedia({ slug, name }) {
       </div>`;
   if (media.spin || media.slices) {
     const secondView = media.hip ? 'hip' : media.slices ? 'slices' : '';
-    return html`<figure class="page-media">
+    return html`<figure class="page-media${media.portrait ? ' portrait' : ''}">
       ${media.spin ? scrub('turn', media.spin, false) : ''}
       ${media.slices ? scrub('slices', media.slices, Boolean(media.spin)) : ''}
       ${media.hip ? html`<div data-still-view="hip" hidden>
@@ -441,10 +450,12 @@ function pageMedia({ slug, name }) {
           <button type="button" data-view="turn" aria-pressed="true">3D</button>
           <button type="button" data-view="${secondView}" aria-pressed="false">${media.hip ? 'Hip CT' : 'Slices'}</button>
         </span>` : ''}
-        ${media.spin ? html`<span class="turn-guidance">3D surfaces from ${media.dataset}. Drag to rotate.</span>` : ''}
-        ${media.slices ? html`<span class="slice-guidance">${media.caption || media.dataset}. Drag up or down through the slices.</span>` : ''}
-        ${media.hip ? html`<span class="hip-guidance">Hip CT from ${media.dataset}.</span>` : ''}
-        <a href="/assets/hero/credits.html">Image credits</a>
+        ${media.spin ? html`<span class="turn-guidance">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20M6 8l-4 4 4 4m12-8 4 4-4 4"/></svg>
+          Drag to rotate</span>` : ''}
+        ${media.slices ? html`<span class="slice-guidance">${media.spin ? 'Drag up or down' : `${media.caption}. Drag up or down through the slices.`}</span>` : ''}
+        ${media.hip ? html`<span class="hip-guidance">Hip CT</span>` : ''}
+        ${!media.spin ? html`<a href="/assets/hero/credits.html">Image credits</a>` : ''}
       </figcaption>
     </figure>`;
   }
@@ -484,7 +495,9 @@ function taskCards() {
           <img class="task-image" src="/assets/hero/total-ct.webp" width="640" height="420" alt="" loading="lazy" decoding="async">`}
         <h3>${task}</h3>
         <p>${summary}</p>
-        <span class="task-link">Explore <span aria-hidden="true">›</span></span>
+        <span class="task-link" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </span>
       </a></li>`;
     })}
   </ul>`;
@@ -1082,11 +1095,14 @@ function titleFit(name) {
 /** Render a published model's card, setup link and related models. */
 function runtimePage(item) {
   const { weights } = modelCards[item.slug];
+  const media = modelMedia[item.slug];
+  const showcase = media?.spin || media?.answer;
+  const version = html`<p class="meta">${item.slug === item.distribution ? 'Version' : `Runs in ${item.distribution}`} <a href="${item.source}">${item.version}</a> · <a href="${item.latest}">Latest release</a> · Apple Silicon</p>`;
   const weightLink = weights.length === 1 ? weights[0].url : '#downloads';
   const fit = titleFit(item.name);
   const related = catalog.filter(other => other.task === item.task && other !== item);
   return html`
-    <section class="container page-head${modelMedia[item.slug] ? ' with-media' : ''}">
+    <section class="container page-head${media ? ' with-media' : ''}${showcase ? ' showcase' : ''}">
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="/models/" data-route>Models</a> <span aria-hidden="true">/</span>
         <a href="/models/?task=${encodeURIComponent(item.task)}" data-route>${item.task}</a> <span aria-hidden="true">/</span>
@@ -1098,12 +1114,14 @@ function runtimePage(item) {
         <p class="lead">${item.description}</p>
         ${item.upstream ? html`<p class="credit">Original model: ${item.upstream.name} by ${item.upstream.authors} ·
           <a href="${item.upstream.repository}">Repository</a> · <a href="${item.upstream.paper}">Paper</a></p>` : ''}
-        <p class="meta">${item.slug === item.distribution ? 'Version' : `Runs in ${item.distribution}`} <a href="${item.source}">${item.version}</a> · <a href="${item.latest}">Latest release</a> · Apple Silicon</p>
+        ${showcase ? '' : version}
         <div class="actions">
           <a class="button" href="#run-it">Run it</a>
           <a class="button secondary" href="${item.source}">GitHub</a>
           ${weights.length ? html`<a class="button secondary" href="${weightLink}">Weights</a>` : ''}
         </div>
+        ${showcase ? version : ''}
+        ${media?.spin ? html`<p class="image-source"><a href="/assets/hero/credits.html">${media.dataset} · Image credits</a></p>` : ''}
       </div>
       ${pageMedia(item)}
     </section>
