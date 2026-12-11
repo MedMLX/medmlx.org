@@ -115,7 +115,8 @@ def bubble(canvas, lines):
 def main():
     for slug, (source, box) in THUMBS.items():
         out = ASSETS / f'catalog-{slug}.webp'
-        save_catalog_still(thumbnail(source, box, ANSWERS.get(slug)), out)
+        save_catalog_still(thumbnail(source, box, ANSWERS.get(slug)), out,
+                           portrait=slug in {'totalsegmentator-mlx', 'siam', 'musclemap-mlx'})
         print(f'{out.name} from {source}')
 
 

@@ -593,6 +593,18 @@ export function matchesModel(index, query) {
       : words.some(word => word.startsWith(term)));
 }
 
+/** Portrait crops fill the tile's height, so the 4:3 source extends beyond its sides. */
+function catalogThumbnail(slug, portrait) {
+  const base = `/assets/hero/catalog-${slug}`;
+  return html`<picture>
+    ${portrait ? html`<source media="(max-width: 580px)"
+      sizes="calc((100vw - 40px) * 0.34 * 1.12 * 4 / 3)"
+      srcset="${base}-compact.webp 432w, ${base}-portrait.webp 672w">` : ''}
+    <source media="(max-width: 580px), (max-resolution: 2.25dppx)" srcset="${base}-compact.webp">
+    <img src="${base}.webp" alt="" width="432" height="324" loading="lazy" decoding="async">
+  </picture>`;
+}
+
 /** Render the catalog with its search text and recognized task from the URL. */
 function modelsPage(search = '') {
   const parameters = new URLSearchParams(search);
@@ -633,10 +645,7 @@ function modelsPage(search = '') {
             ${catalog.filter(item => item.task === task).map(item => html`
               <li class="catalog-item" data-package="${item.distribution}" data-search="${searchIndex(item)}">
                 ${modelMedia[item.slug] ? html`<a class="catalog-thumb${modelMedia[item.slug].portrait ? ' portrait' : ''}" href="${item.href}" ${item.internal ? html`data-route` : ''} tabindex="-1" aria-hidden="true">
-                  <picture>
-                    <source media="(max-resolution: 1dppx), (min-width: 581px) and (max-resolution: 2.25dppx)" srcset="/assets/hero/catalog-${item.slug}-compact.webp">
-                    <img src="/assets/hero/catalog-${item.slug}.webp" alt="" width="432" height="324" loading="lazy" decoding="async">
-                  </picture>
+                  ${catalogThumbnail(item.slug, modelMedia[item.slug].portrait)}
                 </a>` : ''}
                 <div class="catalog-body">
                   <h3>${item.internal

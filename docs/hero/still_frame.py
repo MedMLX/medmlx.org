@@ -13,9 +13,18 @@ def frame_subject(image, fill):
     return canvas
 
 
-def save_catalog_still(image, path):
-    """Write the source-detail still and a compact version for smaller displays."""
+def save_catalog_sizes(image, path, *, portrait=False):
+    """Downsample from the original 4:3 still for each display size."""
+    sizes = {'compact': 432}
+    if portrait:
+        sizes['portrait'] = 672
+    for suffix, width in sizes.items():
+        scaled = image.copy()
+        scaled.thumbnail((width, width * 3 // 4), Image.LANCZOS)
+        scaled.save(path.with_stem(f'{path.stem}-{suffix}'), lossless=True, method=6)
+
+
+def save_catalog_still(image, path, *, portrait=False):
+    """Write the source-detail still and its responsive variants."""
     image.save(path, lossless=True, method=6)
-    compact = image.copy()
-    compact.thumbnail((432, 324), Image.LANCZOS)
-    compact.save(path.with_stem(path.stem + '-compact'), lossless=True, method=6)
+    save_catalog_sizes(image, path, portrait=portrait)

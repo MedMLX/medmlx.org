@@ -44,6 +44,27 @@ test('model pages share distinct local preview images at the advertised size', (
   }
 });
 
+test('mobile catalog thumbnails have local lossless sources sized for the crop', () => {
+  const html = prerender(shell, '/models/');
+  const thumbs = [...html.matchAll(/<a class="catalog-thumb( portrait)?"[^>]*>([\s\S]*?)<\/a>/g)];
+  assert.equal(thumbs.length, catalog.length);
+  for (const [, portrait, picture] of thumbs) {
+    const srcset = tag(picture, /<source media="\(max-width: 580px\)[^"]*"[^>]*srcset="([^"]+)"/);
+    assert.ok(srcset, picture);
+    const candidates = srcset.split(', ');
+    assert.equal(candidates.length, portrait ? 2 : 1);
+    for (const candidate of candidates) {
+      const [path, width] = candidate.split(' ');
+      const webp = readFileSync(new URL(`../site${path}`, import.meta.url));
+      assert.equal(webp.toString('ascii', 12, 16), 'VP8L', path);
+      // Lossless WebP stores width minus one in the first 14 bits after the signature.
+      const pixels = (webp.readUInt16LE(21) & 0x3fff) + 1;
+      if (width) assert.equal(width, `${pixels}w`, path);
+      else assert.ok(pixels <= 432, path);
+    }
+  }
+});
+
 test('model comparisons expose the labeled CT pair and interactive mask sliders', () => {
   const kidney = prerender(shell, '/models/lesiondiffusion-mlx/');
   const pair = tag(kidney, /comparison-pair">([\s\S]*?)<figcaption>/);

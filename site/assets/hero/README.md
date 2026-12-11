@@ -166,8 +166,9 @@ palette (`docs/hero/anatomy.py`); lungs, bone and muscle are filled lightly.
 `docs/hero/render_catalog_thumbs.py` crops page images, loop posters and
 comparison outputs for the Models list. Each subject sits on black with a 4% margin. Photos and close-ups stay edge
 to edge. MedGemma's adds a bubble with words from its answer. Rerun it after
-re-rendering a source. Each catalog still has a lossless full-size WebP and a
-432-pixel compact WebP for smaller displays. The TotalSegmentator, SIAM and MuscleMap
+re-rendering a source. Each renderer saves lossless WebPs at full size and up to
+432 pixels wide. TotalSegmentator, SIAM, MuscleMap and VISTA-3D also get a
+672-pixel version for the taller phone crop. The TotalSegmentator, SIAM and MuscleMap
 posters retain the 1920 × 1440 first frame directly from VTK.
 To regenerate just the still, use `--poster-only` with the TotalSegmentator or
 MuscleMap spin command, or `poster` in place of `spin` for SIAM.

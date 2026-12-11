@@ -137,7 +137,7 @@ def main():
     width, height, _ = frame.GetDimensions()
     pixels = vtk_to_numpy(frame.GetPointData().GetScalars()).reshape(height, width, -1)[::-1, :, :3]
     rgb = Image.fromarray(pixels)
-    save_catalog_still(frame_subject(rgb.crop(rgb.getbbox()), 0.92), OUT)
+    save_catalog_still(frame_subject(rgb.crop(rgb.getbbox()), 0.92), OUT, portrait=True)
     window.Finalize()
 
 
