@@ -158,7 +158,7 @@ export const runExamples = {
     prompt: 'Use MedMLX to add a liver tumor to ct.nii.gz with LesionDiffusion, using the liver mask liver.nii.gz.',
   },
   'med-vlm-mlx': {
-    id: 'medgemma', extras: 'mcp', package: 'medmlx', docs: 'docs/medvlm-bridge.md',
+    id: 'medgemma', extras: 'all,mcp', package: 'medmlx', docs: 'docs/medvlm-bridge.md',
     before: ['uvx --from huggingface_hub hf download mlx-community/medgemma-1.5-4b-it-4bit --revision 762746b7a72b0b68dd8fa3f9aea5dc3980674d23 --local-dir medgemma'],
     args: "image_path=image.png 'prompt=Describe the image.' weights_path=medgemma output_dir=medgemma-out",
     prompt: 'Use MedMLX to ask MedGemma to describe image.png in my work folder, with the weights in the medgemma folder.',

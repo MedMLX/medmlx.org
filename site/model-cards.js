@@ -291,7 +291,7 @@ export const modelCards = {
     }
   },
   "mlx-segment-ct": {
-    "version": "0.4.2",
+    "version": "0.4.3",
     "rows": [
       [
         "Input",
@@ -344,9 +344,9 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/mlx-segment-ct/blob/v0.4.2/LICENSE). Model files have their own license terms.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/mlx-segment-ct/blob/v0.4.3/LICENSE). Model files have their own license terms.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/mlx-segment-ct/blob/v0.4.2/LICENSE). See [third-party notices](https://github.com/MedMLX/mlx-segment-ct/blob/v0.4.2/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
+        "[Apache-2.0](https://github.com/MedMLX/mlx-segment-ct/blob/v0.4.3/LICENSE). See [third-party notices](https://github.com/MedMLX/mlx-segment-ct/blob/v0.4.3/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
       ]
     }
   },
@@ -405,7 +405,7 @@ export const modelCards = {
     }
   },
   "unest-mlx": {
-    "version": "0.4.1",
+    "version": "0.4.2",
     "rows": [
       [
         "Input",
@@ -436,9 +436,9 @@ export const modelCards = {
     ],
     "measurements": [
       {
-        "table": [{"model":"Kidney model","weight":0,"peak":"7.2 GB","input":"478×277×161 contrast CT"}],
+        "table": [{"model":"Kidney model","weight":0,"peak":"4.0 GB","input":"512×512×99 contrast CT"}],
         "sources": [
-          "| `unest` | 349 MB | 7.2 GB | 478×277×161 contrast CT |"
+          "| `unest` | 349 MB | 4.0 GB | 512×512×99 contrast CT |"
         ]
       }
     ],
@@ -451,14 +451,14 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/unest-mlx/blob/v0.4.1/LICENSE). Model files have their own license terms.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/unest-mlx/blob/v0.4.2/LICENSE). Model files have their own license terms.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/unest-mlx/blob/v0.4.1/LICENSE). See [third-party notices](https://github.com/MedMLX/unest-mlx/blob/v0.4.1/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
+        "[Apache-2.0](https://github.com/MedMLX/unest-mlx/blob/v0.4.2/LICENSE). See [third-party notices](https://github.com/MedMLX/unest-mlx/blob/v0.4.2/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
       ]
     }
   },
   "swin-unetr-mlx": {
-    "version": "0.4.1",
+    "version": "0.4.2",
     "rows": [
       [
         "Input",
@@ -482,9 +482,9 @@ export const modelCards = {
     "limitations": [],
     "measurements": [
       {
-        "table": [{"model":"Abdominal organ model","weight":0,"peak":"7.4 GB","input":"768×768×101 abdominal CT"}],
+        "table": [{"model":"Abdominal organ model","weight":0,"peak":"6.3 GB","input":"768×768×101 abdominal CT"}],
         "sources": [
-          "| `swin-unetr` | 253 MB | 7.4 GB | 768×768×101 abdominal CT |"
+          "| `swin-unetr` | 253 MB | 6.3 GB | 768×768×101 abdominal CT |"
         ]
       }
     ],
@@ -497,9 +497,9 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/swin-unetr-mlx/blob/v0.4.1/LICENSE). Model files have their own license terms.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/swin-unetr-mlx/blob/v0.4.2/LICENSE). Model files have their own license terms.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/swin-unetr-mlx/blob/v0.4.1/LICENSE). See [third-party notices](https://github.com/MedMLX/swin-unetr-mlx/blob/v0.4.1/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
+        "[Apache-2.0](https://github.com/MedMLX/swin-unetr-mlx/blob/v0.4.2/LICENSE). See [third-party notices](https://github.com/MedMLX/swin-unetr-mlx/blob/v0.4.2/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
       ]
     }
   },
@@ -780,7 +780,7 @@ export const modelCards = {
     }
   },
   "synthseg-mlx": {
-    "version": "0.5.1",
+    "version": "0.5.2",
     "rows": [
       [
         "Input",
@@ -804,9 +804,9 @@ export const modelCards = {
     "limitations": [],
     "measurements": [
       {
-        "table": [{"model":"SynthSeg","weight":0,"peak":"6.6 GB","input":"160×192×192 T1 brain MRI with cortical parcellation"}],
+        "table": [{"model":"SynthSeg","weight":0,"peak":"7.8 GB","input":"Apple M5 Max, 192×256×256 T1 MRI with cortical parcellation"}],
         "sources": [
-          "| `synthseg` | 424 MB | 6.6 GB | Apple M1 Max, 160×192×192 T1 MRI with cortical parcellation |"
+          "| `synthseg` | 424 MB | 7.8 GB | Apple M5 Max, 192×256×256 T1 MRI with cortical parcellation |"
         ]
       }
     ],
@@ -819,9 +819,9 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/synthseg-mlx/blob/v0.5.1/LICENSE). Model files have their own license terms.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/synthseg-mlx/blob/v0.5.2/LICENSE). Model files have their own license terms.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/synthseg-mlx/blob/v0.5.1/LICENSE). See [third-party notices](https://github.com/MedMLX/synthseg-mlx/blob/v0.5.1/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
+        "[Apache-2.0](https://github.com/MedMLX/synthseg-mlx/blob/v0.5.2/LICENSE). See [third-party notices](https://github.com/MedMLX/synthseg-mlx/blob/v0.5.2/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
       ]
     }
   },
@@ -995,7 +995,7 @@ export const modelCards = {
     }
   },
   "mlx-generate-ctmr": {
-    "version": "0.8.1",
+    "version": "0.8.2",
     "rows": [
       [
         "Input",
@@ -1035,9 +1035,9 @@ export const modelCards = {
     ],
     "measurements": [
       {
-        "table": [{"model": "CT", "weight": 0, "peak": "10.8 GiB", "input": "256×256×256, from an anatomy mask"}, {"model": "Brain MRI", "weight": 0, "peak": "8.1 GiB", "input": "256×256×128"}, {"model": "General MRI", "weight": 0, "peak": "8.1 GiB", "input": "128×256×256"}],
+        "table": [{"model": "CT", "weight": 0, "peak": "7.6 GiB", "input": "M5 Max, source measurement, 256³ CT from a mask"}, {"model": "Brain MRI", "weight": 0, "peak": "8.1 GiB", "input": "256×256×128"}, {"model": "General MRI", "weight": 0, "peak": "8.1 GiB", "input": "128×256×256"}],
         "sources": [
-          "| `mlx-generate-ctmr-ct` | 1.9 GB | 10.8 GiB | 256³ CT from a mask, ControlNet + four-window decode |",
+          "| `mlx-generate-ctmr-ct` | 1.9 GB | 7.6 GiB (M5 Max, source), 10.8 GiB (v0.8.1) | 256³ CT from a mask, ControlNet + four-window decode |",
           "| `mlx-generate-ctmr-mr-brain` | 806 MB | 8.1 GiB | 256×256×128 MR-Brain, guided batch 2 |",
           "| `mlx-generate-ctmr-mr` | 806 MB | 8.1 GiB | 128×256×256 general MR |"
         ]
@@ -1052,9 +1052,9 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/mlx-generate-ctmr/blob/v0.8.1/LICENSE). Model files have their own license terms. General MRI models have noncommercial terms. The CT license terms need clarification from the publisher.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/mlx-generate-ctmr/blob/v0.8.2/LICENSE). Model files have their own license terms. General MRI models have noncommercial terms. The CT license terms need clarification from the publisher.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/mlx-generate-ctmr/blob/v0.8.1/LICENSE). See [third-party notices](https://github.com/MedMLX/mlx-generate-ctmr/blob/v0.8.1/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms. General-MR weights have noncommercial terms; CT component terms require publisher clarification."
+        "[Apache-2.0](https://github.com/MedMLX/mlx-generate-ctmr/blob/v0.8.2/LICENSE). See [third-party notices](https://github.com/MedMLX/mlx-generate-ctmr/blob/v0.8.2/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms. General-MR weights have noncommercial terms; CT component terms require publisher clarification."
       ]
     }
   },
@@ -1120,7 +1120,7 @@ export const modelCards = {
     }
   },
   "med-vlm-mlx": {
-    "version": "0.4.0",
+    "version": "0.5.1",
     "rows": [
       [
         "Input",
@@ -1134,33 +1134,46 @@ export const modelCards = {
       [
         "Output",
         {
-          "text": "A written response.",
+          "text": "A written response or a MedGemma 2 function call.",
           "sources": [
-            "Generated text"
+            "Generated text or a MedGemma 2 function call"
           ]
         }
       ]
     ],
     "limitations": [
       {
-        "text": "Accepts text and images. Audio and video are not supported.",
+        "text": "MedGemma 2 tool requests use non-streaming chat completions.",
         "sources": [
-          "Text and images only. Requests with audio, video, tool definitions or tool-call turns are rejected."
+          "Tool requests use non-streaming\nchat completions."
         ]
       },
     ],
     "measurements": [
       {
-        "table": [{"model":"MedGemma 1.5 4B","weight":0,"peak":"4.4 GB","input":"1929×2207 chest radiograph, up to 256 tokens"},{"model":"MedGemma 4B","weight":1,"peak":"4.1 GB","input":"1929×2207 chest radiograph, up to 256 tokens"},{"model":"MedGemma 27B","weight":2,"peak":"17.9 GB","input":"1929×2207 chest radiograph, up to 256 tokens"}],
+        "table": [{"model": "MedGemma 2 E4B", "weight": 0, "peak": "6.6 GB", "input": "M5 Max, 671×768 chest radiograph, up to 32 new tokens"}, {"model": "MedGemma 2 26B-A4B", "weight": 1, "peak": "16.9 GB", "input": "M5 Max, 671×768 chest radiograph, up to 32 new tokens"}, {"model": "MedGemma 1.5 4B", "weight": 2, "peak": "4.5 GB", "input": "1929×2207 chest radiograph, 256 new tokens"}, {"model": "MedGemma 4B", "weight": 3, "peak": "4.1 GB", "input": "1929×2207 chest radiograph, 256 new tokens"}, {"model": "MedGemma 27B", "weight": 4, "peak": "18.0 GB", "input": "1929×2207 chest radiograph, 256 new tokens"}],
         "sources": [
-          "| MedGemma 1.5 4B | 3.4 GB | 4.4 GB |",
-          "| MedGemma 4B | 3.0 GB | 4.1 GB |",
-          "| MedGemma 27B | 16.9 GB | 17.9 GB |",
-          "Peak memory is for describing a 1929×2207 chest radiograph in up to 256 tokens."
+          "| MedGemma 2 E4B | 5.1 GB | 6.6 GB | M5 Max, 671×768 chest radiograph, up to 32 new tokens |",
+          "| MedGemma 2 26B-A4B | 15.3 GB | 16.9 GB | M5 Max, same input and token limit |",
+          "| MedGemma 1.5 4B | 3.4 GB | 4.5 GB | 1929×2207 chest radiograph, 256 new tokens |",
+          "| MedGemma 4B | 3.0 GB | 4.1 GB | 1929×2207 chest radiograph, 256 new tokens |",
+          "| MedGemma 27B | 16.9 GB | 18.0 GB | 1929×2207 chest radiograph, 256 new tokens |"
         ]
       }
     ],
     "weights": [
+      {
+        "name": "MedGemma 2 E4B",
+        "url": "https://huggingface.co/Xylolabs/medgemma-2-E4B-it-MLX-4bit",
+        "revision": "6634632d06be309b9eeb26f85eb953cd475e97fc",
+        "size": "5.2 GB"
+      },
+      {
+        "name": "MedGemma 2 26B-A4B",
+        "url": "https://huggingface.co/Xylolabs/medgemma-2-26B-A4B-it-MLX-4bit",
+        "revision": "f2d75e42a340c20e18e514df6bf127be19fd5a46",
+        "size": "15.4 GB"
+      },
       {
         "name": "MedGemma 1.5 4B",
         "url": "https://huggingface.co/mlx-community/medgemma-1.5-4b-it-4bit",
@@ -1183,7 +1196,7 @@ export const modelCards = {
     "terms": {
       "text": "Software: MIT, with Apache-2.0 adaptations. Model use is covered by the [Health AI Developer Foundations terms](https://developers.google.com/health-ai-developer-foundations/terms).",
       "sources": [
-        "MIT, with Apache-2.0 adaptations. See [LICENSE](https://github.com/MedMLX/med-vlm-mlx/blob/v0.4.0/LICENSE) and [third-party notices](https://github.com/MedMLX/med-vlm-mlx/blob/v0.4.0/THIRD_PARTY_NOTICES.md). MedGemma weights are subject to the [Health AI Developer Foundations terms](https://developers.google.com/health-ai-developer-foundations/terms)."
+        "MIT, with Apache-2.0 adaptations. See [LICENSE](https://github.com/MedMLX/med-vlm-mlx/blob/v0.5.1/LICENSE) and [third-party notices](https://github.com/MedMLX/med-vlm-mlx/blob/v0.5.1/THIRD_PARTY_NOTICES.md). MedGemma weights are subject to the [Health AI Developer Foundations terms](https://developers.google.com/health-ai-developer-foundations/terms)."
       ]
     }
   },

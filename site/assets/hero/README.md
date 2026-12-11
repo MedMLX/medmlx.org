@@ -176,3 +176,8 @@ the femurs, gluteus maximus and obturator internus in the turntable's palette.
 
 See [credits.html](credits.html) for source-image attribution and terms.
 Media is not covered by the website's Apache-2.0 code license.
+
+The SegResNet link preview uses the existing `tumor.webp` crop of the predicted
+renal surfaces from CPTAC-CCRCC case C3N-00380 (CC BY 4.0). Its source commit
+and crop are recorded in `sources.json`. Render it from the repository root with
+`node docs/social/render_social_card.mjs "$CHROME" segresnet`.

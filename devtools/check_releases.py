@@ -214,11 +214,14 @@ console.log(JSON.stringify({
     ...mcpExamples.map(({ distribution, path, command }) => ({ distribution, path, command })),
     ...developerExamples,
     ...additionalRuntimes.map(runtime => ({ distribution: runtime.distribution, path: 'README.md', command: runtime.install })),
-    // Each run block's medmlx install and setup lines come from the page package's README.
+    // The package providing the run ID documents installation. The runtime documents weight setup.
     ...additionalRuntimes.flatMap(runtime => {
       const run = runExamples[runtime.slug];
-      return [`uv tool install --python ${pythonVersion} "medmlx[${run.extras}]"`, ...(run.before || [])]
-        .map(command => ({ distribution: runtime.distribution, path: 'README.md', command }));
+      return [
+        { distribution: run.package || runtime.distribution, path: 'README.md',
+          command: `uv tool install --python ${pythonVersion} "medmlx[${run.extras}]"` },
+        ...(run.before || []).map(command => ({ distribution: runtime.distribution, path: 'README.md', command })),
+      ];
     }),
   ],
   references: [{ distribution: 'medmlx', script: 'medmlx', module: 'medmlx', ...developerReference }],

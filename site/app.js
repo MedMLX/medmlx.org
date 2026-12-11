@@ -62,14 +62,6 @@ function filterCatalog({ updateQuery = false } = {}) {
   }
 }
 
-/** Scroll the phone's swipeable task row to a filter chosen through the URL, such as Feature extraction. */
-function revealTaskChip() {
-  const chip = document.querySelector('.task-chip input:checked')?.parentElement;
-  const row = chip?.parentElement;
-  if (!row || row.scrollWidth <= row.clientWidth) return;
-  row.scrollLeft += chip.getBoundingClientRect().left - row.getBoundingClientRect().left - parseFloat(getComputedStyle(row).paddingLeft);
-}
-
 // Routing
 
 /**
@@ -425,6 +417,8 @@ function updateHead(page) {
   set('meta[property="og:title"]', 'content', page.fullTitle);
   set('meta[property="og:description"]', 'content', page.description);
   set('meta[property="og:url"]', 'content', url);
+  set('meta[property="og:image"]', 'content', page.preview.url);
+  set('meta[property="og:image:alt"]', 'content', page.preview.alt);
   set('link[rel="canonical"]', 'href', url);
   set('meta[name="robots"]', 'content', page.noindex ? 'noindex' : 'index, follow');
   const data = document.getElementById('structured-data');
@@ -451,7 +445,6 @@ function renderPage({ moveFocus = false } = {}) {
   disposeScrubs = setupScrubs();
   updateHead(page);
   filterCatalog();
-  revealTaskChip();
   for (const link of document.querySelectorAll('.site-header a[data-route]:not(.brand)')) {
     const linkPath = link.pathname.replace(/\/+$/, '') || '/';
     const current = page.noindex ? null
@@ -571,7 +564,15 @@ document.addEventListener('input', event => {
 });
 
 document.addEventListener('change', event => {
-  if (event.target.name !== 'task') return;
+  const control = event.target;
+  if (control.id === 'catalog-task') {
+    const radios = control.form.elements.namedItem('task');
+    radios.value = control.value;
+  } else if (control.name === 'task') {
+    document.querySelector('#catalog-task').value = control.value;
+  } else {
+    return;
+  }
   filterCatalog({ updateQuery: true });
 });
 

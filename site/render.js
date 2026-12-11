@@ -485,7 +485,7 @@ function modelsPage(search = '') {
   const choice = (value, label) => html`<label class="task-chip"><input type="radio" name="task" value="${value}"
     ${value === selectedTask ? html`checked` : ''}><span>${label}</span></label>`;
   return html`
-    <section class="container page-head">
+    <section class="container page-head catalog-head">
       <h1>Models</h1>
       <p class="lead">Search by task, anatomy or name.</p>
       <p class="link-row"><a href="#install-every-model">Install every model</a> <a href="#request-model">Missing a model? Request a port</a></p>
@@ -496,6 +496,10 @@ function modelsPage(search = '') {
           <label for="model-search" class="sr-only">Search models</label>
           <input id="model-search" type="search" value="${parameters.get('q') || ''}" placeholder="Search liver, CT or nnU-Net" autocomplete="off">
         </div>
+        <select id="catalog-task" aria-label="Filter by task">
+          <option value="">All tasks</option>
+          ${tasks.map(task => html`<option value="${task}" ${task === selectedTask ? html`selected` : ''}>${task}</option>`)}
+        </select>
         <fieldset class="task-chips">
           <legend class="sr-only">Task</legend>
           ${choice('', 'All')}
@@ -1058,6 +1062,9 @@ function summary(text, limit = 158) {
  */
 export function route(path, search = '') {
   const page = (canonical, title, description, body, data = []) => ({
+    preview: canonical === '/models/segresnet-mlx/'
+      ? { url: `${siteUrl}/assets/brand/segresnet.png`, alt: 'SegResNet renal segmentation on three-phase CT, with a 3D view of predicted renal structures.' }
+      : { url: `${siteUrl}/assets/brand/social-card.png`, alt: 'MedMLX: on-device medical imaging AI for Apple Silicon, over segmentation outputs' },
     canonical, title, fullTitle: title ? `${title} — MedMLX` : siteTitle, description: summary(description), body,
     data: { '@context': 'https://schema.org', '@graph': [project, ...maintainers, labData, scholarlyArticle, ...data] },
   });

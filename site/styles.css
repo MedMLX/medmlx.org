@@ -567,6 +567,7 @@ main:focus { outline: none; }
 .breadcrumb a { color: var(--secondary); }
 
 .catalog-controls { display: grid; gap: 20px; }
+#catalog-task { display: none; }
 .catalog-search { max-width: 36rem; }
 
 .field.catalog-search input {
@@ -964,22 +965,26 @@ main:focus { outline: none; }
   .task-card h3 { font-size: 1.5rem; }
   .catalog-item { grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: 'thumb body' 'meta meta' 'install install'; gap: 4px 16px; }
   .catalog-install { margin-top: 56px; }
-  /* Task filters become one swipeable row, so the list starts higher on a phone. A fieldset
-     otherwise keeps its min-content width and would widen the page instead of scrolling. */
-  .catalog-controls { grid-template-columns: minmax(0, 1fr); }
-  .task-chips {
-    flex-wrap: nowrap;
-    min-inline-size: 0;
-    margin-inline: calc(-1 * var(--gutter));
-    padding: 4px var(--gutter);
-    overflow-x: auto;
-    scroll-padding-inline: var(--gutter);
-    scrollbar-width: none;
+  .page-head.catalog-head { padding-block: 24px 18px; }
+  .catalog-head h1 { margin-bottom: 10px; }
+  .catalog-head .lead { margin-bottom: 0; }
+  .catalog-head .link-row, .task-chips { display: none; }
+  .catalog-controls { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  #catalog-task {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    color: var(--foreground);
+    background: var(--tile);
+    border: 1px solid var(--control);
+    border-radius: var(--radius);
+    font: inherit;
   }
-  .task-chips::-webkit-scrollbar { display: none; }
+  .catalog-status { margin: 10px 0 18px; }
   .catalog-meta { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding-top: 8px; }
   .catalog-version { white-space: normal; overflow-wrap: anywhere; }
-  .catalog-group { padding-top: 40px; }
+  .catalog-group { padding-top: 12px; }
   .model-request { grid-template-columns: minmax(0, 1fr); margin-top: 48px; padding: 32px 24px; }
   .community-request { grid-template-columns: minmax(0, 1fr); padding: 32px 24px; gap: 24px; }
   .community-row { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 48px; }

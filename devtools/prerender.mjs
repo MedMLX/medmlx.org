@@ -32,6 +32,8 @@ export function prerender(shell, path) {
   html = replaceOnce(html, /(<meta property="og:title" content=")[^"]*(">)/, (_, a, b) => `${a}${attribute(page.fullTitle)}${b}`);
   html = replaceOnce(html, /(<meta property="og:description" content=")[^"]*(">)/, (_, a, b) => `${a}${attribute(page.description)}${b}`);
   html = replaceOnce(html, /(<meta property="og:url" content=")[^"]*(">)/, (_, a, b) => `${a}${attribute(url || `${siteUrl}/`)}${b}`);
+  html = replaceOnce(html, /(<meta property="og:image" content=")[^"]*(">)/, (_, a, b) => `${a}${attribute(page.preview.url)}${b}`);
+  html = replaceOnce(html, /(<meta property="og:image:alt" content=")[^"]*(">)/, (_, a, b) => `${a}${attribute(page.preview.alt)}${b}`);
   // A page without a canonical URL (the 404 page) has no canonical link.
   html = replaceOnce(html, /( *)<link rel="canonical" href="[^"]*">\n/,
     (_, indent) => url ? `${indent}<link rel="canonical" href="${attribute(url)}">\n` : '');

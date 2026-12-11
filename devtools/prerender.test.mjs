@@ -29,6 +29,12 @@ test('every route prerenders with its own title, description, canonical URL and 
   }
 });
 
+test('SegResNet shares its renal preview and the homepage shares the organization preview', () => {
+  const image = path => tag(prerender(shell, path), /<meta property="og:image" content="([^"]*)">/);
+  assert.equal(image('/models/segresnet-mlx/'), `${siteUrl}/assets/brand/segresnet.png`);
+  assert.equal(image('/'), `${siteUrl}/assets/brand/social-card.png`);
+});
+
 test('every catalog entry has a page in the route list', () => {
   for (const item of catalog) assert.ok(routes.includes(item.href), item.href);
   assert.equal(new Set(routes).size, routes.length);
@@ -48,7 +54,6 @@ test('every runtime card exposes its reviewed source, limits and resource eviden
     for (const row of card.measurements.flatMap(fact => fact.table ?? [])) assert.ok(body.includes(row.peak), `${item.slug} ${row.model}`);
   }
   const generation = String(route('/models/mlx-generate-ctmr').body);
-  assert.match(generation, /10\.8 GiB/);
   assert.match(generation, /General MRI generates T1 only/);
 });
 
@@ -75,6 +80,7 @@ test('catalog URLs restore search text and task selection when revisited', () =>
   const body = String(route('/models', '?q=SynthSeg&task=Segmentation').body);
   assert.match(body, /id="model-search"[^>]*value="SynthSeg"/);
   assert.match(body, /name="task" value="Segmentation"\s+checked/);
+  assert.match(body, /<option value="Segmentation" selected>/);
 });
 
 test('the 404 page is not indexed and has no canonical URL', () => {
