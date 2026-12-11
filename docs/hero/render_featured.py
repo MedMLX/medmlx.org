@@ -30,7 +30,7 @@ crop recorded for each in sources.json, with the documentation-panel tone. A
 `cropped-render` source is instead one of this site's own renders cut to its subject,
 with no tone change.
 
-`cards` writes the featured-*.webp images used by the model pages, on one canvas and scale. The MedSAM2 card is instead a window centered on
+`cards` writes the featured-*.webp images used by the model pages, at native subject resolution on black 4:3 canvases. The MedSAM2 card is instead a window centered on
 its box prompt.
 """
 
@@ -46,6 +46,7 @@ import nibabel as nib
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
+from still_frame import frame_subject
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / 'site/assets/hero'
@@ -119,7 +120,7 @@ def save_panel(panel, name, black=None, fade_from=None):
     if fade_from is not None:
         rgb = feather(rgb, fade_from)
     Image.fromarray(np.uint8(np.clip(np.round(rgb), 0, 255))).save(
-        ASSETS / f'{name}.webp', quality=88, method=6)
+        ASSETS / f'{name}.webp', lossless=True, method=6)
 
 
 def panels(args):
@@ -145,7 +146,7 @@ def film_panels(args):
         source = sources[name]
         if source.get('kind') == 'cropped-render':
             image = Image.open(ASSETS / source['asset']).convert('RGB')
-            image.crop(subject_box(image, source['threshold'])).save(ASSETS / f'{name}.webp', quality=88, method=6)
+            image.crop(subject_box(image, source['threshold'])).save(ASSETS / f'{name}.webp', lossless=True, method=6)
             continue
         panel = np.asarray(tagged_figure((source['repository'], source['tag'], source['path']), source['crop']))
         save_panel(panel[::-1] if source.get('flip_vertical') else panel, name,
@@ -224,7 +225,7 @@ def medsam(args):
 CARDS = {'liver': 'liver', 'medsam': 'medsam-slice', 'prompt': 'biomedparse-panel',
          'segresnet': 'segresnet-axial', 'musclemap': 'musclemap-panel',
          'kidney': 'kidney', 'brain': 'brain', 'xray': 'xray', 'pet': 'pet'}
-CARD_SIZE = (960, 720)
+MEDGEMMA_SOURCE = ('MedMLX/med-vlm-mlx', 'b4d7a598b0efc393d3ab2860b59ee25a65618720', 'docs/example.png')
 CARD_FILL = 0.86
 # The MedSAM2 card shows a 4:3 window this fraction of the slice image wide, centered
 # on the box prompt, so the 25 mm nodule is not lost in the whole chest.
@@ -237,11 +238,11 @@ def medsam_focus(image):
     box, crop = run['prompt']['box_xyxy'], run['display']['crop_xyxy_px']
     cx = ((box[0] + box[2]) / 2 - crop[0]) * UPSCALE
     cy = ((box[1] + box[3]) / 2 - crop[1]) * UPSCALE
-    width = MEDSAM_CARD_WIDTH * image.width
-    height = width * CARD_SIZE[1] / CARD_SIZE[0]
-    x0 = min(max(cx - width / 2, 0), image.width - width)
-    y0 = min(max(cy - height / 2, 0), image.height - height)
-    return image.crop((round(x0), round(y0), round(x0 + width), round(y0 + height)))
+    unit = min(round(MEDSAM_CARD_WIDTH * image.width / 4), image.height // 3)
+    width, height = 4 * unit, 3 * unit
+    x0 = min(max(round(cx - width / 2), 0), image.width - width)
+    y0 = min(max(round(cy - height / 2), 0), image.height - height)
+    return image.crop((x0, y0, x0 + width, y0 + height))
 
 
 def subject_box(image, threshold):
@@ -262,22 +263,19 @@ def subject_box(image, threshold):
 def cards(args):
     """Center each subject (max channel > 24) on a black 4:3 canvas, scaled to fit CARD_FILL of it."""
     selected = set(args.names)
+    if not selected or 'medgemma' in selected:
+        figure = tagged_figure(MEDGEMMA_SOURCE, (0, 0, 1, 1))
+        frame_subject(figure, 0.94).save(ASSETS / 'featured-medgemma.webp', lossless=True, method=6)
     for card, source in CARDS.items():
         if selected and card not in selected:
             continue
         image = Image.open(ASSETS / f'{source}.webp').convert('RGB')
         if card == 'medsam':
-            medsam_focus(image).resize(CARD_SIZE, Image.LANCZOS).save(
-                ASSETS / 'featured-medsam.webp', quality=88, method=6)
+            medsam_focus(image).save(
+                ASSETS / 'featured-medsam.webp', lossless=True, method=6)
             continue
         subject = image.crop(subject_box(image, 24))
-        width, height = CARD_SIZE
-        scale = min(width * CARD_FILL / subject.width, height * CARD_FILL / subject.height)
-        subject = subject.resize((round(subject.width * scale), round(subject.height * scale)),
-                                 Image.LANCZOS)
-        canvas = Image.new('RGB', CARD_SIZE)
-        canvas.paste(subject, ((width - subject.width) // 2, (height - subject.height) // 2))
-        canvas.save(ASSETS / f'featured-{card}.webp', quality=88, method=6)
+        frame_subject(subject, CARD_FILL).save(ASSETS / f'featured-{card}.webp', lossless=True, method=6)
 
 
 def main():

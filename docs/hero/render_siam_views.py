@@ -48,6 +48,7 @@ import imageio_ffmpeg
 import nibabel as nib
 import numpy as np
 from PIL import Image
+from spin_poster import save_spin_poster
 from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -279,13 +280,16 @@ def spin(args):
             width, height, _ = data.GetDimensions()
             pixels = np.frombuffer(data.GetPointData().GetScalars(), dtype=np.uint8)
             pixels = pixels.reshape(height, width, -1)[::-1, :, :3]
+            if index == 0:
+                save_spin_poster(pixels, FADE, ASSETS / 'siam-spin-poster.webp')
             frame = Image.fromarray(np.ascontiguousarray(pixels)).resize(FRAME, Image.LANCZOS)
             out = np.uint8(np.round(np.asarray(frame, dtype=np.float64) * fade[:, None, None]))
-            if index == 0:
-                Image.fromarray(out).save(ASSETS / 'siam-spin-poster.webp', quality=88, method=6)
             print(f'{index + 1}/{SPIN_FRAMES}', end='\r', flush=True)
             yield out
 
+    if args.view == 'poster':
+        next(frames())
+        return
     video = ASSETS / 'siam-spin.mp4'
     arguments, count = encode(frames(), video, SPIN_FPS, SPIN_KEYFRAMES, SPIN_CRF)
     record = {
@@ -421,7 +425,7 @@ def slices(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    parser.add_argument('view', choices=('spin', 'slices'))
+    parser.add_argument('view', choices=('spin', 'poster', 'slices'))
     parser.add_argument('--labels', type=Path, required=True)
     parser.add_argument('--mri', type=Path, help='the source MRI (slices only)')
     parser.add_argument('--run', type=Path, required=True, help="siam()'s result, saved as JSON")

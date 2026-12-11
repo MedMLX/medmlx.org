@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { catalogJson, llmsFullText, llmsText, markdownUrl, modelMarkdown, prerender, robots, sitemap } from './prerender.mjs';
-import { catalog, route, routes, siteUrl } from '../site/render.js';
+import { catalog, matchesModel, route, routes, siteUrl } from '../site/render.js';
 import { releases } from '../site/releases.js';
 import { modelCards } from '../site/model-cards.js';
 import { runExamples } from '../site/models.js';
@@ -29,10 +29,29 @@ test('every route prerenders with its own title, description, canonical URL and 
   }
 });
 
-test('SegResNet shares its renal preview and the homepage shares the organization preview', () => {
-  const image = path => tag(prerender(shell, path), /<meta property="og:image" content="([^"]*)">/);
-  assert.equal(image('/models/segresnet-mlx/'), `${siteUrl}/assets/brand/segresnet.png`);
-  assert.equal(image('/'), `${siteUrl}/assets/brand/social-card.png`);
+test('model pages share distinct local preview images at the advertised size', () => {
+  const previews = new Set();
+  for (const path of ['/', ...catalog.map(item => item.href)]) {
+    const html = prerender(shell, path);
+    const image = tag(html, /<meta property="og:image" content="([^"]*)">/);
+    assert.ok(image.startsWith(`${siteUrl}/assets/brand/`), path);
+    assert.ok(!previews.has(image), `shared preview on ${path}`);
+    previews.add(image);
+    const png = readFileSync(new URL(`../site${image.slice(siteUrl.length)}`, import.meta.url));
+    assert.equal(png.toString('ascii', 1, 4), 'PNG');
+    assert.equal(png.readUInt32BE(16), Number(tag(html, /property="og:image:width" content="(\d+)"/)));
+    assert.equal(png.readUInt32BE(20), Number(tag(html, /property="og:image:height" content="(\d+)"/)));
+  }
+});
+
+test('model comparisons expose the labeled CT pair and interactive mask sliders', () => {
+  const kidney = prerender(shell, '/models/lesiondiffusion-mlx/');
+  const pair = tag(kidney, /comparison-pair">([\s\S]*?)<figcaption>/);
+  assert.match(pair, /Original CT<img src="\/assets\/hero\/lesiondiffusion-mlx-original\.webp"/);
+  assert.match(pair, /Synthetic lesion<img src="\/assets\/hero\/lesiondiffusion-mlx-output\.webp"/);
+  for (const slug of ['sam3-mlx', 'flexible-unet-mlx']) {
+    assert.match(prerender(shell, `/models/${slug}/`), /type="range"[^>]*data-comparison-slider/);
+  }
 });
 
 test('every catalog entry has a page in the route list', () => {
@@ -73,6 +92,35 @@ test('model cards render summaries safely and keep supporting excerpts out of th
     assert.doesNotMatch(body, /Implementation details retained/);
   } finally {
     card.limitations = original;
+  }
+});
+
+test('catalog matches runtime IDs, scan types and anatomy with the task filter applied separately', () => {
+  const body = String(route('/models').body);
+  const rows = [...body.matchAll(/data-search="([^"]+)"[\s\S]*?href="\/models\/([^/]+)\/"/g)];
+  assert.equal(rows.length, catalog.length);
+  const search = query => rows.filter(([, index]) => matchesModel(index, query)).map(([, , slug]) => slug);
+  for (const { slug } of catalog) assert.ok(search(runExamples[slug].id).includes(slug), slug);
+  assert.deepEqual(search('segresnet-renal-cect'), ['segresnet-mlx']);
+  assert.deepEqual(search('mlx-segment-ct'), ['mlx-segment-ct']);
+  assert.deepEqual(search('kidney CT tumor'), ['segresnet-mlx']);
+  assert.deepEqual(search('VISTA3D'), ['mlx-segment-ct']);
+  assert.deepEqual(search('MRI brain'), search('brain MR'));
+  assert.ok(search('brain MRI').includes('synthseg-mlx'));
+  assert.ok(!search('CT').includes('synthseg-mlx'));
+  assert.deepEqual(search('X-ray'), search('xray'));
+  assert.equal(search('').length, catalog.length);
+});
+
+test('both abdominal 3D views expose a poster and a draggable 60 fps turntable', () => {
+  for (const [slug, stem] of [['segresnet-mlx', 'segresnet'], ['mlx-segment-ct', 'vista']]) {
+    const body = prerender(shell, `/models/${slug}/`);
+    assert.match(body, /data-scrub="turn" data-fps="60"/);
+    for (const suffix of ['-poster.webp', '.mp4']) {
+      const path = `/assets/hero/${stem}-spin${suffix}`;
+      assert.ok(body.includes(path));
+      assert.ok(readFileSync(new URL(`../site${path}`, import.meta.url)).length);
+    }
   }
 });
 

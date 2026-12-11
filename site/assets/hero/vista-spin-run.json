@@ -1,0 +1,14 @@
+{
+  "source": "AMOS22 amos_0008",
+  "model": "mlx-segment-ct segment_all",
+  "mask_sha256": "5e77bb9d0e17802ff231238e7057887fa295c35a230053d8468fec46d75bdc51",
+  "renderer": "docs/hero/render_model_spins.py",
+  "frames": 720,
+  "fps": 60,
+  "step_degrees": 0.5,
+  "size": [
+    960,
+    720
+  ],
+  "bytes": 3615986
+}

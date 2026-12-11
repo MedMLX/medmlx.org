@@ -1,6 +1,6 @@
 // Browser behavior: routing, page metadata, media and interactive controls.
 // render.js builds the markup; the exporter prerenders the same markup.
-import { route, siteUrl, tasks } from './render.js';
+import { matchesModel, route, siteUrl, tasks } from './render.js';
 
 const main = document.querySelector('#main');
 const header = document.querySelector('.site-header');
@@ -23,7 +23,7 @@ function filterCatalog({ updateQuery = false } = {}) {
   const search = document.querySelector('#model-search');
   if (!search) return;
   const task = document.querySelector('input[name="task"]:checked')?.value || '';
-  const query = search.value.trim().toLowerCase();
+  const query = search.value.trim();
   // A package can have several entries (nnU-Net and SIAM), so show distinct packages and visible models.
   const packages = new Set();
   let visibleModels = 0;
@@ -31,7 +31,7 @@ function filterCatalog({ updateQuery = false } = {}) {
     const groupPackages = new Set();
     let groupModels = 0;
     for (const item of group.querySelectorAll('.catalog-item')) {
-      const visible = (!task || group.dataset.task === task) && item.dataset.search.includes(query);
+      const visible = (!task || group.dataset.task === task) && matchesModel(item.dataset.search, query);
       item.hidden = !visible;
       if (visible) {
         groupPackages.add(item.dataset.package);

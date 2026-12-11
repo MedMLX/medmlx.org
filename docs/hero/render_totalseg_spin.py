@@ -44,6 +44,7 @@ import numpy as np
 import vtk
 from anatomy import lookup
 from PIL import Image
+from spin_poster import save_spin_poster
 from scipy.ndimage import gaussian_filter, zoom
 from vtk.util.numpy_support import numpy_to_vtk
 
@@ -160,6 +161,7 @@ def actor(poly, name, clip):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('labels', type=Path)
+    parser.add_argument('--poster-only', action='store_true', help='Render only the native-resolution still.')
     args = parser.parse_args()
     from totalsegmentator_mlx.labels import LABELS
 
@@ -253,9 +255,6 @@ def main():
                'setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709'),
               '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
               '-color_range', 'tv', '-movflags', '+faststart', '-an', '-map_metadata', '-1']
-    process = subprocess.Popen([ffmpeg, '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
-                                '-s', f'{FRAME[0]}x{FRAME[1]}', '-r', str(FPS), '-i', '-', *encode,
-                                str(video)], stdin=subprocess.PIPE)
     for index in range(FRAMES):
         # Turn toward the patient's left from the figure's view; superior stays up.
         turn = np.radians(START_AZIMUTH + 360.0 * index / FRAMES)
@@ -274,11 +273,16 @@ def main():
         width, height, _ = data.GetDimensions()
         pixels = np.frombuffer(data.GetPointData().GetScalars(), dtype=np.uint8)
         pixels = pixels.reshape(height, width, -1)[::-1, :, :3]
+        if index == 0:
+            save_spin_poster(pixels, FADE, ASSETS / 'totalseg-spin-poster.webp')
+            if args.poster_only:
+                return
+            process = subprocess.Popen([ffmpeg, '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
+                                        '-s', f'{FRAME[0]}x{FRAME[1]}', '-r', str(FPS), '-i', '-', *encode,
+                                        str(video)], stdin=subprocess.PIPE)
         frame = Image.fromarray(np.ascontiguousarray(pixels)).resize(FRAME, Image.LANCZOS)
         rgb = np.asarray(frame, dtype=np.float64) * fade[:, None, None]
         frame = Image.fromarray(np.uint8(np.round(rgb)))
-        if index == 0:
-            frame.save(ASSETS / 'totalseg-spin-poster.webp', quality=88, method=6)
         process.stdin.write(frame.tobytes())
         print(f'{index + 1}/{FRAMES}', end='\r', flush=True)
     process.stdin.close()

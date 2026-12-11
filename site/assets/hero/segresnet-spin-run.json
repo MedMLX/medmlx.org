@@ -1,0 +1,14 @@
+{
+  "source": "CPTAC-CCRCC C3N-00380",
+  "model": "segresnet-mlx 0.6.1",
+  "mask_sha256": "e529675d26ed0bf002342f6b0632d78a5ae0f9e092e28567d7da101c30b86f00",
+  "renderer": "docs/hero/render_model_spins.py",
+  "frames": 720,
+  "fps": 60,
+  "step_degrees": 0.5,
+  "size": [
+    960,
+    720
+  ],
+  "bytes": 2812361
+}

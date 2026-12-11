@@ -46,6 +46,7 @@ import nibabel as nib
 import numpy as np
 import vtk
 from PIL import Image
+from spin_poster import save_spin_poster
 from scipy import ndimage
 from scipy.ndimage import gaussian_filter, zoom
 from vtk.util.numpy_support import numpy_to_vtk
@@ -458,11 +459,13 @@ def render_spin(args: argparse.Namespace) -> None:
         width, height, _ = data.GetDimensions()
         pixels = np.frombuffer(data.GetPointData().GetScalars(), dtype=np.uint8)
         pixels = pixels.reshape(height, width, -1)[::-1, :, :3]
+        if index == 0:
+            save_spin_poster(pixels, FADE, ASSETS / 'musclemap-spin-poster.webp')
+            if args.poster_only:
+                return
         frame = Image.fromarray(np.ascontiguousarray(pixels)).resize(FRAME, Image.LANCZOS)
         rgb = np.asarray(frame, dtype=np.float64) * fade[:, None, None]
         frame = Image.fromarray(np.uint8(np.round(rgb)))
-        if index == 0:
-            frame.save(ASSETS / 'musclemap-spin-poster.webp', quality=88, method=6)
         if index in (0, 90, 180, 270):
             frame.save(RUN_DIR / f'spin-check-{index}.png')
         frames.append(np.asarray(frame))
@@ -648,6 +651,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     sub = parser.add_subparsers(dest='mode', required=True)
     p_spin = sub.add_parser('spin', help='Render the 360-degree 3D surface turntable.')
+    p_spin.add_argument('--poster-only', action='store_true', help='Render only the native-resolution still.')
     p_spin.add_argument('--labels', type=Path, required=True)
     p_spin.add_argument('--run', type=Path, default=None)
     p_slices = sub.add_parser('slices', help='Render the axial CT slice stack.')

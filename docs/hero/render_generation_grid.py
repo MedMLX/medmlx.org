@@ -262,7 +262,7 @@ def render(args):
             raise RuntimeError('ffmpeg failed')
         os.replace(Path(scratch) / 'out.mp4', video)
     poster_image = compose(poster_phase)
-    poster_image.save(poster, quality=85, method=6)
+    poster_image.save(poster, lossless=True, method=6)
     poster_image.save(args.run_dir / 'poster.png')
     raw = subprocess.run([ffmpeg, '-loglevel', 'error', '-i', str(video), '-f', 'rawvideo',
                           '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
@@ -322,7 +322,7 @@ def render(args):
                       'seconds': SECONDS, 'size_px': list(SIZE), 'audio': False,
                       'movflags': '+faststart', 'ffmpeg': ffmpeg_line,
                       'decoded_frames': decoded_frames, 'bytes': video.stat().st_size},
-            'poster': {'format': 'WebP', 'quality': 85, 'method': 6, 'size_px': list(SIZE),
+            'poster': {'format': 'WebP', 'lossless': True, 'method': 6, 'size_px': list(SIZE),
                        'bytes': poster.stat().st_size},
         },
         'outputs': {'video': f'site/assets/hero/{NAME}.mp4',

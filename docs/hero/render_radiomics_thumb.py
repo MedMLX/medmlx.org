@@ -19,17 +19,18 @@ from pathlib import Path
 import nibabel as nib
 import numpy as np
 from PIL import Image
+from still_frame import save_catalog_still
 
 ROOT = Path(__file__).resolve().parents[2]
 RUN_DIR = ROOT / 'dist/radiomics-features-demo'
 OUT = ROOT / 'site/assets/hero/catalog-mlxradiomics.webp'
-SIZE = (432, 324)        # 2.25x the 192 x 144 list thumbnail
+SIZE = (1296, 972)        # 432 CSS pixels at 3x pixel density
 WINDOW_HU = (-160, 240)  # the Radiomics loop's soft-tissue window
 LAYERS = ('original_glrlm_RunEntropy', 'original_firstorder_Entropy')  # bottom to top, above the CT
 MAGMA = np.array([(0, 0, 4), (40, 11, 84), (101, 21, 110), (159, 42, 99), (212, 72, 66),
                   (245, 125, 21), (250, 193, 39), (252, 255, 164)], dtype=np.float64)
-SHEET_PX = 360           # layer width before the projection
-LAYER_STEP_PX = 50       # vertical gap between layers
+SHEET_PX = 1080           # layer width before the projection
+LAYER_STEP_PX = 150       # vertical gap between layers
 MARGIN = 0.03
 
 
@@ -75,9 +76,9 @@ def main():
         panels.append(rgb)
 
     sheets = [layer(panel[crop]) for panel in panels]
-    canvas = Image.new('RGBA', (900, 900), (0, 0, 0, 255))
+    canvas = Image.new('RGBA', (sheets[0].width, sheets[0].height + (len(sheets) - 1) * LAYER_STEP_PX), (0, 0, 0, 255))
     for n, sheet in enumerate(sheets):
-        canvas.alpha_composite(sheet, ((900 - sheet.width) // 2, 120 + (len(sheets) - 1 - n) * LAYER_STEP_PX))
+        canvas.alpha_composite(sheet, (0, (len(sheets) - 1 - n) * LAYER_STEP_PX))
     stack = canvas.convert('RGB')
     lit = np.asarray(stack).max(axis=2) > 8
     rows, cols = np.flatnonzero(lit.any(axis=1)), np.flatnonzero(lit.any(axis=0))
@@ -86,7 +87,7 @@ def main():
     stack = stack.resize((round(stack.width * scale), round(stack.height * scale)), Image.LANCZOS)
     thumb = Image.new('RGB', SIZE)
     thumb.paste(stack, ((SIZE[0] - stack.width) // 2, (SIZE[1] - stack.height) // 2))
-    thumb.save(OUT, quality=85, method=6)
+    save_catalog_still(thumb, OUT)
     print(f'wrote {OUT.name} ({OUT.stat().st_size} bytes)')
 
 

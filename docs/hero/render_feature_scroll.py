@@ -20,10 +20,8 @@ the card (one soft-tissue window, one square body crop) and passes it unchanged
 to the published `radimagenet_mlx.medmlx.resnet50` runner. The runner's pooled
 (2048) and spatial (7 x 7 x 2048) outputs are stacked into one archive.
 
-`render` performs display transforms only. The left panel shows the slice the
-model read with its 7 x 7 spatial map drawn as cells, colored by the first
-three principal components of all spatial vectors in the shown slices. The right panel
-grows one column per slice: the 96 pooled features with the largest variance
+`render` performs display transforms only. The left panel shows the CT slice. The right panel
+tracks the current slice across a fixed matrix: the 96 pooled features with the largest variance
 across slices, z-scored per feature and ordered by the slice where each one
 peaks. Feature values are never smoothed, interpolated between slices or
 recomputed here.
@@ -31,7 +29,6 @@ recomputed here.
 
 import argparse
 import json
-import os
 import platform
 import subprocess
 from importlib.metadata import version
@@ -57,19 +54,14 @@ CT_XY, CT_SIDE = (16, 36), 448
 HEAT_XY, COLUMN_PX, ROW_PX = (484, 116), 2, 3
 SHOWN_FEATURES = 96
 Z_RANGE = (-0.5, 3.0)
-CELL_OPACITY = 0.35
-BORDER_SHADE = 0.7  # 1 px cell borders, darkened to this fraction inside the body
-# The radiomics cards' sequential crimson palette, so both quantitative cards read alike.
-PALETTE = [(48, 9, 20), (120, 24, 43), (195, 58, 77), (239, 137, 143), (255, 233, 226)]
-EMPTY_RGB = (22, 22, 24)
-TEXT_RGB, MUTED_RGB = (236, 236, 240), (161, 161, 166)
-# 20 fps divides 60 and 120 Hz displays evenly.
-FPS, FRAMES_PER_SLICE, HOLD, DISSOLVE = 20, 1, 48, 12
+PALETTE = [(16, 12, 39), (66, 28, 111), (148, 41, 128), (226, 74, 91), (255, 158, 84), (255, 243, 167)]
+TEXT_RGB = (242, 242, 247)
+FPS = 20
 POSTER_SLICE = 100
 # Stored slices run superior to inferior, the order the card scrolls. The first 4
 # (the top of the scan, at the shoulder joints) are left out.
 FIRST_SHOWN = 4
-CRF = 28
+CRF = 32
 MAX_VIDEO_BYTES = 700_000
 # BT.709 matrix for the RGB conversion, and BT.709 tags on every encoded frame.
 VIDEO_FILTER = ('scale=out_color_matrix=bt709:out_range=tv,'
@@ -146,31 +138,10 @@ def extract(args):
     print()
 
 
-def font(weight, size):
-    """Use Inter (SIL Open Font License) from the MEDMLX_HERO_FONTS directory."""
-    return ImageFont.truetype(str(Path(os.environ['MEDMLX_HERO_FONTS']) / f'Inter-{weight}.ttf'), size)
-
-
 def ramp(values):
     """Map values in [0, 1] through the sequential palette."""
     stops = np.linspace(0, 1, len(PALETTE))
     return np.stack([np.interp(values, stops, np.asarray(PALETTE, float)[:, c]) for c in range(3)], -1)
-
-
-def principal_colors(spatial):
-    """RGB from the first three principal components of every spatial vector in the scan.
-
-    Each component is scaled by its 2nd-98th percentile over the scan, so a color
-    means the same feature direction on every slice.
-    """
-    vectors = spatial.reshape(-1, spatial.shape[-1]).astype(np.float64)
-    centered = vectors - vectors.mean(axis=0)
-    _, singular, basis = np.linalg.svd(centered, full_matrices=False)
-    scores = centered @ basis[:3].T
-    low, high = np.percentile(scores, [2, 98], axis=0)
-    rgb = np.clip((scores - low) / (high - low), 0, 1)
-    explained = (singular[:3] ** 2 / (singular ** 2).sum()).tolist()
-    return rgb.reshape(*spatial.shape[:3], 3), explained
 
 
 def feature_columns(pooled):
@@ -185,92 +156,46 @@ def feature_columns(pooled):
 def render(args):
     data = np.load(RUN_DIR / 'features.npz')
     extracted = json.loads((RUN_DIR / 'extract.json').read_text())
-    pooled, spatial = data['pooled'], data['spatial']
-    if spatial.shape != (len(pooled), 7, 7, 2048) or pooled.shape != (len(pooled), 2048):
-        raise ValueError('Expected ResNet50 pooled and 7 x 7 spatial features for every slice')
+    pooled = data['pooled']
+    if pooled.shape != (extracted['slices'], 2048):
+        raise ValueError('Expected 2048 pooled features for each source slice')
     kept = np.arange(FIRST_SHOWN, len(pooled))
-    pooled, spatial, count = pooled[kept], spatial[kept], len(kept)
-    cells, explained = principal_colors(spatial)
+    pooled, count = pooled[kept], len(kept)
     z, chosen = feature_columns(pooled)
     heat = ramp(np.clip((z.T - Z_RANGE[0]) / (Z_RANGE[1] - Z_RANGE[0]), 0, 1))
     heat_w, heat_h = count * COLUMN_PX, SHOWN_FEATURES * ROW_PX
     if HEAT_XY[0] + heat_w > SIZE[0] - 8:
         raise ValueError('The feature panel does not fit the frame')
     heat_image = np.repeat(np.repeat(heat, ROW_PX, axis=0), COLUMN_PX, axis=1)
-    title_font, label_font = font('SemiBold', 40), font('Regular', 30)
+    matrix = Image.fromarray(np.uint8(np.round(heat_image)))
+    font = ImageFont.truetype(str(ROOT / 'site/assets/fonts/plex-sans-semibold.woff2'), 36)
 
-    label_xy = (HEAT_XY[0], HEAT_XY[1] + heat_h + 52)
-
-    def label_coverage(n):
-        """Coverage of the slice label alone, so it can fade without ghosting."""
-        layer = Image.new('L', SIZE, 0)
-        ImageDraw.Draw(layer).text(label_xy, f'Slice {n + 1} of {count}', font=label_font,
-                                   fill=255, anchor='ls')
-        return np.asarray(layer, dtype=np.float64)[:, :, None] / 255
-
-    def frame(n, label=True):
+    def frame(n):
         canvas = Image.new('RGB', SIZE, 'black')
-        gray = np.asarray(Image.open(RUN_DIR / 'slices' / f'{kept[n]:03d}.png'), dtype=np.float64)
-        side = gray.shape[0]
-        # Each 7 x 7 cell covers the same 1/7 of the PNG that it covers of the
-        # runner's nearest-neighbor 224 x 224 input.
-        edges = np.round(np.linspace(0, side, 8)).astype(int)
-        tint = np.zeros((side, side, 3))
-        for r in range(7):
-            for c in range(7):
-                tint[edges[r]:edges[r + 1], edges[c]:edges[c + 1]] = cells[n, r, c] * 255
-        # Tint only the body: the largest nonzero component of the windowed slice,
-        # holes (lungs, bowel gas) filled. Air and the table keep their gray.
-        labels, found = ndimage.label(gray > 0)
-        body = ndimage.binary_fill_holes(labels == 1 + np.argmax(
-            ndimage.sum_labels(np.ones_like(labels), labels, range(1, found + 1))))[:, :, None]
-        # Screen blend keeps the anatomy readable and the colors bright over dark lung.
-        screen = 255 - (255 - gray[:, :, None]) * (255 - CELL_OPACITY * tint) / 255
-        rgb = np.where(body, screen, gray[:, :, None])
-        for edge in edges[1:-1]:
-            rgb[:, edge] *= np.where(body[:, edge], BORDER_SHADE, 1)
-            rgb[edge] *= np.where(body[edge], BORDER_SHADE, 1)
-        panel = Image.fromarray(np.uint8(np.clip(np.round(rgb), 0, 255)))
+        gray = np.asarray(Image.open(RUN_DIR / 'slices' / f'{kept[n]:03d}.png'))
+        # Keep the table out of the display. The extracted features still use the original PNG.
+        labels, _ = ndimage.label(gray > 0)
+        body = ndimage.binary_fill_holes(labels == 1 + np.argmax(np.bincount(labels.ravel())[1:]))
+        panel = Image.fromarray(np.where(body, gray, 0))
         canvas.paste(panel.resize((CT_SIDE, CT_SIDE), Image.LANCZOS), CT_XY)
         draw = ImageDraw.Draw(canvas)
         x0, y0 = HEAT_XY
-        draw.rectangle([x0, y0, x0 + heat_w - 1, y0 + heat_h - 1], fill=EMPTY_RGB)
-        shown = np.uint8(np.round(heat_image[:, :(n + 1) * COLUMN_PX]))
-        canvas.paste(Image.fromarray(shown), (x0, y0))
-        draw.rectangle([x0 + n * COLUMN_PX, y0 - 8, x0 + (n + 1) * COLUMN_PX - 1, y0 + heat_h + 7],
-                       fill=TEXT_RGB)
-        draw.text((x0, y0 - 60), 'Features', font=title_font, fill=TEXT_RGB, anchor='ls')
-        draw.text((x0, y0 - 18), '2048 per slice', font=label_font, fill=MUTED_RGB, anchor='ls')
-        if label:
-            draw.text(label_xy, f'Slice {n + 1} of {count}', font=label_font, fill=MUTED_RGB,
-                      anchor='ls')
+        canvas.paste(matrix, (x0, y0))
+        # Keep the entire scan visible, marking the column without replacing its values.
+        x = x0 + n * COLUMN_PX
+        for y, sign in [(y0, -1), (y0 + heat_h, 1)]:
+            draw.polygon([(x, y), (x - 9, y + sign * 13), (x + 9, y + sign * 13)], fill=TEXT_RGB)
+        for edge in (x - 2, x + COLUMN_PX + 1):
+            draw.line((edge, y0, edge, y0 + heat_h - 1), fill=TEXT_RGB)
+        middle = x0 + heat_w // 2
+        draw.text((middle, y0 - 47), f'{SHOWN_FEATURES} features', font=font, fill=TEXT_RGB, anchor='mm')
+        draw.text((middle, y0 + heat_h + 47), f'Slice {n + 1} / {count}', font=font, fill=TEXT_RGB, anchor='mm')
         return np.asarray(canvas)
 
     rendered = [frame(n) for n in range(count)]
-    frames_dir = RUN_DIR / 'frames'
-    frames_dir.mkdir(exist_ok=True)
-    Image.fromarray(rendered[POSTER_SLICE]).save(frames_dir / 'poster.png')
-
-    # One frame per slice, a hold on the finished panel, then a cross-dissolve of
-    # the rendered RGB frames back to the first one, so the loop has no seam. The
-    # outgoing slice label fades out over the first half and the next one fades in
-    # over the second half.
-    sequence = [image for image in rendered for _ in range(FRAMES_PER_SLICE)]
-    sequence += [rendered[-1]] * HOLD
-    last, first = frame(count - 1, label=False), frame(0, label=False)
-    last_label, first_label = label_coverage(count - 1), label_coverage(0)
-    muted = np.asarray(MUTED_RGB, dtype=np.float64)
-
-    def smoothstep(t):
-        return t * t * (3 - 2 * t)
-
-    for k in range(DISSOLVE):
-        t = (k + 1) / (DISSOLVE + 1)
-        mixed = (1 - smoothstep(t)) * last.astype(np.float64) + smoothstep(t) * first
-        for coverage, alpha in ((last_label, smoothstep(max(0.0, 1 - 2 * t))),
-                                (first_label, smoothstep(max(0.0, 2 * t - 1)))):
-            mixed = mixed * (1 - alpha * coverage) + muted * alpha * coverage
-        sequence.append(np.uint8(np.round(mixed)))
+    order = list(range(count)) + list(range(count - 2, 0, -1))
+    order = order[POSTER_SLICE:] + order[:POSTER_SLICE]
+    sequence = [rendered[n] for n in order]
     video, poster = ASSETS / 'feature-scroll.mp4', ASSETS / 'feature-scroll-poster.webp'
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
     encode = ['-c:v', 'libx264', '-preset', 'veryslow', '-crf', str(CRF), '-pix_fmt', 'yuv420p',
@@ -288,7 +213,7 @@ def render(args):
         raise RuntimeError('ffmpeg failed')
     if video.stat().st_size > MAX_VIDEO_BYTES:
         raise ValueError(f'Video exceeds {MAX_VIDEO_BYTES} bytes; raise CRF')
-    Image.fromarray(rendered[POSTER_SLICE]).save(poster, quality=85, method=6)
+    Image.fromarray(rendered[POSTER_SLICE]).save(poster, lossless=True, method=6)
     ffmpeg_version = subprocess.run([ffmpeg, '-version'], capture_output=True, text=True,
                                     check=True).stdout.splitlines()[0].split(' Copyright')[0]
 
@@ -324,14 +249,7 @@ def render(args):
                             f'{FIRST_SHOWN} most superior slices (shoulder joints) are not '
                             'shown, and principal components and '
                             'feature statistics use the shown slices only',
-            'ct_panel': 'the PNG passed to the runner, Lanczos-resized to '
-                        f'{CT_SIDE} px, with the 7 x 7 conv5_block3_out map drawn as cells '
-                        f'screen-blended at {CELL_OPACITY} inside the body, with 1 px cell borders '
-                        f'darkened to {BORDER_SHADE}',
-            'cell_colors': 'first three principal components of all '
-                           f'{count * 49} spatial vectors in the scan as RGB, each scaled by its '
-                           '2nd-98th percentile',
-            'principal_component_variance_share': [round(v, 4) for v in explained],
+            'ct_panel': f'windowed input PNG with table hidden, Lanczos-resized to {CT_SIDE} px',
             'feature_panel': f'{SHOWN_FEATURES} of 2048 pooled features with the largest variance '
                              'across slices, z-scored per feature over the scan and clipped to '
                              f'{list(Z_RANGE)}, rows ordered by the slice where each feature peaks; '
@@ -340,20 +258,18 @@ def render(args):
             'color_palette_rgb': PALETTE,
             'numerical_smoothing': False,
             'frame_size_px': list(SIZE),
-            'font': 'Inter SemiBold 40 px, Inter Regular 30 px (SIL Open Font License)',
+            'font': 'IBM Plex Sans SemiBold 36 px (SIL Open Font License)',
         },
-        'animation': {'fps': FPS, 'frames_per_slice': FRAMES_PER_SLICE, 'hold_frames': HOLD,
-                      'dissolve_frames': DISSOLVE,
-                      'dissolve': 'smoothstep cross-dissolve of rendered RGB frames from the last '
-                                  'slice back to the first; the outgoing slice label fades out over '
-                                  'the first half and the incoming label fades in over the second'},
+        'animation': {'fps': FPS, 'frames_per_slice': 1, 'first_slice': POSTER_SLICE + 1,
+                      'order': 'down the stack and back without repeating endpoints',
+                      'cursor': 'marks the current slice on the full feature matrix'},
         'encode': {
             'video': {'codec': 'H.264 (libx264)', 'preset': 'veryslow', 'crf': CRF,
                       'pix_fmt': 'yuv420p', 'color': 'BT.709, limited range', 'fps': FPS,
                       'frames': len(sequence), 'size_px': list(SIZE), 'audio': False,
                       'movflags': '+faststart', 'ffmpeg': ffmpeg_version,
                       'bytes': video.stat().st_size},
-            'poster': {'format': 'WebP', 'quality': 85, 'method': 6,
+            'poster': {'format': 'WebP', 'lossless': True, 'method': 6,
                        'slice': POSTER_SLICE + 1, 'bytes': poster.stat().st_size},
         },
         'outputs': {'video': 'site/assets/hero/feature-scroll.mp4',

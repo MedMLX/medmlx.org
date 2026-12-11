@@ -9,8 +9,7 @@ that holds the recorded case file (LUNA16 MetaImage converted to HU NIfTI):
     uv run docs/hero/render_nodule_scroll.py --dataset LUNA16_DIR
 
 Only display transformations are performed here: the whole axial section in a
-soft-tissue window (the same as the Segmentation card, so the solid nodule shows
-inside black lung) beside a magnified inset centered on the predicted box in a
+lung window beside a magnified inset centered on the predicted box in a
 lung window, both fixed for every frame and the inset fading to black outside
 an inscribed circle; uniform in-plane Lanczos resampling; the model's predicted
 box drawn in both on the native slices it intersects; and H.264/WebP encoding.
@@ -35,24 +34,22 @@ from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parents[2]
 FRAME = (800, 520)
-WINDOW = {'center': 40, 'width': 400}
-INSET_WINDOW = {'center': -600, 'width': 1500}  # lung window: parenchyma gray around the nodule
+WINDOW = {'center': -300, 'width': 1550}
+INSET_WINDOW = {'center': -350, 'width': 1500}  # lung window: parenchyma gray around the nodule
 BODY_HU = -300
 MARGIN_MM = 8.0
 CHEST_WIDTH = 540  # output pixels; the panel height follows the body bounds
-INSET_MM = 56.0  # inset field; the 20 mm box spans about a third of it
-INSET_PX = 236
+INSET_MM = 98.0  # Include nearby vessels and pleura at lower magnification.
+INSET_PX = 248
 INSET_CENTER = (672, 260)
-FADE_FROM = 0.88  # fraction of the inset radius where the fade to black starts
-HALF_RANGE_MM = 15.0
-HOLD = 4
-BOX_HOLD = 6  # slices with the box stay on screen longer
+FADE_FROM = 0.96  # fraction of the inset radius where the fade to black starts
+HOLD = 5
 # 20 fps divides 60 and 120 Hz displays evenly.
 FPS = 20
-CRF = 26
+CRF = 19
 BOX_RGB = (0xff, 0x5a, 0x73)
 CHEST_STROKE = 3
-INSET_STROKE = 5
+INSET_STROKE = 3
 CONFIDENT = 0.5
 
 
@@ -245,8 +242,7 @@ def main():
     spacing, slice_mm = abs(affine[0, 0]), affine[2, 2]
     low, high = box_extent(top['box'], affine)
     center_k = int(np.rint((top['box'][2] - affine[2, 3]) / slice_mm))
-    steps = int(np.rint(HALF_RANGE_MM / slice_mm))
-    first, last = center_k - steps, center_k + steps
+    first, last = int(np.ceil(low[2])), int(np.floor(high[2]))
     if first < 0 or last >= hu.shape[2]:
         raise ValueError('The scroll range must lie inside the CT')
     if np.any(low < 0) or np.any(high > np.array(hu.shape) - 1):
@@ -319,8 +315,7 @@ def main():
     order = list(range(len(frames))) + list(range(len(frames) - 2, 0, -1))
     start = order.index(center_k - first)
     order = order[start:] + order[:start]
-    holds = [BOX_HOLD if first + index in box_slices else HOLD for index in order]
-    sequence = [frames[index] for index, hold in zip(order, holds) for _ in range(hold)]
+    sequence = [frames[index] for index in order for _ in range(HOLD)]
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
     args.video.parent.mkdir(parents=True, exist_ok=True)
     settings = encode(ffmpeg, sequence, args.video)
@@ -338,7 +333,7 @@ def main():
         outside[y:y + h, x:x + w] = mask
     outside = ndimage.binary_erosion(outside, iterations=6, border_value=1)
     poster = Image.fromarray(frames[center_k - first])
-    poster.save(args.poster, quality=85, method=6)
+    poster.save(args.poster, lossless=True, method=6)
     ffmpeg_version = subprocess.run([ffmpeg, '-version'], capture_output=True, text=True,
                                     check=True).stdout.splitlines()[0]
 
@@ -408,7 +403,7 @@ def main():
             'pattern': 'ping-pong: first to last slice, then back, without repeating either end; '
                        'rotated to start on the poster slice',
             'first_frame_k': first + order[0],
-            'hold_frames_per_slice': {'with_box': BOX_HOLD, 'without_box': HOLD},
+            'hold_frames_per_slice': HOLD,
             'fps': FPS,
             'frames': len(sequence),
             'duration_s': round(len(sequence) / FPS, 3),
@@ -419,7 +414,7 @@ def main():
             'audio': None, 'stream': stream,
             'ffmpeg': ffmpeg_version, 'imageio_ffmpeg_version': version('imageio-ffmpeg'),
             'ffmpeg_arguments': settings,
-            'poster': 'WebP, quality 85, method 6, the slice nearest the box center',
+            'poster': 'lossless WebP, method 6, the slice nearest the box center',
         },
         'decoded_check': {
             'frames': len(decoded),

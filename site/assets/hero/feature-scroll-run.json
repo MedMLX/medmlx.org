@@ -67,13 +67,7 @@
  "display": {
   "renderer": "docs/hero/render_feature_scroll.py",
   "slices_shown": "148 of 152, superior to inferior; the 4 most superior slices (shoulder joints) are not shown, and principal components and feature statistics use the shown slices only",
-  "ct_panel": "the PNG passed to the runner, Lanczos-resized to 448 px, with the 7 x 7 conv5_block3_out map drawn as cells screen-blended at 0.35 inside the body, with 1 px cell borders darkened to 0.7",
-  "cell_colors": "first three principal components of all 7252 spatial vectors in the scan as RGB, each scaled by its 2nd-98th percentile",
-  "principal_component_variance_share": [
-   0.1545,
-   0.1025,
-   0.0557
-  ],
+  "ct_panel": "windowed input PNG with table hidden, Lanczos-resized to 448 px",
   "feature_panel": "96 of 2048 pooled features with the largest variance across slices, z-scored per feature over the scan and clipped to [-0.5, 3.0], rows ordered by the slice where each feature peaks; one column per slice",
   "feature_indices_top_to_bottom": [
    362,
@@ -175,29 +169,34 @@
   ],
   "color_palette_rgb": [
    [
-    48,
-    9,
-    20
+    16,
+    12,
+    39
    ],
    [
-    120,
-    24,
-    43
+    66,
+    28,
+    111
    ],
    [
-    195,
-    58,
-    77
+    148,
+    41,
+    128
    ],
    [
-    239,
-    137,
-    143
+    226,
+    74,
+    91
    ],
    [
     255,
-    233,
-    226
+    158,
+    84
+   ],
+   [
+    255,
+    243,
+    167
    ]
   ],
   "numerical_smoothing": false,
@@ -205,24 +204,24 @@
    800,
    520
   ],
-  "font": "Inter SemiBold 40 px, Inter Regular 30 px (SIL Open Font License)"
+  "font": "IBM Plex Sans SemiBold 36 px (SIL Open Font License)"
  },
  "animation": {
   "fps": 20,
   "frames_per_slice": 1,
-  "hold_frames": 48,
-  "dissolve_frames": 12,
-  "dissolve": "smoothstep cross-dissolve of rendered RGB frames from the last slice back to the first; the outgoing slice label fades out over the first half and the incoming label fades in over the second"
+  "first_slice": 101,
+  "order": "down the stack and back without repeating endpoints",
+  "cursor": "marks the current slice on the full feature matrix"
  },
  "encode": {
   "video": {
    "codec": "H.264 (libx264)",
    "preset": "veryslow",
-   "crf": 28,
+   "crf": 32,
    "pix_fmt": "yuv420p",
    "color": "BT.709, limited range",
    "fps": 20,
-   "frames": 208,
+   "frames": 294,
    "size_px": [
     800,
     520
@@ -230,14 +229,14 @@
    "audio": false,
    "movflags": "+faststart",
    "ffmpeg": "ffmpeg version 9.0",
-   "bytes": 628789
+   "bytes": 690589
   },
   "poster": {
    "format": "WebP",
-   "quality": 85,
+   "lossless": true,
    "method": 6,
    "slice": 101,
-   "bytes": 38188
+   "bytes": 84382
   }
  },
  "outputs": {

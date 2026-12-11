@@ -145,14 +145,14 @@
  "display": {
   "renderer": "docs/hero/render_slice_stacks.py",
   "ct_window_hu": [
-   -200,
+   -1100,
    500
   ],
   "slices": [
-   64,
-   94
+   74,
+   84
   ],
-  "slice_count": 31,
+  "slice_count": 11,
   "order": "superior to inferior, then back up",
   "grid_spacing_mm": [
    0.703125,
@@ -160,17 +160,17 @@
    2.5
   ],
   "crop_rows_cols": [
-   80,
-   472,
-   0,
-   505
+   293,
+   481,
+   219,
+   469
   ],
   "canvas_px": [
    960,
    720
   ],
   "slice_px": [
-   853,
+   881,
    662
   ],
   "fill_opacity": 0.42,
@@ -188,7 +188,7 @@
    ]
   },
   "mask_resampling": "bilinear indicator, thresholded at 0.5; labels not edited",
-  "poster_slice": 74,
+  "poster_slice": 78,
   "orientation": "radiological: patient right on image left, anterior at top"
  },
  "encode": {
@@ -196,7 +196,7 @@
   "fps": 20,
   "crf": 20,
   "keyframe_interval": 8,
-  "frames": 60,
+  "frames": 20,
   "arguments": [
    "-c:v",
    "libx264",
@@ -225,7 +225,7 @@
    "-1"
   ],
   "ffmpeg": "9.0",
-  "bytes": 1002077
+  "bytes": 261562
  },
  "runtime": {
   "python_version": "3.13.17",

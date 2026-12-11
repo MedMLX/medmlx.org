@@ -158,7 +158,7 @@ function memorySection(card) {
     return (end === -1 ? rows.length : end) - index;
   };
   return html`
-    <section class="detail-section">
+    <section class="detail-section" id="downloads">
       <h2>Downloads and memory</h2>
       <div class="table-scroll">
         <table class="memory-table">
@@ -276,12 +276,33 @@ export const tasks = [...new Set(catalog.map(item => item.task))].sort((a, b) =>
 const taskLoops = { Segmentation: 'abdomen-scroll', Detection: 'nodule-scroll', Generation: 'generation-grid', 'Vision-language': 'vision-attention', 'Quantitative imaging': 'radiomics-features', 'Feature extraction': 'feature-scroll' };
 // Model pages lead with saved outputs or panels from their documentation.
 // Sources are on the credits page.
-const modelMedia = {
-  'nnunet-mlx': { image: 'featured-liver' }, 'totalsegmentator-mlx': { spin: 'totalseg-spin', slices: 'totalseg-slices' },
-  'musclemap-mlx': { spin: 'musclemap-spin', hip: 'musclemap-hip', resumeAfterScrub: true },
-  'mlx-segment-ct': { image: 'featured-vista3d' },
-  'medsam2-mlx': { slices: 'medsam2-slices' }, 'biomedparse-mlx': { image: 'featured-prompt' },
+export const modelMedia = {
+  'nnunet-mlx': {
+    previewTask: 'Liver and pancreas segmentation on CT',
+    image: 'featured-liver', caption: 'Liver and tumor labels on CT',
+  },
+  'totalsegmentator-mlx': {
+    previewTask: 'Whole-body CT segmentation',
+    portrait: true, spin: 'totalseg-spin', dataset: 'autoPET-III-Lite', slices: 'totalseg-slices',
+  },
+  'musclemap-mlx': {
+    previewTask: 'Muscle and bone segmentation',
+    portrait: true, spin: 'musclemap-spin', dataset: 'autoPET-III-Lite', hip: 'musclemap-hip', resumeAfterScrub: true,
+  },
+  'mlx-segment-ct': {
+    previewTask: 'Automatic and prompted CT segmentation',
+    portrait: true, spin: 'vista-spin', dataset: 'AMOS22 CT',
+  },
+  'medsam2-mlx': {
+    previewTask: 'Prompted lesion segmentation',
+    slices: 'medsam2-slices', rate: 0.25, caption: 'Lung nodule mask on LUNA16 CT',
+  },
+  'biomedparse-mlx': {
+    previewTask: '3D segmentation from text prompts',
+    image: 'featured-prompt', caption: 'Organs selected by text prompts on CT',
+  },
   'sam3-mlx': {
+    previewTask: 'Segmentation from text, boxes or points',
     comparison: {
       original: 'Abdominal CT',
       output: 'Prompt: “liver”',
@@ -289,10 +310,32 @@ const modelMedia = {
       outputAlt: 'The same CT slice with the SAM 3 predicted liver mask',
     },
   },
-  'segresnet-mlx': { image: 'featured-segresnet' }, 'unest-mlx': { image: 'featured-kidney' },
-  'swin-unetr-mlx': { loop: 'abdomen-scroll' }, 'synthseg-mlx': { image: 'featured-brain' },
-  'flexray-mlx': { image: 'featured-xray' }, 'lung-nodule-mlx': { loop: 'nodule-scroll' },
+  'segresnet-mlx': {
+    spin: 'segresnet-spin', dataset: 'CPTAC-CCRCC kidney CT', preview: 'segresnet',
+    previewTask: '3D view of predicted renal structures on three-phase CT.',
+  },
+  'unest-mlx': {
+    previewTask: 'Kidney segmentation on CT',
+    image: 'featured-kidney', caption: 'Kidney tissue on contrast-enhanced CT',
+  },
+  'swin-unetr-mlx': {
+    previewTask: 'Abdominal CT segmentation',
+    loop: 'abdomen-scroll', caption: 'Abdominal organs on HCC-TACE-Seg CT',
+  },
+  'synthseg-mlx': {
+    previewTask: 'Brain segmentation on MRI',
+    image: 'featured-brain', caption: 'Brain regions on synthetic T1 MRI',
+  },
+  'flexray-mlx': {
+    previewTask: 'Chest radiograph segmentation',
+    image: 'featured-xray', caption: 'Rib labels on a chest radiograph',
+  },
+  'lung-nodule-mlx': {
+    previewTask: 'Lung nodule detection on CT',
+    loop: 'nodule-scroll', caption: 'Predicted nodule location on LUNA16 CT',
+  },
   'flexible-unet-mlx': {
+    previewTask: 'Instrument segmentation in endoscopy',
     comparison: {
       original: 'Endoscopy frame',
       output: 'Instrument mask',
@@ -301,24 +344,61 @@ const modelMedia = {
     },
   },
   'lesiondiffusion-mlx': {
+    previewTask: 'Synthetic lesions on CT',
     comparison: {
+      sideBySide: true,
       original: 'Original CT',
       output: 'Synthetic lesion',
       originalAlt: 'Original axial CT slice',
       outputAlt: 'The same CT slice with a synthetic lesion in the left kidney',
     },
   },
-  'fdg-pet-ct-mlx': { image: 'featured-pet' }, 'mlx-generate-ctmr': { loop: 'generation-grid' },
-  'mlx-reason-ct': { loop: 'vision-attention' }, 'med-vlm-mlx': { image: 'featured-medgemma' },
-  'radimagenet-mlx': { loop: 'feature-scroll' }, mlxradiomics: { loop: 'radiomics-features' }, siam: { spin: 'siam-spin', slices: 'siam-slices' },
+  'fdg-pet-ct-mlx': {
+    previewTask: 'Synthetic PET from CT',
+    image: 'featured-pet', caption: 'Synthetic FDG PET over abdominal CT',
+  },
+  'mlx-generate-ctmr': {
+    previewTask: 'Synthetic CT and MRI',
+    loop: 'generation-grid', caption: 'Synthetic CT and brain MRI',
+  },
+  'mlx-reason-ct': {
+    previewTask: 'CT reports and question answering',
+    loop: 'vision-attention', caption: 'Generated findings for a LUNA16 chest CT',
+  },
+  'med-vlm-mlx': {
+    previewTask: 'Questions about medical images',
+    image: 'catalog-med-vlm-mlx', caption: 'MedGemma’s chest X-ray summary',
+    alt: 'Chest X-ray with an excerpt from MedGemma’s response, “Normal chest radiograph.”',
+  },
+  'radimagenet-mlx': {
+    previewTask: 'Image feature extraction',
+    loop: 'feature-scroll', caption: 'The marker tracks the CT slice across 96 features',
+  },
+  mlxradiomics: {
+    previewTask: 'Intensity and texture maps',
+    loop: 'radiomics-features', caption: 'Liver feature maps on AMOS22 CT',
+  },
+  siam: {
+    previewTask: 'Head segmentation on MRI and CT',
+    portrait: true, spin: 'siam-spin', dataset: 'OpenNeuro ds000001', slices: 'siam-slices',
+  },
 };
 
 /** Render a model page's output panel, or nothing for a model without one. */
-function pageMedia({ slug, distribution, name }) {
+function pageMedia({ slug, name }) {
   const media = modelMedia[slug];
   if (!media) return '';
   if (media.comparison) {
     const { original, output, originalAlt, outputAlt } = media.comparison;
+    if (media.comparison.sideBySide) {
+      return html`<figure class="page-media">
+        <div class="page-media-visual comparison-pair">
+          <div>${original}<img src="/assets/hero/${slug}-original.webp" alt="${originalAlt}" width="960" height="720"></div>
+          <div>${output}<img src="/assets/hero/${slug}-output.webp" alt="${outputAlt}" width="960" height="720"></div>
+        </div>
+        <figcaption><a href="/assets/hero/credits.html">Image credits</a></figcaption>
+      </figure>`;
+    }
     return html`<figure class="page-media page-comparison">
       <div class="comparison-labels" aria-hidden="true"><span>${original}</span><span>${output}</span></div>
       <div class="comparison-stage">
@@ -331,7 +411,6 @@ function pageMedia({ slug, distribution, name }) {
       <figcaption><span>Drag to compare.</span> <a href="/assets/hero/credits.html">Image credits</a></figcaption>
     </figure>`;
   }
-  const source = slug === distribution ? distribution : `${name} in ${distribution}`;
   // Interactive views: a turntable that dragging turns, and a slice stack that dragging
   // scrolls. Each is a video whose frames are angles or slices.
   const scrub = (mode, asset, hidden) => html`
@@ -362,9 +441,9 @@ function pageMedia({ slug, distribution, name }) {
           <button type="button" data-view="turn" aria-pressed="true">3D</button>
           <button type="button" data-view="${secondView}" aria-pressed="false">${media.hip ? 'Hip CT' : 'Slices'}</button>
         </span>` : ''}
-        ${media.hip
-          ? html`<span class="turn-guidance">Drag to rotate.</span>`
-          : html`<span>Output from ${source}. ${media.spin && secondView ? 'Drag to explore.' : media.spin ? 'Drag to rotate.' : 'Drag up or down through the slices.'}</span>`}
+        ${media.spin ? html`<span class="turn-guidance">3D surfaces from ${media.dataset}. Drag to rotate.</span>` : ''}
+        ${media.slices ? html`<span class="slice-guidance">${media.caption || media.dataset}. Drag up or down through the slices.</span>` : ''}
+        ${media.hip ? html`<span class="hip-guidance">Hip CT from ${media.dataset}.</span>` : ''}
         <a href="/assets/hero/credits.html">Image credits</a>
       </figcaption>
     </figure>`;
@@ -376,16 +455,9 @@ function pageMedia({ slug, distribution, name }) {
         <video muted loop playsinline preload="metadata" width="800" height="520"
           poster="/assets/hero/${media.loop}-poster.webp" data-src="/assets/hero/${media.loop}.mp4"></video>
       </div>` : html`
-      <img class="page-media-visual" src="/assets/hero/${media.image}.webp" alt="" width="960" height="720" decoding="async">`}
-    <figcaption>Output from ${source}.${media.loop ? ' Drag to scrub.' : ''} <a href="/assets/hero/credits.html">Image credits</a></figcaption>
+      <img class="page-media-visual" src="/assets/hero/${media.image}.webp" alt="${media.alt ?? media.caption}" width="960" height="720" decoding="async">`}
+    <figcaption>${media.caption}.${media.loop ? ' Drag to scrub.' : ''} <a href="/assets/hero/credits.html">Image credits</a></figcaption>
   </figure>`;
-}
-
-// Every model with page media has its own still in the Models list, trimmed to its subject by
-// docs/hero/render_catalog_thumbs.py (render_radiomics_thumb.py and render_medsam2_thumb.py for two).
-/** Return the still for a model's catalog row. */
-function catalogStill(slug) {
-  return modelMedia[slug] ? `/assets/hero/catalog-${slug}.webp` : '';
 }
 
 // One plain line per task for the homepage cards.
@@ -477,6 +549,50 @@ function homePage() {
 `;
 }
 
+/** Keep links visible on desktop and inside the install disclosure on phones. */
+function catalogMeta(item) {
+  return html`<div class="catalog-meta">
+    <code class="catalog-version">${item.distribution} ${item.version}</code>
+    <span class="catalog-links">
+      <a href="${item.package}" aria-label="${item.name} on PyPI">PyPI\u00a0<span aria-hidden="true">↗</span></a>
+      <a href="${item.source}" aria-label="${item.name} source on GitHub">GitHub\u00a0<span aria-hidden="true">↗</span></a>
+    </span>
+  </div>`;
+}
+
+// Terms visitors use that are absent from the short catalog descriptions.
+const searchAliases = {
+  'mlx-segment-ct': 'vista3d mlx-segment-ctmr MRI abdominal organs',
+  'nnunet-mlx': 'nnunet-pancreas nnunet-autopet nnunet-brats2021',
+  'synthseg-mlx': 'MRI T1',
+  'medsam2-mlx': 'MedSAM 2 CT lung nodule',
+  'biomedparse-mlx': 'CT abdominal organs',
+  'swin-unetr-mlx': 'swinunetr',
+  'unest-mlx': 'renal',
+  'lung-nodule-mlx': 'pulmonary',
+  'lesiondiffusion-mlx': 'kidney',
+  'flexray-mlx': 'chest xray x-ray ribs',
+  'med-vlm-mlx': 'chest xray x-ray radiograph VQA',
+  'radimagenet-mlx': 'radimagenet-densenet121 radimagenet-inceptionv3 radimagenet-inceptionresnetv2',
+  'mlx-generate-ctmr': 'mlx-generate-ctmr-mr mlx-generate-ctmr-mr-brain',
+};
+
+function searchIndex(item) {
+  return [item.name, item.task, item.distribution, item.description, runExamples[item.slug].id,
+    searchAliases[item.slug]].join(' ').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+/** Search in any word order. Short modality codes must match whole words. */
+export function matchesModel(index, query) {
+  const words = index.split(' ');
+  const terms = query.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  // Preserve the order of compound runtime IDs such as mlx-segment-ct.
+  if (/^[a-z0-9]+([-_][a-z0-9]+){2,}$/i.test(query)) return index.includes(terms.join(' '));
+  return terms.every(term =>
+    ['ct', 'mr', 'mri', 'pet'].includes(term) ? words.includes(term === 'mr' ? 'mri' : term)
+      : words.some(word => word.startsWith(term)));
+}
+
 /** Render the catalog with its search text and recognized task from the URL. */
 function modelsPage(search = '') {
   const parameters = new URLSearchParams(search);
@@ -485,54 +601,54 @@ function modelsPage(search = '') {
   const choice = (value, label) => html`<label class="task-chip"><input type="radio" name="task" value="${value}"
     ${value === selectedTask ? html`checked` : ''}><span>${label}</span></label>`;
   return html`
-    <section class="container page-head catalog-head">
-      <h1>Models</h1>
-      <p class="lead">Search by task, anatomy or name.</p>
-      <p class="link-row"><a href="#install-every-model">Install every model</a> <a href="#request-model">Missing a model? Request a port</a></p>
-    </section>
     <section class="container page-body">
-      <form class="catalog-controls" role="search">
-        <div class="field catalog-search">
-          <label for="model-search" class="sr-only">Search models</label>
-          <input id="model-search" type="search" value="${parameters.get('q') || ''}" placeholder="Search liver, CT or nnU-Net" autocomplete="off">
+      <div class="catalog-top">
+        <div class="page-head catalog-head">
+          <h1>Models</h1>
+          <p class="lead">Search by model, task, scan type or anatomy.</p>
+          <p class="link-row"><a href="#install-every-model">Install every model</a> <a href="#request-model">Missing a model? Request a port</a></p>
         </div>
-        <select id="catalog-task" aria-label="Filter by task">
-          <option value="">All tasks</option>
-          ${tasks.map(task => html`<option value="${task}" ${task === selectedTask ? html`selected` : ''}>${task}</option>`)}
-        </select>
-        <fieldset class="task-chips">
-          <legend class="sr-only">Task</legend>
-          ${choice('', 'All')}
-          ${tasks.map(task => choice(task, task))}
-        </fieldset>
-      </form>
-      <p id="catalog-status" class="meta catalog-status" role="status" aria-live="polite"></p>
+        <form class="catalog-controls" role="search">
+          <div class="field catalog-search">
+            <label for="model-search" class="sr-only">Search models</label>
+            <input id="model-search" type="search" value="${parameters.get('q') || ''}" placeholder="Search liver, CT or nnU-Net" autocomplete="off">
+          </div>
+          <select id="catalog-task" aria-label="Filter by task">
+            <option value="">All tasks</option>
+            ${tasks.map(task => html`<option value="${task}" ${task === selectedTask ? html`selected` : ''}>${task}</option>`)}
+          </select>
+          <fieldset class="task-chips">
+            <legend class="sr-only">Task</legend>
+            ${choice('', 'All')}
+            ${tasks.map(task => choice(task, task))}
+          </fieldset>
+        </form>
+        <p id="catalog-status" class="meta catalog-status" role="status" aria-live="polite"></p>
+      </div>
       <p id="catalog-empty" class="catalog-empty" hidden>No models match. Try another search or choose All.</p>
       <div class="catalog-groups">
         ${tasks.map(task => html`<section class="catalog-group" data-task="${task}">
           <h2>${task} <span class="catalog-count"></span></h2>
           <ul class="catalog-list">
             ${catalog.filter(item => item.task === task).map(item => html`
-              <li class="catalog-item" data-package="${item.distribution}" data-search="${`${item.name} ${item.task} ${item.distribution} ${item.description}`.toLowerCase()}">
-                ${catalogStill(item.slug) ? html`<a class="catalog-thumb" href="${item.href}" ${item.internal ? html`data-route` : ''} tabindex="-1" aria-hidden="true">
-                  <img src="${catalogStill(item.slug)}" alt="" width="432" height="324" loading="lazy" decoding="async">
+              <li class="catalog-item" data-package="${item.distribution}" data-search="${searchIndex(item)}">
+                ${modelMedia[item.slug] ? html`<a class="catalog-thumb${modelMedia[item.slug].portrait ? ' portrait' : ''}" href="${item.href}" ${item.internal ? html`data-route` : ''} tabindex="-1" aria-hidden="true">
+                  <picture>
+                    <source media="(max-resolution: 1dppx), (min-width: 581px) and (max-resolution: 2.25dppx)" srcset="/assets/hero/catalog-${item.slug}-compact.webp">
+                    <img src="/assets/hero/catalog-${item.slug}.webp" alt="" width="432" height="324" loading="lazy" decoding="async">
+                  </picture>
                 </a>` : ''}
                 <div class="catalog-body">
                   <h3>${item.internal
                     ? html`<a href="${item.href}" data-route>${item.name}</a>`
                     : html`<a href="${item.href}">${item.name}</a>`}</h3>
-                  <p>${item.description}</p>
+                  <p>${item.slug === 'siam' ? 'Segment brain tissue, vessels, skull and scalp in head MRI or CT.' : item.description}</p>
                   ${catalogFacts(modelCards[item.slug])}
                 </div>
-                <div class="catalog-meta">
-                  <code class="catalog-version">${item.distribution} ${item.version}</code>
-                  <span class="catalog-links">
-                    <a href="${item.package}" aria-label="${item.name} on PyPI">PyPI\u00a0<span aria-hidden="true">↗</span></a>
-                    <a href="${item.source}" aria-label="${item.name} source on GitHub">GitHub\u00a0<span aria-hidden="true">↗</span></a>
-                  </span>
-                </div>
+                ${catalogMeta(item)}
                 <details class="install-details">
-                  <summary>Install on its own</summary>
+                  <summary><span>Install on its own</span><span>Install and links</span></summary>
+                  ${catalogMeta(item)}
                   ${terminal(`install-${item.slug}`, 'New environment', item.install, `${item.name} install command`)}
                 </details>
               </li>`)}
@@ -956,6 +1072,8 @@ function titleFit(name) {
 
 /** Render a published model's card, setup link and related models. */
 function runtimePage(item) {
+  const { weights } = modelCards[item.slug];
+  const weightLink = weights.length === 1 ? weights[0].url : '#downloads';
   const fit = titleFit(item.name);
   const related = catalog.filter(other => other.task === item.task && other !== item);
   return html`
@@ -974,7 +1092,8 @@ function runtimePage(item) {
         <p class="meta">${item.slug === item.distribution ? 'Version' : `Runs in ${item.distribution}`} <a href="${item.source}">${item.version}</a> · <a href="${item.latest}">Latest release</a> · Apple Silicon</p>
         <div class="actions">
           <a class="button" href="#run-it">Run it</a>
-          <a class="button secondary" href="${item.source}">GitHub repository</a>
+          <a class="button secondary" href="${item.source}">GitHub</a>
+          ${weights.length ? html`<a class="button secondary" href="${weightLink}">Weights</a>` : ''}
         </div>
       </div>
       ${pageMedia(item)}
@@ -1061,10 +1180,11 @@ function summary(text, limit = 158) {
  * the directory indexes served by Cloudflare.
  */
 export function route(path, search = '') {
-  const page = (canonical, title, description, body, data = []) => ({
-    preview: canonical === '/models/segresnet-mlx/'
-      ? { url: `${siteUrl}/assets/brand/segresnet.png`, alt: 'SegResNet renal segmentation on three-phase CT, with a 3D view of predicted renal structures.' }
-      : { url: `${siteUrl}/assets/brand/social-card.png`, alt: 'MedMLX: on-device medical imaging AI for Apple Silicon, over segmentation outputs' },
+  const page = (canonical, title, description, body, data = [], model) => ({
+    preview: model ? {
+      url: `${siteUrl}/assets/brand/${modelMedia[model.slug]?.preview ?? model.slug}.png`,
+      alt: `${model.name}. ${modelMedia[model.slug].previewTask}`,
+    } : { url: `${siteUrl}/assets/brand/social-card.png`, alt: 'MedMLX: on-device medical imaging AI for Apple Silicon, over segmentation outputs' },
     canonical, title, fullTitle: title ? `${title} — MedMLX` : siteTitle, description: summary(description), body,
     data: { '@context': 'https://schema.org', '@graph': [project, ...maintainers, labData, scholarlyArticle, ...data] },
   });
@@ -1111,7 +1231,7 @@ export function route(path, search = '') {
     return page(item.href, `${item.name} on Apple Silicon`, `${item.description} Runs on device with MLX on Apple Silicon.`,
       runtimePage(item), [breadcrumbs([
         ['Models', '/models/'], [item.task, `/models/?task=${encodeURIComponent(item.task)}`], [item.name, item.href],
-      ]), runtimeData(item)]);
+      ]), runtimeData(item)], item);
   }
   return { ...page(null, 'Page not found', siteDescription, notFoundPage()), noindex: true };
 }

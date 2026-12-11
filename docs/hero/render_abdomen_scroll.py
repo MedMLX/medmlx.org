@@ -327,7 +327,7 @@ def render(args):
             raise RuntimeError('ffmpeg failed')
         video.parent.mkdir(parents=True, exist_ok=True)
         os.replace(Path(scratch) / 'out.mp4', video)
-    panels[poster_slice].save(poster, quality=85, method=6)
+    panels[poster_slice].save(poster, lossless=True, method=6)
     panels[poster_slice].save(args.run_dir / 'poster.png')
     decoded = decode(ffmpeg, video)
     if decoded.shape != (frames, SIZE[1], SIZE[0], 3):
@@ -420,7 +420,7 @@ def render(args):
                       'decoded_frames': int(decoded.shape[0]),
                       'outside_body_decoded_max_rgb': outside_max,
                       'bytes': video.stat().st_size},
-            'poster': {'format': 'WebP', 'quality': 85, 'method': 6, 'size_px': list(SIZE),
+            'poster': {'format': 'WebP', 'lossless': True, 'method': 6, 'size_px': list(SIZE),
                        'bytes': poster.stat().st_size},
         },
         'outputs': {

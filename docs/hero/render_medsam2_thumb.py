@@ -18,15 +18,16 @@ from pathlib import Path
 import nibabel as nib
 import numpy as np
 from PIL import Image
+from still_frame import save_catalog_still
 from scipy import ndimage
 
 OUT = Path(__file__).resolve().parents[2] / 'site/assets/hero/catalog-medsam2-mlx.webp'
-SIZE = (432, 324)           # 2.25x the 192 x 144 list thumbnail
+SIZE = (1296, 972)           # 432 CSS pixels at 3x pixel density
 FIELD_MM = 110              # width of lung shown around the nodule
 WINDOW_HU = (-1000, 200)    # lung window, so the vessels around the nodule show
 LESION = (240, 206, 120)    # render_slice_stacks.py's lesion color and fill opacity
 FILL = 0.42
-OUTLINE_PX = 2
+OUTLINE_PX = 6
 
 
 def display(image):
@@ -62,7 +63,7 @@ def main():
     colour = np.asarray(LESION, dtype=np.float64)
     rgb[shown] = (1 - FILL) * rgb[shown] + FILL * colour
     rgb[edge] = colour
-    Image.fromarray(np.uint8(np.round(rgb))).save(OUT, quality=85, method=6)
+    save_catalog_still(Image.fromarray(np.uint8(np.round(rgb))), OUT)
     print(f'wrote {OUT.name} from slice {k} ({OUT.stat().st_size} bytes)')
 
 

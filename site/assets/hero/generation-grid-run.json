@@ -1368,13 +1368,13 @@
   },
   "poster": {
    "format": "WebP",
-   "quality": 85,
+   "lossless": true,
    "method": 6,
    "size_px": [
     800,
     520
    ],
-   "bytes": 24892
+   "bytes": 95032
   }
  },
  "outputs": {

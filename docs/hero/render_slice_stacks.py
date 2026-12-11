@@ -84,8 +84,7 @@ STACKS = {
         'source': {'dataset': 'LUNA16 subset0', 'case': 'nodule_01_25mm', 'license': 'CC BY 4.0',
                    'series_uid': '1.3.6.1.4.1.14519.5.2.1.6279.6001.511347030803753100045216493273'},
         'segmentation': 'one box prompt on slice 67, propagated in both directions',
-        # Contrast-enhanced blood in the heart reads 300-470 HU; a 240 HU ceiling turns it white.
-        'window': (-200, 500), 'pad_slices': 10,
+        'window': (-1100, 500), 'pad_slices': 0, 'field_mm': (176, 132),
         'maps': [{1: 'lesion'}], 'colours': {'lesion': (240, 206, 120)},
     },
 }
@@ -193,6 +192,19 @@ def main():
     pad_r, pad_c = round(0.03 * union.shape[0]), round(0.03 * union.shape[1])
     r0, r1 = max(rows[0] - pad_r, 0), min(rows[-1] + 1 + pad_r, union.shape[0])
     c0, c1 = max(cols[0] - pad_c, 0), min(cols[-1] + 1 + pad_c, union.shape[1])
+    if 'field_mm' in spec:
+        # Remove the thin table edge from the display mask, never from the prediction.
+        bodies = np.stack([ndimage.binary_opening(b, iterations=5) for b in bodies])
+        if np.any((labels[first:last + 1] != 0) & ~bodies):
+            raise ValueError('Body mask would hide a prediction')
+        # A fixed physical field around the union keeps the mask stationary relative to the CT.
+        ys, xs = np.where(labels[first:last + 1].any(axis=0))
+        width, height = np.rint(np.divide(spec['field_mm'], spacing[:2])).astype(int)
+        c0 = int(np.clip((xs.min() + xs.max() - width) // 2, 0, ct.shape[2] - width))
+        r0 = int(np.clip((ys.min() + ys.max() - height) // 2, 0, ct.shape[1] - height))
+        c1, r1 = c0 + width, r0 + height
+        if not (r0 <= ys.min() <= ys.max() < r1 and c0 <= xs.min() <= xs.max() < c1):
+            raise ValueError('Display crop would trim a prediction')
     # Displayed slices keep their physical aspect (row spacing y, column spacing x).
     physical = ((c1 - c0) * spacing[0], (r1 - r0) * spacing[1])
     scale = min(CANVAS[0] * MARGIN / physical[0], CANVAS[1] * MARGIN / physical[1])
@@ -227,7 +239,8 @@ def main():
 
     video = ASSETS / f'{args.stack}.mp4'
     arguments = encode(frames, video)
-    poster_index = int(np.argmax(counts))
+    poster_index = int(np.argmax(np.count_nonzero(labels[first:last + 1], axis=(1, 2)))
+                       if 'field_mm' in spec else np.argmax(counts))
     Image.fromarray(frames[poster_index]).save(ASSETS / f'{args.stack}-poster.webp', quality=88, method=6)
     runs = [json.loads(path.read_text()) for path in args.run]
     installed = {d.metadata['Name'].lower() for d in distributions()}

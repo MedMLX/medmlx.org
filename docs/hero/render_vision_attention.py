@@ -351,7 +351,7 @@ def render(args):
         for k in range(len(schedule)):
             frame, previous = compose(k, previous)
             if k == poster_frame:
-                frame.save(poster, quality=85, method=6)
+                frame.save(poster, lossless=True, method=6)
                 frame.save(args.run_dir / 'poster.png')
             process.stdin.write(frame.tobytes())
         process.stdin.close()
@@ -404,7 +404,7 @@ def render(args):
                       'color': 'BT.709, limited range', 'fps': FPS, 'frames': len(schedule),
                       'size_px': list(SIZE), 'audio': False, 'movflags': '+faststart',
                       'ffmpeg': ffmpeg_line, 'bytes': video.stat().st_size},
-            'poster': {'format': 'WebP', 'quality': 85, 'method': 6, 'frame': poster_frame,
+            'poster': {'format': 'WebP', 'lossless': True, 'method': 6, 'frame': poster_frame,
                        'size_px': list(SIZE), 'bytes': poster.stat().st_size},
         },
         'outputs': {'video': f'site/assets/hero/{NAME}.mp4', 'poster': f'site/assets/hero/{NAME}-poster.webp'},

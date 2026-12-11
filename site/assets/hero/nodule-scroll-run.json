@@ -251,18 +251,18 @@
     "slices": {
       "type": "Native acquired axial slices; no through-plane interpolation",
       "k_range": [
-        103,
-        115
+        106,
+        113
       ],
-      "count": 13,
+      "count": 8,
       "z_range_ras_mm": [
-        -77.75,
-        -47.75
+        -70.25,
+        -52.75
       ],
       "slice_spacing_mm": 2.5,
       "range_about_box_center_mm": [
-        -15.776,
-        14.224
+        -8.276,
+        9.224
       ],
       "poster_k": 109,
       "poster_z_ras_mm": -62.75,
@@ -270,19 +270,19 @@
     },
     "window_hu": {
       "chest": {
-        "center": 40,
-        "width": 400,
+        "center": -300,
+        "width": 1550,
         "range": [
-          -160.0,
-          240.0
+          -1075.0,
+          475.0
         ]
       },
       "inset": {
-        "center": -600,
+        "center": -350,
         "width": 1500,
         "range": [
-          -1350.0,
-          150.0
+          -1100.0,
+          400.0
         ]
       }
     },
@@ -293,35 +293,35 @@
       "chest": {
         "source_crop_xyxy": [
           -11.378,
-          77.622,
+          81.622,
           523.378,
-          476.378
+          474.378
         ],
         "crop_rule": "Body bounds of the displayed slab plus 8 mm",
         "frame_panel_xywh": [
           0,
-          58,
+          61,
           540,
-          403
+          397
         ],
         "scale_px_per_mm": 1.4362
       },
       "inset": {
         "source_crop_xyxy": [
-          297.697,
-          285.123,
-          377.341,
-          364.768
+          267.83,
+          255.257,
+          407.208,
+          394.634
         ],
-        "crop_rule": "56 mm square centered on the predicted box",
+        "crop_rule": "98 mm square centered on the predicted box",
         "frame_panel_xywh": [
-          554,
-          142,
-          236,
-          236
+          548,
+          136,
+          248,
+          248
         ],
-        "scale_px_per_mm": 4.2143,
-        "fade": "Smoothstep to black from 0.88 of the inscribed circle's radius to its edge; the drawn box lies inside the unfaded disk."
+        "scale_px_per_mm": 2.5306,
+        "fade": "Smoothstep to black from 0.96 of the inscribed circle's radius to its edge; the drawn box lies inside the unfaded disk."
       }
     },
     "display_resampling": "uniform in-plane Lanczos on the windowed float image",
@@ -353,21 +353,21 @@
       "frame_stroke_outer_xyxy": {
         "chest": [
           337,
-          292,
+          291,
           368,
-          323
+          322
         ],
         "inset": [
-          628,
-          216,
-          716,
-          304
+          646,
+          234,
+          698,
+          286
         ]
       },
       "color": "#ff5a73",
       "stroke_px": {
         "chest": 3,
-        "inset": 5
+        "inset": 3
       },
       "style": "Pixel-aligned rectangle centered on the box edges; no antialiasing, glow, labels or text",
       "other_detections_in_scroll_range": [],
@@ -378,23 +378,20 @@
     "sequence": {
       "pattern": "ping-pong: first to last slice, then back, without repeating either end; rotated to start on the poster slice",
       "first_frame_k": 109,
-      "hold_frames_per_slice": {
-        "with_box": 6,
-        "without_box": 4
-      },
+      "hold_frames_per_slice": 5,
       "fps": 20,
-      "frames": 128,
-      "duration_s": 6.4
+      "frames": 70,
+      "duration_s": 3.5
     },
     "encode": {
       "codec": "H.264 (libx264)",
-      "crf": 26,
+      "crf": 19,
       "preset": "veryslow",
       "pix_fmt": "yuv420p",
       "color": "BT.709 primaries, transfer and matrix; limited range",
       "faststart": true,
       "audio": null,
-      "stream": "Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 800x520, 304 kb/s, 20 fps, 20 tbr, 10240 tbn (default)",
+      "stream": "Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 800x520, 472 kb/s, 20 fps, 20 tbr, 10240 tbn (default)",
       "ffmpeg": "ffmpeg version 9.0 Copyright (c) 2000-2026 the FFmpeg developers",
       "imageio_ffmpeg_version": "0.8.2",
       "ffmpeg_arguments": [
@@ -409,7 +406,7 @@
         "-s",
         "800x520",
         "-framerate",
-        "24",
+        "20",
         "-i",
         "-",
         "-vf",
@@ -419,7 +416,7 @@
         "-preset",
         "veryslow",
         "-crf",
-        "26",
+        "19",
         "-pix_fmt",
         "yuv420p",
         "-movflags",
@@ -432,18 +429,18 @@
         "-flags:v",
         "+bitexact"
       ],
-      "poster": "WebP, quality 85, method 6, the slice nearest the box center"
+      "poster": "lossless WebP, method 6, the slice nearest the box center"
     },
     "decoded_check": {
-      "frames": 128,
-      "max_rgb_outside_body": 5,
+      "frames": 70,
+      "max_rgb_outside_body": 7,
       "outside_body_region": "Body exterior of the first frame in both panels, outside the inset circle and between panels, eroded by 6 output pixels"
     },
     "outputs": {
       "video": "site/assets/hero/nodule-scroll.mp4",
-      "video_bytes": 245404,
+      "video_bytes": 208254,
       "poster": "site/assets/hero/nodule-scroll-poster.webp",
-      "poster_bytes": 30060,
+      "poster_bytes": 90960,
       "size_px": [
         800,
         520

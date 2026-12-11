@@ -50,9 +50,8 @@ in `docs/hero/`. Raw outputs stay in `dist/<name>-demo/`.
   palette. The model labels the upper right kidney as left kidney; both kidneys
   share one color, so every kidney pixel shows correctly. Keep them one color.
 - `nodule-scroll`: lung-nodule-mlx 0.2.5 on a held-out LUNA16 subset0 CT. The
-  whole axial section (soft-tissue window, to match the abdomen loop) sits beside
-  a 56 mm inset around the predicted box (lung window). The box is drawn in both
-  on the 8 slices it spans, and those slices hold longer than the 5 around them.
+  whole chest and a 98 mm lung detail show the same prediction on each of the
+  eight native slices intersecting the box. The first frame is the center slice.
 - `radiomics-features`: mlxradiomics 1.0.0 voxel maps of six features, one
   per family, on the liver ROI of the same AMOS22 slice as `radiomics-texture`.
   Each frame has its own color range and shows the whole-ROI value.
@@ -67,18 +66,19 @@ in `docs/hero/`. Raw outputs stay in `dist/<name>-demo/`.
   "mass" is written.
 - `feature-scroll`: radimagenet-mlx 0.3.3 ResNet50 features for 148 axial
   slices of a LUNA16 subset0 CT, superior to inferior (the top 4 slices, at the
-  shoulder joints, are left out). Each slice shows its
-  7 × 7 spatial map as cells colored by the scan's first three principal
-  components; the panel adds one column per slice for the 96 most variable
-  pooled features, z-scored and ordered by the slice where each peaks.
+  shoulder joints, are left out). The full matrix shows the 96 most variable
+  pooled features, z-scored and ordered by peak slice. The cursor follows the
+  CT down the stack and back. Rebuild from the saved feature vectors and input
+  slices with `uv run docs/hero/render_feature_scroll.py render`.
+
 
 The cards play these only while visible, pause off-screen or in a hidden tab,
 and each has its own pause button.
 
 ## Model page images
 
-Model pages without their own spin, slice stack or loop use
-`featured-<card>.webp`: each subject centered on one black 960 × 720 canvas at
+Most model pages with a single still use
+`featured-<card>.webp`: each subject centered at native resolution on a black 4:3 canvas at
 86% fill, so wide slices and 3D renders appear at a consistent size. Their
 sources are `liver.webp`; `medsam-slice.webp`, a medsam2-mlx 0.2.8 box-prompted
 mask on the LUNA16 CT used by the Vision-language card, recorded in
@@ -116,6 +116,22 @@ the zeroed, defaced face. Both come from
 `siam-slices-run.json`. The film's `siam.webp` is the spin's first frame cropped
 to the head (pixels brighter than 10) by `docs/hero/render_featured.py film-panels siam`.
 
+## Kidney and abdominal turntables
+
+The two 12-second loops use 720 half-degree camera steps at 60 fps. The
+renderers read NIfTI spacing in canonical RAS orientation and use a fixed
+parallel projection. The run records include the SHA-256 of the original mask.
+
+- `uv run docs/hero/render_model_spins.py vista MASK.nii.gz run_result.json`
+  uses the AMOS22 `amos_0008` prediction and scene from the VISTA-3D catalog
+  renderer. Both display the main aortic component.
+- `uv run docs/hero/render_model_spins.py segresnet mask.nii.gz result.json`
+  uses the SegResNet 0.6.1 output and return value from `segresnet_mlx.run`
+  on the aligned arterial, venous and excretory CT volumes for CPTAC-CCRCC
+  C3N-00380. The renderer selects the left kidney of the two largest parenchyma
+  components. It displays the connected structures within 20 mm of that kidney
+  after excluding fragments below 0.5 mL. The mask stays unchanged.
+
 ## Slice stacks
 
 `<stack>.mp4` for `totalseg-slices` and `medsam2-slices` scrolls
@@ -124,13 +140,16 @@ up, at 20 fps with keyframes every 8 frames so the model pages can seek to any s
 as the viewer drags. Labels are translucent fills with solid outlines in the shared
 palette (`docs/hero/anatomy.py`); lungs, bone and muscle are filled lightly.
 `docs/hero/render_slice_stacks.py` renders each from a saved label map and writes
-`<stack>-run.json`. The model pages' other loops can be dragged to scrub as well.
+`<stack>-run.json`. MedSAM2 shows the 11 slices with a mask in one
+176 × 132 mm lung crop at quarter speed. Rebuild with
+`uv run docs/hero/render_slice_stacks.py medsam2-slices --ct nodule_01_25mm.nii.gz --labels medsam2_mask.nii.gz --run site/assets/hero/medsam-slice-run.json`.
 
 ## Comparison views
 
 `docs/hero/render_comparisons.py` renders each pair on the same display grid.
 
-- LesionDiffusion uses the left kidney of KiTS23 case 00141 on a 160 × 160 × 128
+- LesionDiffusion shows the original CT and synthetic lesion side by side.
+  Both show the left kidney of KiTS23 case 00141 on a 160 × 160 × 128
   RAS crop at 1 mm with origin (−353, −311, −187) mm. Version 0.4.1 drew a
   slightly lobulated lesion in a 23 × 20 × 19 mm box centered at voxel
   (66, 61, 58) with DPM-Solver++ 2M, 48 mask steps, and seed 17. It inpainted
@@ -141,18 +160,26 @@ palette (`docs/hero/anatomy.py`); lungs, bone and muscle are filled lightly.
   on-screen text. The yellow fill and outline both follow the predicted mask.
 - SAM 3 compares an AMOS22 abdominal CT slice against the predicted liver mask
   from `sam3-mlx/docs/showcase.png` on a shared 960 × 720 canvas.
-- MLX-Segment-CT (`featured-vista3d.webp`) and MedGemma (`featured-medgemma.webp`)
-  frame the documentation outputs from `mlx-segment-ct/docs/showcase.webp` and
-  `med-vlm-mlx/docs/example.png` on the same 960 × 720 black canvas.
 
 ## Models list thumbnails
 
-`docs/hero/render_catalog_thumbs.py` gives every model with page media its
-Models list thumbnail (`catalog-<slug>.webp`): its page image, loop poster
-or comparison output (one panel where there are several), trimmed to the
-subject and fitted on black with a 4% margin. Photos and close-ups stay edge
+`docs/hero/render_catalog_thumbs.py` crops page images, loop posters and
+comparison outputs for the Models list. Each subject sits on black with a 4% margin. Photos and close-ups stay edge
 to edge. MedGemma's adds a bubble with words from its answer. Rerun it after
-re-rendering a source.
+re-rendering a source. Each catalog still has a lossless full-size WebP and a
+432-pixel compact WebP for smaller displays. The TotalSegmentator, SIAM and MuscleMap
+posters retain the 1920 × 1440 first frame directly from VTK.
+To regenerate just the still, use `--poster-only` with the TotalSegmentator or
+MuscleMap spin command, or `poster` in place of `spin` for SIAM.
+
+The MedGemma page uses its full-size catalog image.
+MedGemma pairs the radiograph from `featured-medgemma.webp` (from
+`med-vlm-mlx/docs/example.png`) with a short excerpt from the model response.
+The VISTA-3D image uses the MLX-Segment-CT `segment_all` prediction on
+AMOS22 case `amos_0008`. Rebuild it with
+`uv run docs/hero/render_vista_thumb.py MASK.nii.gz run_result.json`.
+The renderer uses the label names in the run receipt and physical voxel spacing
+to draw the abdominal organs, vessels and bones in an anterior oblique view.
 
 `docs/hero/render_radiomics_thumb.py` draws the Radiomics thumbnail: the
 feature loop's CT plane with its GLRLM run-entropy and first-order entropy
@@ -177,7 +204,14 @@ the femurs, gluteus maximus and obturator internus in the turntable's palette.
 See [credits.html](credits.html) for source-image attribution and terms.
 Media is not covered by the website's Apache-2.0 code license.
 
-The SegResNet link preview uses the existing `tumor.webp` crop of the predicted
+The SegResNet catalog and link preview use the `tumor.webp` crop of the predicted
 renal surfaces from CPTAC-CCRCC case C3N-00380 (CC BY 4.0). Its source commit
-and crop are recorded in `sources.json`. Render it from the repository root with
+and crop are recorded in `sources.json`. Render the link preview from the repository root with
 `node docs/social/render_social_card.mjs "$CHROME" segresnet`.
+
+The remaining model link previews use the catalog stills and IBM Plex Sans.
+RetinaNet uses the nodule scroll poster to include the enlarged detection.
+Run `node docs/social/render_social_card.mjs "$CHROME" models` for the set,
+or replace `models` with one model slug. The renderer reads the display names
+and task descriptions from `site/render.js` and writes 1200 × 630 PNGs to
+`site/assets/brand/`.
