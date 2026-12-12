@@ -23,7 +23,8 @@ function replaceOnce(html, pattern, replacement) {
 
 /** The page shell with one route's head tags, structured data and main content filled in. */
 export function prerender(shell, path) {
-  const page = route(path.replace(/\/+$/, '') || '/');
+  const pathname = path.replace(/\/+$/, '') || '/';
+  const page = route(pathname);
   const url = page.canonical ? `${siteUrl}${page.canonical}` : null;
   let html = shell;
   html = replaceOnce(html, /<title>[^<]*<\/title>/, () => `<title>${text(page.fullTitle)}</title>`);
@@ -40,7 +41,8 @@ export function prerender(shell, path) {
   // Escape "<" so the JSON can never close its script element.
   const data = JSON.stringify(page.data).replace(/</g, '\\u003c');
   html = replaceOnce(html, /(<script type="application\/ld\+json" id="structured-data">)[^<]*(<\/script>)/, (_, a, b) => `${a}${data}${b}`);
-  html = replaceOnce(html, /(<main id="main" tabindex="-1">)[\s\S]*?(<\/main>)/, (_, a, b) => `${a}\n${page.body}\n    ${b}`);
+  const marker = page.canonical ? ` data-path="${attribute(pathname)}"` : '';
+  html = replaceOnce(html, /(<main id="main" tabindex="-1")>[\s\S]*?(<\/main>)/, (_, a, b) => `${a}${marker}>\n${page.body}\n    ${b}`);
   return html;
 }
 

@@ -23,7 +23,8 @@ test('every route prerenders with its own title, description, canonical URL and 
     assert.equal(tag(html, /<meta property="og:url" content="([^"]*)">/), `${siteUrl}${path}`);
     assert.ok(tag(html, /<meta name="description" content="([^"]{40,160})">/), `description length on ${path}`);
     assert.equal(tag(html, /<meta name="robots" content="([^"]*)">/), 'index, follow');
-    assert.match(html, /<main id="main" tabindex="-1">\s*<(section|div) /, `main content on ${path}`);
+    assert.equal(tag(html, /<main id="main" tabindex="-1" data-path="([^"]+)">/), path.replace(/\/+$/, '') || '/');
+    assert.match(html, /<main id="main" tabindex="-1" data-path="[^"]+">\s*<(section|div) /, `main content on ${path}`);
     const data = tag(html, /<script type="application\/ld\+json" id="structured-data">([^<]*)<\/script>/);
     assert.equal(JSON.parse(data)['@context'], 'https://schema.org');
   }

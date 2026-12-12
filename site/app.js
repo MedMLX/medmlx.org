@@ -1,6 +1,5 @@
 // Browser behavior: routing, page metadata, media and interactive controls.
 // render.js builds the markup; the exporter prerenders the same markup.
-import { matchesModel, route, siteUrl, tasks } from './render.js';
 
 const main = document.querySelector('#main');
 const header = document.querySelector('.site-header');
@@ -13,6 +12,8 @@ let disposeHeroFilm = () => {};
 let disposeTaskLoops = () => {};
 let disposeScrubs = () => {};
 let renderedLocation = '';
+let renderer;
+let navigation = 0;
 let announcerReset;
 
 
@@ -31,7 +32,7 @@ function filterCatalog({ updateQuery = false } = {}) {
     const groupPackages = new Set();
     let groupModels = 0;
     for (const item of group.querySelectorAll('.catalog-item')) {
-      const visible = (!task || group.dataset.task === task) && matchesModel(item.dataset.search, query);
+      const visible = (!task || group.dataset.task === task) && renderer.matchesModel(item.dataset.search, query);
       item.hidden = !visible;
       if (visible) {
         groupPackages.add(item.dataset.package);
@@ -411,7 +412,7 @@ function setupHeroFilm() {
 /** Point the title, description, canonical URL, social tags and structured data at a page. */
 function updateHead(page) {
   const set = (selector, attribute, value) => document.head.querySelector(selector)?.setAttribute(attribute, value);
-  const url = page.canonical ? `${siteUrl}${page.canonical}` : `${siteUrl}/`;
+  const url = renderer.siteUrl + (page.canonical || '/');
   document.title = page.fullTitle;
   set('meta[name="description"]', 'content', page.description);
   set('meta[property="og:title"]', 'content', page.fullTitle);
@@ -426,12 +427,23 @@ function updateHead(page) {
 }
 
 /** Render the current route, refresh controls, and optionally move keyboard focus. */
-function renderPage({ moveFocus = false } = {}) {
+async function renderPage({ moveFocus = false } = {}) {
   // Route on pathname alone; query strings and fragments do not select pages.
   const path = location.pathname.replace(/\/index\.html$/, '/').replace(/\/+$/, '') || '/';
-  const page = route(path, location.search);
+  // Keep the exported DOM and its in-flight media. A filtered catalog needs
+  // fresh markup, as do client-side navigations and the local preview shell.
+  const reuse = !renderedLocation && main.dataset.path === path && !(path === '/models' && location.search);
+  // Prerendered pages only need the catalog and its renderer on navigation.
+  // The catalog itself uses the search helpers even on an unfiltered visit.
+  const request = ++navigation;
+  if (!renderer && (!reuse || path === '/models')) {
+    const destination = location.pathname + location.search;
+    renderer = await import('./render.js');
+    // A second click or Back can supersede the first module request.
+    if (navigation !== request || destination !== location.pathname + location.search) return;
+  }
   const query = new URLSearchParams(location.search);
-  if (path === '/models' && query.has('task') && !tasks.includes(query.get('task'))) {
+  if (path === '/models' && query.has('task') && !renderer.tasks.includes(query.get('task'))) {
     query.delete('task');
     history.replaceState({}, '', `${location.pathname}${query.size ? `?${query}` : ''}${location.hash}`);
   }
@@ -439,15 +451,18 @@ function renderPage({ moveFocus = false } = {}) {
   disposeHeroFilm();
   disposeTaskLoops();
   disposeScrubs();
-  main.innerHTML = page.body;
+  const page = reuse ? null : renderer.route(path, location.search);
+  if (page) {
+    main.innerHTML = page.body;
+    updateHead(page);
+  }
   disposeHeroFilm = setupHeroFilm();
   disposeTaskLoops = setupTaskLoops();
   disposeScrubs = setupScrubs();
-  updateHead(page);
   filterCatalog();
   for (const link of document.querySelectorAll('.site-header a[data-route]:not(.brand)')) {
     const linkPath = link.pathname.replace(/\/+$/, '') || '/';
-    const current = page.noindex ? null
+    const current = page?.noindex ? null
       : path === linkPath ? 'page'
         : linkPath !== '/' && path.startsWith(`${linkPath}/`) ? 'true' : null;
     if (current) link.setAttribute('aria-current', current);
@@ -512,6 +527,8 @@ function selectStep(tab) {
   panel.setAttribute('aria-labelledby', tab.id);
   panel.querySelector('code').textContent = tab.dataset.command;
 }
+
+await renderPage();
 
 document.addEventListener('click', event => {
   const link = event.target.closest('a[data-route]');
@@ -603,4 +620,3 @@ window.addEventListener('popstate', () => {
 });
 
 header.classList.add('navigation-ready');
-renderPage();
