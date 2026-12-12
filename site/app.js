@@ -1,6 +1,7 @@
 // Browser behavior: routing, page metadata, media and interactive controls.
 // render.js builds the markup; the exporter prerenders the same markup.
 import { matchesModel, portraitSizes, route, siteUrl, tasks } from './render.js';
+import { observePreviews } from './previews.js';
 import { closeMenu } from './navigation.js';
 
 const main = document.querySelector('#main');
@@ -36,10 +37,18 @@ function filterCatalog({ updateQuery = false } = {}) {
       }
     }
     group.hidden = groupModels === 0;
-    group.querySelector('.catalog-count').textContent = groupModels;
+    const count = group.querySelector('.catalog-count');
+    count.textContent = groupModels;
+    count.dataset.unit = groupModels === 1 ? 'model' : 'models';
     groupPackages.forEach(name => packages.add(name));
     visibleModels += groupModels;
   }
+  // On phones the first visible task heading doubles as the filter. Keep the
+  // select available in the form when a query hides every heading.
+  const picker = document.querySelector('#catalog-task');
+  const heading = document.querySelector('.catalog-group:not([hidden]) .catalog-task-name');
+  const host = heading || search.form;
+  if (picker.parentElement !== host) host.append(picker);
   const count = packages.size;
   const packageLabel = `${count} ${count === 1 ? 'package' : 'packages'}`;
   document.querySelector('#catalog-status').textContent = visibleModels > count
@@ -61,7 +70,7 @@ function filterCatalog({ updateQuery = false } = {}) {
   }
 }
 
-// Routing
+// Media
 
 /**
  * Play task-card loops only while they are on screen. Reduced motion and data
@@ -392,12 +401,12 @@ function setupHeroFilm() {
   const hero = document.querySelector('.hero');
   if (!hero) return () => {};
   const video = hero.querySelector('video');
+  const phone = matchMedia('(max-width: 720px)');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const connection = navigator.connection;
   let inView = false;
   let disposed = false;
 
-  const source = setupSeekableVideo(video, () => sync());
   const sync = () => {
     const still = motion.matches || connection?.saveData;
     if (disposed || still || !inView || document.hidden) {
@@ -405,9 +414,11 @@ function setupHeroFilm() {
       if (still) hero.classList.remove('film-playing');
       return;
     }
-    if (!video.hasAttribute('src')) {
-      source.load();
-      return;
+    // Keep the matching CSS still visible until the new film starts.
+    const src = phone.matches ? video.dataset.phoneSrc : video.dataset.src;
+    if (video.getAttribute('src') !== src) {
+      hero.classList.remove('film-playing');
+      video.src = src;
     }
     video.muted = true;
     video.play().catch(error => {
@@ -422,16 +433,20 @@ function setupHeroFilm() {
   }, { threshold: 0 });
   observer.observe(hero);
   video.addEventListener('playing', onPlaying);
+  phone.addEventListener('change', sync);
   motion.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
   sync();
   return () => {
     disposed = true;
     observer.disconnect();
+    phone.removeEventListener('change', sync);
     motion.removeEventListener('change', sync);
     document.removeEventListener('visibilitychange', sync);
     video.removeEventListener('playing', onPlaying);
-    source.dispose();
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
   };
 }
 
@@ -456,7 +471,9 @@ function updateHead(page) {
 function renderPage({ moveFocus = false } = {}) {
   // Route on pathname alone; query strings and fragments do not select pages.
   const path = location.pathname.replace(/\/index\.html$/, '/').replace(/\/+$/, '') || '/';
-  const page = route(path, location.search);
+  // Keep the exported DOM and its in-flight media. A filtered catalog needs
+  // fresh markup, as do client-side navigations and the local preview shell.
+  const reuse = !renderedLocation && main.dataset.path === path && !(path === '/models' && location.search);
   const query = new URLSearchParams(location.search);
   if (path === '/models' && query.has('task') && !tasks.includes(query.get('task'))) {
     query.delete('task');
@@ -466,17 +483,21 @@ function renderPage({ moveFocus = false } = {}) {
   disposeHeroFilm();
   disposeTaskLoops();
   disposeScrubs();
-  main.innerHTML = page.body;
+  const page = reuse ? null : route(path, location.search);
+  if (page) {
+    main.innerHTML = page.body;
+    updateHead(page);
+  }
   const sections = document.querySelector('.mcp-sections');
   if (sections) sections.open = !matchMedia('(max-width: 1068px)').matches;
   disposeHeroFilm = setupHeroFilm();
+  filterCatalog();
+  if (!reuse || location.search) observePreviews();
   disposeTaskLoops = setupTaskLoops();
   disposeScrubs = setupScrubs();
-  updateHead(page);
-  filterCatalog();
   for (const link of document.querySelectorAll('.site-header a[data-route]:not(.brand)')) {
     const linkPath = link.pathname.replace(/\/+$/, '') || '/';
-    const current = page.noindex ? null
+    const current = page?.noindex ? null
       : path === linkPath ? 'page'
         : linkPath !== '/' && path.startsWith(`${linkPath}/`) ? 'true' : null;
     if (current) link.setAttribute('aria-current', current);
@@ -599,8 +620,10 @@ document.addEventListener('change', event => {
     return;
   }
   if (control.id === 'catalog-task') {
+    // Setting RadioNodeList.value to the empty "All tasks" value can leave
+    // the previous radio checked, so select the matching input directly.
     const radios = control.form.elements.namedItem('task');
-    radios.value = control.value;
+    [...radios].find(radio => radio.value === control.value).checked = true;
   } else if (control.name === 'task') {
     document.querySelector('#catalog-task').value = control.value;
   } else if (control.name === 'view') {

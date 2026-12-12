@@ -9,7 +9,6 @@ import { packageUrl, pythonVersion, runtimeInstallCommand } from './releases.js'
 export const additionalRuntimes = [
   { name: 'MLX-Reason-CT', distribution: 'mlx-reason-ct', task: 'Vision-language', description: 'Structured reports and question answering for 3D chest and abdomen CT with NVIDIA NV-Reason-CT.' },
   { name: 'FDG PET/CT', distribution: 'fdg-pet-ct-mlx', task: 'Generation', description: 'Synthetic FDG PET from CT and organ labels, with scanner blur, scatter and count noise.' },
-  { name: 'nnU-Net', distribution: 'nnunet-mlx', task: 'Segmentation', description: 'Segmentation of liver and pancreas CT, brain tumor MRI and PET/CT lesions.' },
   {
     slug: 'siam', name: 'SIAM', distribution: 'nnunet-mlx', task: 'Segmentation',
     description: 'Contrast-agnostic segmentation of the whole head from any MRI contrast or CT: brain tissues, deep nuclei, CSF, dura, vessels, skull and scalp, with an anomaly label.',
@@ -20,15 +19,16 @@ export const additionalRuntimes = [
     },
     request: 'https://github.com/MedMLX/.github/issues/2',
   },
+  { name: 'MuscleMap', distribution: 'musclemap-mlx', task: 'Segmentation', description: 'Segment 113 whole-body muscle and bone structures in MRI or CT with MuscleMap v1.4.' },
   { name: 'MLX-Segment-CT', distribution: 'mlx-segment-ct', task: 'Segmentation', description: 'Automatic and prompted 3D CT segmentation with NVIDIA NV-Segment-CT (VISTA-3D).' },
   { name: 'SegResNet', distribution: 'segresnet-mlx', task: 'Segmentation', description: 'Segmentation of renal arteries, veins, ureters, tumors and kidney tissue from three-phase CT.' },
   { name: 'UNesT', distribution: 'unest-mlx', task: 'Segmentation', description: 'Kidney cortex, medulla and collecting system segmentation in contrast-enhanced CT.' },
   { name: 'SwinUNETR', distribution: 'swin-unetr-mlx', task: 'Segmentation', description: 'Organ segmentation in abdominal CT.' },
+  { name: 'nnU-Net', distribution: 'nnunet-mlx', task: 'Segmentation', description: 'Segmentation of liver and pancreas CT, brain tumor MRI and PET/CT lesions.' },
   { name: 'MedSAM2', distribution: 'medsam2-mlx', task: 'Segmentation', description: 'Lesion or organ segmentation from a box, point or mask prompt, tracked through the volume.' },
   { name: 'SAM 3', distribution: 'sam3-mlx', task: 'Segmentation', description: 'Segment objects in 2D images or video frames from a text, box or point prompt with Meta SAM 3.' },
   { name: 'BiomedParse', distribution: 'biomedparse-mlx', task: 'Segmentation', description: 'Text-prompted 3D segmentation with Microsoft BiomedParse v2.' },
   { name: 'TotalSegmentator', distribution: 'totalsegmentator-mlx', task: 'Segmentation', description: 'Identify 117 organs and other body structures in CT scans.' },
-  { name: 'MuscleMap', distribution: 'musclemap-mlx', task: 'Segmentation', description: 'Segment 113 whole-body muscle and bone structures in MRI or CT with MuscleMap v1.4.' },
   { name: 'SynthSeg', distribution: 'synthseg-mlx', task: 'Segmentation', description: 'Brain segmentation and parcellation.' },
   { name: 'FleXray', distribution: 'flexray-mlx', task: 'Segmentation', description: 'Radiograph segmentation.' },
   { name: 'FlexibleUNet', distribution: 'flexible-unet-mlx', task: 'Segmentation', description: 'Identify surgical instruments in endoscopy images.' },
@@ -111,8 +111,8 @@ export const runExamples = {
   },
   'biomedparse-mlx': {
     id: 'biomedparse-v2', extras: 'segment,mcp',
-    args: "image_path=ct.nii.gz 'prompt=Visualization of the liver in abdominal CT imaging' output_dir=biomedparse",
-    prompt: 'Use MedMLX to segment the liver in ct.nii.gz in my work folder with BiomedParse.',
+    args: "image_path=ct.nii.gz modality=ct ct_site=abdomen 'prompt=Visualization of the liver in abdominal CT imaging' output_dir=biomedparse",
+    prompt: 'Use MedMLX and BiomedParse to segment the liver in ct.nii.gz with the abdominal CT window.',
   },
   'totalsegmentator-mlx': {
     id: 'totalsegmentator', extras: 'segment,mcp',
@@ -148,14 +148,14 @@ export const runExamples = {
   },
   'mlx-generate-ctmr': {
     id: 'mlx-generate-ctmr-ct', extras: 'generate,mcp',
-    args: 'output_dir=generated-ct',
-    prompt: 'Use MedMLX to generate a synthetic CT with MLX-Generate-CTMR.',
+    args: `anatomy:='["pancreas"]' anatomy_size:='{"pancreas": 0.3}' output_dir=generated-ct`,
+    prompt: 'Use MedMLX and MLX-Generate-CTMR to generate a synthetic CT and pancreas mask with the pancreas size set to 0.3.',
     also: '`mlx-generate-ctmr-mr` and `mlx-generate-ctmr-mr-brain` generate MRI.',
   },
   'lesiondiffusion-mlx': {
     id: 'lesiondiffusion', extras: 'generate,mcp',
-    args: 'image_path=ct.nii.gz organ_mask_path=liver.nii.gz organ=liver lesion_type=tumor placement=inside_parenchyma output_dir=lesion',
-    prompt: 'Use MedMLX to add a liver tumor to ct.nii.gz with LesionDiffusion, using the liver mask liver.nii.gz.',
+    args: "image_path=ct.nii.gz organ_mask_path=liver.nii.gz organ=liver lesion_type=tumor bbox_size_mm:='[30, 30, 20]' placement=inside_parenchyma output_dir=lesion",
+    prompt: 'Use MedMLX and LesionDiffusion to add a tumor inside the liver in ct.nii.gz using liver.nii.gz and a 30 × 30 × 20 mm bounding box.',
   },
   'med-vlm-mlx': {
     id: 'medgemma', extras: 'all,mcp', package: 'medmlx', docs: 'docs/medvlm-bridge.md',

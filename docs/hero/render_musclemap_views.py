@@ -22,7 +22,7 @@ saved as JSON. Nothing is segmented here, and the labels are never edited.
 spin: each drawn label becomes a marching-cubes surface of the lightly smoothed
 label with a per-tissue PBR material (matte ivory bones, satin-sheen muscles
 with symmetric left/right colors). The camera turns a full circle about the
-vertical axis in FRAMES one-degree steps from a 3/4 posterior view; the lights
+vertical axis in 720 half-degree steps from a 3/4 posterior view; the lights
 turn with it, and the lowest edge where the scan ends fades softly to black.
 
 slices: the axial CT slices holding MuscleMap labels, in radiological
@@ -46,9 +46,9 @@ import nibabel as nib
 import numpy as np
 import vtk
 from PIL import Image
-from spin_poster import save_spin_poster
 from scipy import ndimage
 from scipy.ndimage import gaussian_filter, zoom
+from turntable import turntable
 from vtk.util.numpy_support import numpy_to_vtk
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -369,8 +369,9 @@ def build_actor(poly: vtk.vtkPolyData, name: str) -> vtk.vtkActor:
     return item
 
 
-def render_spin(args: argparse.Namespace) -> None:
-    image = nib.as_closest_canonical(nib.load(args.labels))
+def spin_scene(labels_path: Path):
+    """Prepare the muscle and bone surfaces once for a sequence of views."""
+    image = nib.as_closest_canonical(nib.load(labels_path))
     labels = np.asarray(image.dataobj).astype(np.int16)
     spacing = [float(z) for z in image.header.get_zooms()[:3]]
     if not np.allclose(image.affine[:3, :3], np.diag(spacing), atol=1e-4):
@@ -424,48 +425,25 @@ def render_spin(args: argparse.Namespace) -> None:
     camera.SetViewUp(0, 0, 1)
     camera.SetParallelScale(scale)
 
-    window = vtk.vtkRenderWindow()
-    window.SetOffScreenRendering(1)
-    window.SetMultiSamples(0)
-    window.AddRenderer(renderer)
-    window.SetSize(FRAME[0] * SUPERSAMPLE, FRAME[1] * SUPERSAMPLE)
+    source = {
+        **SOURCE,
+        'label_grid_mm': spacing,
+        'labels_present': len(present),
+        'labels_drawn': [label_title(*ID_TO_INFO[v]) for v in present],
+    }
+    draw = turntable(renderer, lights, FRAME, SUPERSAMPLE, FADE, light_origin=0.0)
+    return draw, source
 
-    fade = np.ones(FRAME[1])
-    ramp = int(FADE * FRAME[1])
-    t = np.linspace(0, 1, ramp)
-    fade[-ramp:] = 1 - t * t * (3 - 2 * t)
 
+def render_spin(args: argparse.Namespace) -> None:
+    draw, source = spin_scene(args.labels)
     RUN_DIR.mkdir(parents=True, exist_ok=True)
     frames: list[np.ndarray] = []
     for index in range(SPIN_FRAMES):
-        turn = np.radians(START_AZIMUTH + 360.0 * index / SPIN_FRAMES)
-        camera.SetPosition(
-            centre[0] - 2000 * np.sin(turn), centre[1] + 2000 * np.cos(turn), centre[2]
-        )
-        cos, sin = float(np.cos(turn)), float(np.sin(turn))
-        for light, (dx, dy, dz) in lights:
-            light.SetPosition(
-                centre[0] + cos * dx - sin * dy,
-                centre[1] + sin * dx + cos * dy,
-                centre[2] + dz,
-            )
-        renderer.ResetCameraClippingRange()
-        window.Render()
-        grab = vtk.vtkWindowToImageFilter()
-        grab.SetInput(window)
-        grab.ReadFrontBufferOff()
-        grab.Update()
-        data = grab.GetOutput()
-        width, height, _ = data.GetDimensions()
-        pixels = np.frombuffer(data.GetPointData().GetScalars(), dtype=np.uint8)
-        pixels = pixels.reshape(height, width, -1)[::-1, :, :3]
-        if index == 0:
-            save_spin_poster(pixels, FADE, ASSETS / 'musclemap-spin-poster.webp')
-            if args.poster_only:
-                return
-        frame = Image.fromarray(np.ascontiguousarray(pixels)).resize(FRAME, Image.LANCZOS)
-        rgb = np.asarray(frame, dtype=np.float64) * fade[:, None, None]
-        frame = Image.fromarray(np.uint8(np.round(rgb)))
+        poster = ASSETS / 'musclemap-spin-poster.webp' if index == 0 else None
+        frame = draw(START_AZIMUTH + 360.0 * index / SPIN_FRAMES, poster)
+        if args.poster_only:
+            return
         if index in (0, 90, 180, 270):
             frame.save(RUN_DIR / f'spin-check-{index}.png')
         frames.append(np.asarray(frame))
@@ -477,12 +455,7 @@ def render_spin(args: argparse.Namespace) -> None:
     record = {
         'schema_version': 1,
         'method': f'Marching-cubes surfaces of a saved musclemap-mlx label map, rendered from {SPIN_FRAMES} camera angles about the vertical axis',
-        'source': {
-            **SOURCE,
-            'label_grid_mm': spacing,
-            'labels_present': len(present),
-            'labels_drawn': [label_title(*ID_TO_INFO[v]) for v in present],
-        },
+        'source': source,
         'runners': runs,
         'display': {
             'renderer': 'docs/hero/render_musclemap_views.py',

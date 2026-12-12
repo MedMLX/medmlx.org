@@ -302,30 +302,37 @@ const taskLoops = { Segmentation: 'abdomen-scroll', Detection: 'nodule-scroll', 
 // Sources are on the credits page.
 export const modelMedia = {
   'nnunet-mlx': {
+    gallery: 'CT, MRI and PET/CT',
     previewTask: 'Liver and pancreas segmentation on CT',
     image: 'featured-liver', caption: 'Liver and tumor labels on CT',
   },
   'totalsegmentator-mlx': {
+    gallery: '117 structures on CT',
     previewTask: 'Whole-body CT segmentation',
     portrait: true, spin: 'totalseg-spin', dataset: 'autoPET-III-Lite', slices: 'totalseg-slices',
   },
   'musclemap-mlx': {
+    gallery: '113 muscles and bones',
     previewTask: 'Muscle and bone segmentation',
     portrait: true, spin: 'musclemap-spin', dataset: 'autoPET-III-Lite', hip: 'musclemap-hip', resumeAfterScrub: true,
   },
   'mlx-segment-ct': {
+    gallery: 'Auto or prompted CT',
     previewTask: 'Automatic and prompted CT segmentation',
     portrait: true, spin: 'vista-spin', dataset: 'AMOS22 CT',
   },
   'medsam2-mlx': {
+    gallery: 'Lesions and organs',
     previewTask: 'Prompted lesion segmentation',
     slices: 'medsam2-slices', rate: 0.25, caption: 'Lung nodule mask on LUNA16 CT',
   },
   'biomedparse-mlx': {
+    gallery: '3D masks from text',
     previewTask: '3D segmentation from text prompts',
     image: 'featured-prompt', caption: 'Organs selected by text prompts on CT',
   },
   'sam3-mlx': {
+    gallery: 'Text, boxes or points',
     previewTask: 'Segmentation from text, boxes or points',
     comparison: {
       original: 'Abdominal CT',
@@ -336,29 +343,36 @@ export const modelMedia = {
   },
   'segresnet-mlx': {
     spin: 'segresnet-spin', dataset: 'CPTAC-CCRCC kidney CT', preview: 'segresnet',
+    gallery: 'Kidney vessels & tissue',
     previewTask: '3D view of predicted renal structures on three-phase CT.',
   },
   'unest-mlx': {
+    gallery: 'Kidney substructures',
     previewTask: 'Kidney segmentation on CT',
     image: 'featured-kidney', caption: 'Kidney tissue on contrast-enhanced CT',
   },
   'swin-unetr-mlx': {
+    gallery: 'Abdominal organs on CT',
     previewTask: 'Abdominal CT segmentation',
     loop: 'abdomen-scroll', caption: 'Abdominal organs on HCC-TACE-Seg CT',
   },
   'synthseg-mlx': {
+    gallery: 'Brain regions on MRI',
     previewTask: 'Brain segmentation on MRI',
     image: 'featured-brain', caption: 'Brain regions on synthetic T1 MRI', square: true,
   },
   'flexray-mlx': {
+    gallery: 'Chest X-rays',
     previewTask: 'Chest radiograph segmentation',
     image: 'featured-xray', caption: 'Rib labels on a chest radiograph',
   },
   'lung-nodule-mlx': {
+    gallery: 'Lung nodules on CT',
     previewTask: 'Lung nodule detection on CT',
     loop: 'nodule-scroll', caption: 'Predicted nodule location on LUNA16 CT',
   },
   'flexible-unet-mlx': {
+    gallery: 'Endoscopy instruments',
     previewTask: 'Instrument segmentation in endoscopy',
     comparison: {
       original: 'Endoscopy frame',
@@ -386,10 +400,12 @@ export const modelMedia = {
     loop: 'generation-grid', caption: 'Synthetic CT and brain MRI',
   },
   'mlx-reason-ct': {
+    gallery: 'CT reports and answers',
     previewTask: 'CT reports and question answering',
     loop: 'vision-attention', caption: 'Generated findings for a LUNA16 chest CT',
   },
   'med-vlm-mlx': {
+    gallery: 'Medical image Q&A',
     previewTask: 'Questions about medical images',
     image: 'medgemma-chest', alt: 'Posteroanterior chest radiograph',
     answer: 'Overall, this is a normal chest radiograph.', model: 'MedGemma 1.5 4B',
@@ -399,10 +415,12 @@ export const modelMedia = {
     loop: 'feature-scroll', caption: 'The marker tracks the CT slice across 96 features',
   },
   mlxradiomics: {
+    gallery: 'Texture and shape',
     previewTask: 'Intensity and texture maps',
     loop: 'radiomics-features', caption: 'Liver feature maps on AMOS22 CT',
   },
   siam: {
+    gallery: 'Head MRI or CT',
     previewTask: 'Head segmentation on MRI and CT',
     portrait: true, squareSpin: true, spin: 'siam-spin', dataset: 'OpenNeuro ds000001', slices: 'siam-slices',
   },
@@ -467,7 +485,7 @@ function pageMedia({ slug, name }) {
       ${media.spin ? scrub('turn', media.spin, false) : ''}
       ${media.slices ? scrub('slices', media.slices, Boolean(media.spin)) : ''}
       ${media.hip ? html`<div data-still-view="hip" hidden>
-        <img class="page-media-visual" src="/assets/hero/${media.hip}.webp" width="960" height="720" alt="Axial hip CT with MuscleMap labels over both femurs and pelvic muscles">
+        <img class="page-media-visual" src="/assets/hero/${media.hip}.webp" loading="lazy" width="960" height="720" alt="Axial hip CT with MuscleMap labels over both femurs and pelvic muscles">
         <ul class="hip-key" aria-label="Hip CT labels">
           <li class="hip-femur">Femur</li>
           <li class="hip-gluteus">Gluteus maximus</li>
@@ -522,7 +540,8 @@ function taskCards() {
       return html`<li class="task-item"><a class="task-card" href="/models/?task=${encodeURIComponent(task)}" data-route>
         ${loop ? html`
           <video class="task-image" muted loop playsinline preload="none" width="800" height="520" aria-hidden="true"
-            poster="/assets/hero/${loop}-poster.webp" data-src="/assets/hero/${loop}.mp4"></video>` : html`
+            data-poster="/assets/hero/${loop}-poster.webp" data-src="/assets/hero/${loop}.mp4"></video>
+          <noscript><img class="task-image" src="/assets/hero/${loop}-poster.webp" width="800" height="520" alt="" loading="lazy"></noscript>` : html`
           <img class="task-image" src="/assets/hero/total-ct.webp" width="640" height="420" alt="" loading="lazy" decoding="async">`}
         <h3>${task}</h3>
         <p>${summary}</p>
@@ -555,12 +574,13 @@ function tabbedTerminal(id, label, steps) {
 
 /** Render the landing page and its task links. */
 function homePage() {
+  const pair = ['totalsegmentator-mlx', 'musclemap-mlx'].map(slug => catalog.find(item => item.slug === slug));
   return html`
     <section class="hero" aria-labelledby="hero-title">
       <div class="container hero-layout">
         <div class="hero-inner">
           <div class="hero-copy">
-            <h1 id="hero-title">Medical imaging.<br>Native on Mac.</h1>
+            <h1 id="hero-title">Medical imaging.<br><span>Native on Mac.</span></h1>
           </div>
           <div class="actions">
             <a class="button" href="/models/" data-route>Browse models</a>
@@ -568,16 +588,15 @@ function homePage() {
           </div>
           <div class="install-all">${commandLine('hero-install', medmlxInstallCommand, 'MedMLX install command')}</div>
         </div>
-        <div class="hero-media" aria-hidden="true">
-          <video class="hero-video" muted loop playsinline preload="metadata" width="1600" height="1000"
-            poster="/assets/hero/poster.webp" data-src="/assets/hero/outputs.mp4" tabindex="-1"></video>
-        </div>
-      </div>
-    </section>
-
-    <section class="section statement-section" aria-label="Overview">
-      <div class="container">
-        <p class="statement">Published medical imaging models <strong>for Apple Silicon.</strong></p>
+        <figure class="hero-media">
+          <div class="hero-frame" aria-hidden="true">
+            <video class="hero-video" muted loop playsinline preload="none" width="960" height="720"
+              data-src="/assets/hero/paired-spin.mp4" data-phone-src="/assets/hero/outputs.mp4" tabindex="-1"></video>
+          </div>
+          <figcaption>
+            ${pair.map(item => html`<a href="${item.href}" data-route>${item.name}</a>`)}
+          </figcaption>
+        </figure>
       </div>
     </section>
 
@@ -621,9 +640,15 @@ const searchAliases = {
   'mlx-generate-ctmr': 'mlx-generate-ctmr-mr mlx-generate-ctmr-mr-brain',
 };
 
+// Reuse the preview text where it already fits on a gallery card.
+function galleryCaption(slug) {
+  const media = modelMedia[slug];
+  return media.gallery ?? media.previewTask;
+}
+
 function searchIndex(item) {
   return [item.name, item.task, item.distribution, item.description, runExamples[item.slug].id,
-    searchAliases[item.slug]].join(' ').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    galleryCaption(item.slug), searchAliases[item.slug]].join(' ').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 /** Search in any word order. Short modality codes must match whole words. */
@@ -639,7 +664,7 @@ export function matchesModel(index, query) {
 
 /** For object-fit: cover, the visible height determines the required 4:3 source width. */
 export function portraitSizes(list) {
-  return list ? 'calc((100vw - 40px) * 0.34 * 1.12 * 4 / 3)' : 'calc((100vw - 55px) * 2 / 3)';
+  return list ? 'calc((100vw - 40px) * 0.34 * 1.12 * 4 / 3)' : 'calc((100vw - 52px) / 2)';
 }
 
 function catalogThumbnail(slug, portrait, list) {
@@ -663,45 +688,35 @@ function modelsPage(search = '') {
     ${value === selectedTask ? html`checked` : ''}><span>${label}</span></label>`;
   return html`
     <section class="container page-body model-catalog">
-      <div class="catalog-top">
-        <div class="page-head catalog-head">
-          <h1>Models</h1>
-          <p class="lead">Search by model, task, scan type or anatomy.</p>
-          <p class="link-row"><a href="#install-every-model">Install every model</a> <a href="#request-model">Missing a model? Request a port</a></p>
+      <form class="catalog-controls" id="catalog-controls" role="search">
+        <h1>Models</h1>
+        <div class="field catalog-search">
+          <label for="model-search" class="sr-only">Search models</label>
+          <input id="model-search" type="search" value="${parameters.get('q') || ''}" placeholder="Search by model, scan or anatomy" autocomplete="off">
         </div>
-        <form class="catalog-controls" role="search">
-          <div class="field catalog-search">
-            <label for="model-search" class="sr-only">Search models</label>
-            <input id="model-search" type="search" value="${parameters.get('q') || ''}" placeholder="Search liver, CT or nnU-Net" autocomplete="off">
-          </div>
-          <select id="catalog-task" aria-label="Filter by task">
-            <option value="">All tasks</option>
-            ${tasks.map(task => html`<option value="${task}" ${task === selectedTask ? html`selected` : ''}>${task}</option>`)}
-          </select>
-          <fieldset class="view-options catalog-view">
-            <legend class="sr-only">Catalog view</legend>
-            <label title="Gallery"><input type="radio" name="view" value="gallery" aria-label="Gallery" ${!list ? html`checked` : ''}>
-              <span><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="2" y="2" width="8.5" height="8.5" rx="2"/><rect x="13" y="2" width="8.5" height="8.5" rx="2"/>
-                <rect x="2" y="13" width="8.5" height="8.5" rx="2"/><rect x="13" y="13" width="8.5" height="8.5" rx="2"/>
-              </svg></span>
-            </label>
-            <label title="List with memory, downloads and installation"><input type="radio" name="view" value="list" aria-label="List with memory, downloads and installation" ${list ? html`checked` : ''}>
-              <span><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></svg></span>
-            </label>
-          </fieldset>
-          <fieldset class="task-chips">
-            <legend class="sr-only">Task</legend>
-            ${choice('', 'All')}
-            ${tasks.map(task => choice(task, task))}
-          </fieldset>
-        </form>
-        <p id="catalog-status" class="meta catalog-status" role="status" aria-live="polite"></p>
-      </div>
+        <select id="catalog-task" form="catalog-controls" aria-label="Filter by task">
+          <option value="">All tasks</option>
+          ${tasks.map(task => html`<option value="${task}" ${task === selectedTask ? html`selected` : ''}>${task}</option>`)}
+        </select>
+        <fieldset class="view-options catalog-view">
+          <legend class="sr-only">Catalog view</legend>
+          <label><input type="radio" name="view" value="gallery" ${!list ? html`checked` : ''}><span>Gallery</span></label>
+          <span aria-hidden="true">/</span>
+          <label title="List with memory, downloads and installation">
+            <input type="radio" name="view" value="list" ${list ? html`checked` : ''}><span>List</span>
+          </label>
+        </fieldset>
+        <fieldset class="task-chips">
+          <legend class="sr-only">Task</legend>
+          ${choice('', 'All')}
+          ${tasks.map(task => choice(task, task))}
+        </fieldset>
+        <p id="catalog-status" class="sr-only" role="status" aria-live="polite"></p>
+      </form>
       <p id="catalog-empty" class="catalog-empty" hidden>No models match. Try another search or choose All.</p>
       <div class="catalog-groups">
         ${tasks.map(task => html`<section class="catalog-group" data-task="${task}">
-          <h2>${task} <span class="catalog-count"></span></h2>
+          <h2><span class="catalog-task-name">${task}</span><span class="catalog-count"></span></h2>
           <ul class="catalog-list">
             ${catalog.filter(item => item.task === task).map(item => html`
               <li class="catalog-item" data-package="${item.distribution}" data-search="${searchIndex(item)}">
@@ -712,7 +727,8 @@ function modelsPage(search = '') {
                   <h3>${item.internal
                     ? html`<a href="${item.href}" data-route>${item.name}</a>`
                     : html`<a href="${item.href}">${item.name}</a>`}</h3>
-                  <p>${item.slug === 'siam' ? 'Segment brain tissue, vessels, skull and scalp in head MRI or CT.' : item.description}</p>
+                  <p class="gallery-caption">${galleryCaption(item.slug)}</p>
+                  <p class="list-description">${item.slug === 'siam' ? 'Segment brain tissue, vessels, skull and scalp in head MRI or CT.' : item.description}</p>
                   ${catalogFacts(modelCards[item.slug])}
                 </div>
                 ${catalogMeta(item)}
@@ -725,6 +741,7 @@ function modelsPage(search = '') {
           </ul>
         </section>`)}
       </div>
+      <p class="link-row catalog-links-below"><a href="#install-every-model">Install every model</a> <a href="#request-model">Missing a model? Request a port</a></p>
       <section id="install-every-model" class="catalog-install" aria-labelledby="install-every-model-title" tabindex="-1">
         <h2 id="install-every-model-title">Install every model</h2>
         ${installAll('models-install')}
@@ -898,30 +915,35 @@ function inlineCode(text) {
 
 /** Render the MCP guide, copied from docs/mcp.md at the reviewed medmlx tag. */
 function mcpPage() {
+  const totalSegmentator = catalog.find(item => item.slug === 'totalsegmentator-mlx');
   const sections = [
     ['connect', 'Connect a client'], ['tools', 'Tools'], ['run', 'Run a model'],
     ['jobs', 'Readiness and jobs'], ['source', 'Install from source'], ['files', 'Files and permissions'],
   ];
   const example = tabbedTerminal('mcp-example', 'TotalSegmentator example', mcpCalls.map(([tool, json]) => [tool.replace(/_/g, '-'), tool, json]));
   return html`
-    <section class="container page-head guide-head">
-      <h1>MCP guide</h1>
-      <p class="lead">Let your AI agent find, check and run models on your Mac.</p>
-      <ol class="flow" aria-label="How the server connects">
-        <li>
-          <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M7 5h18a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3h-9l-7 6v-6H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z"/><path d="m10 11 3 3-3 3m7 0h5"/></svg>
-          <strong>MCP client</strong><span>Your agent starts the server.</span>
-        </li>
-        <li>
-          <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="4" y="5" width="24" height="9" rx="3"/><rect x="4" y="18" width="24" height="9" rx="3"/><path d="M9 9.5h1m-1 13h1m9-13h4m-4 13h4"/></svg>
-          <strong><code>medmlx serve</code></strong><span>Each client gets a session over stdin and stdout.</span>
-        </li>
-        <li>
-          <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="m16 3 13 7-13 7-13-7 13-7ZM3 16l13 7 13-7M3 22l13 7 13-7"/></svg>
-          <strong>Model runtimes</strong><span>Supervised workers run the models locally with MLX.</span>
-        </li>
-      </ol>
-      <p class="meta">From the medmlx ${releases.medmlx.version} documentation. <a href="${mcpGuideSource}">Source on GitHub</a></p>
+    <section class="container page-head mcp-example">
+      <div>
+        <h1>MCP guide</h1>
+        <p class="lead">Let your AI agent find, check and run models on your Mac.</p>
+        <blockquote>“Segment ct.nii.gz in my work folder with TotalSegmentator.”</blockquote>
+        <dl>
+          <dt>Model</dt><dd>${totalSegmentator.name}</dd>
+          <dt>Input</dt><dd>3D CT</dd>
+          <dt>Output</dt><dd>Label mask</dd>
+        </dl>
+        <div class="actions">
+          <a class="button" href="#connect">Connect a client</a>
+          <a href="#tools">Browse tools</a>
+        </div>
+      </div>
+      <figure>
+        <a href="${totalSegmentator.href}" data-route>
+          <img src="/assets/hero/totalseg-spin-poster.webp" width="1920" height="1440"
+            alt="TotalSegmentator’s 3D segmentation of organs, vessels and bones on CT">
+        </a>
+        <figcaption>Example segmentation <a href="/assets/hero/credits.html">autoPET-III-Lite</a></figcaption>
+      </figure>
     </section>
 
     <div class="container page-body doc-layout">
@@ -934,6 +956,21 @@ function mcpPage() {
       <div class="doc-body">
         <section class="guide-section" id="connect" aria-labelledby="connect-title">
           <h2 id="connect-title">Connect a client</h2>
+          <ol class="flow" aria-label="How the server connects">
+            <li>
+              <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M7 5h18a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3h-9l-7 6v-6H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z"/><path d="m10 11 3 3-3 3m7 0h5"/></svg>
+              <strong>MCP client</strong><span>Your agent starts the server.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="4" y="5" width="24" height="9" rx="3"/><rect x="4" y="18" width="24" height="9" rx="3"/><path d="M9 9.5h1m-1 13h1m9-13h4m-4 13h4"/></svg>
+              <strong><code>medmlx serve</code></strong><span>Each client gets a session over stdin and stdout.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="m16 3 13 7-13 7-13-7 13-7ZM3 16l13 7 13-7M3 22l13 7 13-7"/></svg>
+              <strong>Model runtimes</strong><span>Supervised workers run the models locally with MLX.</span>
+            </li>
+          </ol>
+          <p class="meta">From the medmlx ${releases.medmlx.version} documentation. <a href="${mcpGuideSource}">Source on GitHub</a></p>
           <ol class="sequence">
             <li>Install MedMLX with its MCP server, as on <a href="/get-started/" data-route>Get started</a>:
               ${terminal('mcp-medmlx-install', 'Install MedMLX', medmlxInstallCommand)}</li>
@@ -1176,17 +1213,33 @@ function shellLines(command) {
   });
 }
 
+/** Each Radiomics action can be copied independently after the one-time install. */
+function radiomicsSteps(run) {
+  const [install, describe, measure] = runCommand(run).split('\n');
+  return html`
+    <p>Use an image and a label mask on the same grid. Radiomics needs no model weights.</p>
+    <h3>Install once</h3>
+    ${commandLine('model-install-command', install, 'Radiomics install command')}
+    <h3>Inspect the arguments</h3>
+    ${commandLine('model-describe-command', describe, 'Radiomics describe command')}
+    <h3>Measure the region</h3>
+    ${commandLine('model-run-command', measure, 'Radiomics run command')}
+    <p class="measurement-output"><span>Output</span> Region measurements in JSON and CSV</p>`;
+}
+
 /** Keep both methods available in the static page, with Terminal selected first. */
 function runSection(item) {
   const run = runExamples[item.slug];
+  const radiomics = item.slug === 'mlxradiomics';
   return html`
-    <section class="detail-section run-it" id="run-it">
+    <section class="detail-section run-it${radiomics ? ' run-steps' : ''}" id="run-it">
       <h2>Run it</h2>
       ${runModes}
       <div id="run-terminal">
-        <p>Run these commands in your working folder.${run.before ? '' : ' Weights download on the first run.'}</p>
-        ${terminal('model-run-command', `Run ${item.name}`, shellLines(runCommand(run)))}
-        <p class="note">${run.output ? html`${cardText(run.output)} ` : ''}${run.also ? html`${cardText(run.also)} ` : ''}<code>describe</code> lists every argument the model takes.</p>
+        ${radiomics ? radiomicsSteps(run) : html`
+          <p>Run these commands in your working folder.${run.before ? '' : ' Weights download on the first run.'}</p>
+          ${terminal('model-run-command', `Run ${item.name}`, shellLines(runCommand(run)))}
+          <p class="note">${run.output ? html`${cardText(run.output)} ` : ''}${run.also ? html`${cardText(run.also)} ` : ''}<code>describe</code> lists every argument the model takes.</p>`}
       </div>
       <div id="run-agent">
         <p><a href="/get-started/#connect-agent" data-route>Connect your agent</a>, then send this prompt.</p>
@@ -1341,7 +1394,7 @@ export function route(path, search = '') {
     preview: model ? {
       url: `${siteUrl}/assets/brand/${modelMedia[model.slug]?.preview ?? model.slug}.png`,
       alt: `${model.name}. ${modelMedia[model.slug].previewTask}`,
-    } : { url: `${siteUrl}/assets/brand/social-card.png`, alt: 'MedMLX: on-device medical imaging AI for Apple Silicon, over segmentation outputs' },
+    } : { url: `${siteUrl}/assets/brand/social-card.png`, alt: 'MedMLX. Medical imaging. Native on Mac. CT and brain MRI labels beside a 3D torso.' },
     canonical, title, fullTitle: title ? `${title} — MedMLX` : siteTitle, description: summary(description), body,
     data: { '@context': 'https://schema.org', '@graph': [project, ...maintainers, labData, scholarlyArticle, ...data] },
   });

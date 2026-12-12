@@ -27,7 +27,7 @@ test('every route prerenders with its own title, description, canonical URL and 
     assert.equal(tag(html, /<meta property="og:url" content="([^"]*)">/), `${siteUrl}${path}`);
     assert.ok(tag(html, /<meta name="description" content="([^"]{40,160})">/), `description length on ${path}`);
     assert.equal(tag(html, /<meta name="robots" content="([^"]*)">/), 'index, follow');
-    assert.match(html, /<main id="main" tabindex="-1">\s*<(section|div) /, `main content on ${path}`);
+    assert.equal(tag(html, /<main id="main" tabindex="-1" data-path="([^"]+)">\s*<(section|div) /), path.replace(/\/$/, '') || '/');
     const data = tag(html, /<script type="application\/ld\+json" id="structured-data">([^<]*)<\/script>/);
     assert.equal(JSON.parse(data)['@context'], 'https://schema.org');
   }
@@ -46,6 +46,19 @@ test('model pages share distinct local preview images at the advertised size', (
     assert.equal(png.readUInt32BE(16), Number(tag(html, /property="og:image:width" content="(\d+)"/)));
     assert.equal(png.readUInt32BE(20), Number(tag(html, /property="og:image:height" content="(\d+)"/)));
   }
+});
+
+test('the catalog pairs each gallery caption with its list description in display order', () => {
+  const html = prerender(shell, '/models/');
+  const rows = [...html.matchAll(/<li class="catalog-item"[^>]*>([\s\S]*?)<details class="install-details">/g)];
+  assert.equal(rows.length, catalog.length);
+  for (const [, row] of rows) {
+    assert.ok(tag(row, /class="gallery-caption">([^<]+)<\/p>/)?.trim(), row);
+    assert.ok(tag(row, /class="list-description">([^<]+)<\/p>/)?.trim(), row);
+  }
+  assert.deepEqual(rows.slice(0, 8).map(([, row]) => tag(row, /<h3><a [^>]+>([^<]+)<\/a>/)), [
+    'TotalSegmentator', 'SIAM', 'MuscleMap', 'MLX-Segment-CT', 'SegResNet', 'UNesT', 'SwinUNETR', 'nnU-Net',
+  ]);
 });
 
 test('mobile catalog thumbnails have local lossless sources sized for the crop', () => {
@@ -114,9 +127,13 @@ test('every model offers both run methods with the exact reviewed commands and p
   for (const item of catalog) {
     const html = prerender(shell, item.href);
     const run = runExamples[item.slug];
-    const command = tag(html, /<code id="model-run-command">([\s\S]*?)<\/code>/);
+    const commands = [...html.matchAll(/<code id="(model-[a-z]+-command)">([\s\S]*?)<\/code>/g)];
+    const lines = commands.map(([, id, command]) => {
+      assert.ok(html.includes(`data-copy="${id}"`), id);
+      return text(command);
+    });
     const prompt = tag(html, /<code id="agent-prompt">([\s\S]*?)<\/code>/);
-    assert.equal(text(command), runCommand(run), item.slug);
+    assert.deepEqual(lines, item.slug === 'mlxradiomics' ? runCommand(run).split('\n') : [runCommand(run)], item.slug);
     assert.equal(text(prompt), run.prompt, item.slug);
     assert.match(html, /value="terminal" aria-controls="run-terminal" checked/);
     assert.match(html, /value="agent" aria-controls="run-agent"/);
@@ -246,7 +263,7 @@ test('all MCP guide navigation links have a destination on the page', () => {
   const html = prerender(shell, '/mcp/');
   const sections = tag(html, /<details class="mcp-sections"[^>]*>([\s\S]*?)<\/details>/);
   assert.ok(sections.includes('On this page'));
-  const links = [...sections.matchAll(/href="#([^"]+)"/g)];
+  const links = [...html.matchAll(/href="#([^"]+)"/g)];
   assert.ok(links.length);
   for (const [, id] of links) assert.ok(html.includes(`id="${id}"`), id);
 });

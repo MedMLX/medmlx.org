@@ -1,4 +1,21 @@
-# Homepage output film
+# Homepage films
+
+## Desktop comparison
+
+`paired-spin.mp4` shows TotalSegmentator and MuscleMap on autoPET-III-Lite
+case `fdg_0117d7f11f` ([image credits](credits.html)). The two cameras start
+at 22° and share 780 angles over a 13-second turn at 60 fps. Each frame pairs
+the center crops from the original 3D scenes. The model pages keep their
+12-second turns.
+
+From the repository root, pass the standard-mode TotalSegmentator and
+MuscleMap label maps for the 1.5 mm CT to rebuild the loop and poster.
+
+```sh
+uv run docs/hero/render_paired_spin.py TOTAL_LABELS.nii.gz MUSCLE_LABELS.nii.gz
+```
+
+## Phone film
 
 `outputs.mp4` is a silent, 36-second H.264 loop at 1600 × 1000 and 60 fps.
 It is encoded with libx264, CRF 25, yuv420p, tagged BT.709, and faststart for
@@ -7,6 +24,11 @@ rebuilds both from `sources.json` and the panel WebPs. Most other WebP files
 are cropped documentation panels, also used for the model-page and task
 images. The exceptions are the computed radiomics image, the SIAM panel and
 the Vision-language crop, described below.
+
+The homepage share card combines `poster.webp` with the wordmark and IBM
+Plex Sans in `docs/social/social-card.html`. Run
+`node docs/social/render_social_card.mjs "$CHROME" social-card` to rebuild
+`site/assets/brand/social-card.png` at 1200 × 630.
 
 `sources.json` records documentation source commits and crops, the computed
 radiomics asset, the cropped SIAM render, and the six three-panel scenes.
