@@ -111,8 +111,8 @@ export const runExamples = {
   },
   'biomedparse-mlx': {
     id: 'biomedparse-v2', extras: 'segment,mcp',
-    args: "image_path=ct.nii.gz 'prompt=Visualization of the liver in abdominal CT imaging' output_dir=biomedparse",
-    prompt: 'Use MedMLX to segment the liver in ct.nii.gz in my work folder with BiomedParse.',
+    args: "image_path=ct.nii.gz modality=ct ct_site=abdomen 'prompt=Visualization of the liver in abdominal CT imaging' output_dir=biomedparse",
+    prompt: 'Use MedMLX and BiomedParse to segment the liver in ct.nii.gz with the abdominal CT window.',
   },
   'totalsegmentator-mlx': {
     id: 'totalsegmentator', extras: 'segment,mcp',
@@ -148,14 +148,14 @@ export const runExamples = {
   },
   'mlx-generate-ctmr': {
     id: 'mlx-generate-ctmr-ct', extras: 'generate,mcp',
-    args: 'output_dir=generated-ct',
-    prompt: 'Use MedMLX to generate a synthetic CT with MLX-Generate-CTMR.',
+    args: `anatomy:='["pancreas"]' anatomy_size:='{"pancreas": 0.3}' output_dir=generated-ct`,
+    prompt: 'Use MedMLX and MLX-Generate-CTMR to generate a synthetic CT and pancreas mask with the pancreas size set to 0.3.',
     also: '`mlx-generate-ctmr-mr` and `mlx-generate-ctmr-mr-brain` generate MRI.',
   },
   'lesiondiffusion-mlx': {
     id: 'lesiondiffusion', extras: 'generate,mcp',
-    args: 'image_path=ct.nii.gz organ_mask_path=liver.nii.gz organ=liver lesion_type=tumor placement=inside_parenchyma output_dir=lesion',
-    prompt: 'Use MedMLX to add a liver tumor to ct.nii.gz with LesionDiffusion, using the liver mask liver.nii.gz.',
+    args: "image_path=ct.nii.gz organ_mask_path=liver.nii.gz organ=liver lesion_type=tumor bbox_size_mm:='[30, 30, 20]' placement=inside_parenchyma output_dir=lesion",
+    prompt: 'Use MedMLX and LesionDiffusion to add a tumor inside the liver in ct.nii.gz using liver.nii.gz and a 30 × 30 × 20 mm bounding box.',
   },
   'med-vlm-mlx': {
     id: 'medgemma', extras: 'all,mcp', package: 'medmlx', docs: 'docs/medvlm-bridge.md',

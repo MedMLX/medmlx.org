@@ -18,6 +18,7 @@ from devtools.check_releases import (
     RunExample,
     fetch_text,
     installation_requirements,
+    load_catalog,
     resolve_installation,
     run_arguments,
     size_label,
@@ -564,6 +565,19 @@ class RunChecks(unittest.TestCase):
         "| `image_path` | CT NIfTI |\n| `box_xyxy` | Box |\n"
         'Write `"output_dir": "out"` in arguments.json.\n'
     )
+
+    def test_ct_examples_include_inputs_required_by_the_selected_mode(self) -> None:
+        # These arguments are optional in the signatures but required for raw CT,
+        # box placement and paired CT generation without an external mask archive.
+        _, _, _, _, _, _, runs, _ = load_catalog()
+        arguments = {run.model_id: run.arguments for run in runs}
+        for model, required in {
+            "biomedparse-v2": {"modality", "ct_site"},
+            "lesiondiffusion": {"bbox_size_mm"},
+            "mlx-generate-ctmr-ct": {"anatomy", "anatomy_size"},
+        }.items():
+            with self.subTest(model=model):
+                self.assertLessEqual(required, set(arguments[model]))
 
     def test_model_page_run_needs_its_id_and_argument_names_in_the_release_docs(self) -> None:
         arguments = run_arguments("image_path=ct.nii.gz box_xyxy:='[1, 2, 3, 4]' output_dir=out")
