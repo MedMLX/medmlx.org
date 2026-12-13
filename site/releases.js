@@ -5,7 +5,7 @@ export const pythonVersion = '3.13';
 export const macosVersion = '14.0';
 export const platformRequirement = `macOS ${macosVersion} or later on Apple Silicon`;
 export const releases = {
-  medmlx: { version: '0.13.0', repository: 'MedMLX/medmlx' },
+  medmlx: { version: '0.13.1', repository: 'MedMLX/medmlx' },
   'mlx-reason-ct': { version: '0.9.1', repository: 'MedMLX/mlx-reason-ct' },
   'fdg-pet-ct-mlx': { version: '0.5.1', repository: 'MedMLX/fdg-pet-ct-mlx' },
   'nnunet-mlx': { version: '0.11.0', repository: 'MedMLX/nnunet-mlx' },
@@ -35,12 +35,15 @@ export const uvInstallCommand = 'curl -LsSf https://astral.sh/uv/install.sh | sh
 const environmentCommand = `uv venv --python ${pythonVersion}\nsource .venv/bin/activate`;
 export const medmlxInstallCommand = `uv tool install --python ${pythonVersion} "medmlx[all,mcp]"`;
 export const medmlxProjectCommand = 'uv add "medmlx[all,mcp]"';
-// Copied from the medmlx README; make release-check finds each in the tagged release.
-export const medmlxRunCommand = [
-  'medmlx describe mlx-segment-ct',
-  'medmlx check mlx-segment-ct image_path=ct.nii.gz output_dir=segment-ct',
-  'medmlx run mlx-segment-ct image_path=ct.nii.gz output_dir=segment-ct',
-].join('\n');
+function segmentCtRunCommand(imagePath) {
+  return [
+    'medmlx describe mlx-segment-ct',
+    `medmlx check mlx-segment-ct image_path=${imagePath} output_dir=segment-ct`,
+    `medmlx run mlx-segment-ct image_path=${imagePath} output_dir=segment-ct`,
+  ].join('\n');
+}
+// From the tagged medmlx README; the quickstart uses a separate demo path.
+export const medmlxRunCommand = segmentCtRunCommand('ct.nii.gz');
 export const medmlxSetupCommand = 'medmlx setup --all --progress';
 export const medmlxServeCommand = 'medmlx serve --root /path/to/work';
 /** The medmlx commands the site shows, with the release document that contains each. */
@@ -91,7 +94,19 @@ export const connectExamples = [
 
 // A small abdominal CT (122x101x30) from TotalSegmentator's Apache-2.0 test files, pinned to
 // one commit. It is not a MedMLX release, so the release check does not cover it.
+export const sampleCtPath = 'samples/totalseg-demo.nii.gz';
+export const sampleCtRunCommand = segmentCtRunCommand(sampleCtPath);
+// Link only a finished download into place, without replacing an existing file.
 export const sampleCtCommand = [
-  'mkdir -p ~/medmlx-work && cd ~/medmlx-work',
-  'curl -L -o ct.nii.gz https://raw.githubusercontent.com/wasserth/TotalSegmentator/d89e47f73d24f5fba732a715aeb6fdc0ae34526b/tests/reference_files/example_ct_sm.nii.gz',
+  'mkdir -p "$HOME/medmlx-work/samples" && cd "$HOME/medmlx-work" && (',
+  `  sample=${sampleCtPath}`,
+  '  if [ -f "$sample" ] && [ ! -L "$sample" ]; then exit 0; fi',
+  '  if [ -e "$sample" ] || [ -L "$sample" ]; then',
+  '    printf "Cannot save the sample to %s\\n" "$sample" >&2; exit 1',
+  '  fi',
+  '  tmp=$(mktemp samples/.totalseg-demo.XXXXXX) || exit 1',
+  `  trap 'rm -f "$tmp"' EXIT`,
+  '  curl -fLsS -o "$tmp" https://raw.githubusercontent.com/wasserth/TotalSegmentator/d89e47f73d24f5fba732a715aeb6fdc0ae34526b/tests/reference_files/example_ct_sm.nii.gz &&',
+  '    ln -h "$tmp" "$sample"',
+  ')',
 ].join('\n');

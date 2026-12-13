@@ -35,6 +35,7 @@ site-check: build
 
 build: test
 	node --check site/app.js
+	node --check site/previews.js
 	node --check site/models.js
 	node --check site/model-cards.js
 	node --check site/releases.js

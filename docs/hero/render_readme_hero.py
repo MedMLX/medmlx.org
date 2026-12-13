@@ -1,54 +1,83 @@
 # /// script
 # requires-python = ">=3.13"
-# dependencies = ["numpy>=2", "pillow>=12", "imageio-ffmpeg>=0.6"]
+# dependencies = ["numpy>=2", "pillow>=12", "imageio-ffmpeg>=0.6", "resvg-py", "fonttools[woff]"]
 # ///
-"""Render the repository README's animated hero from the homepage film's scenes.
+"""Build the GitHub animation from the homepage panels, wordmark and type.
 
     uv run docs/hero/render_readme_hero.py
+    uv run docs/hero/render_readme_hero.py --check
 
-Each scene uses render_film's panel layout and compositing, held still for
-HOLD_MS and cross-faded into the next with the film's smoothstep, cropped to the
-panel area (the film's left side stays black under the page headline). There is
-no camera move, so held frames compress to almost nothing and the file stays
-small enough for a README.
+Hold the camera still between dissolves to keep the README download small.
 """
 
-from pathlib import Path
+import argparse
+import io
+import json
 
 import numpy as np
 import render_film as film
-from PIL import Image
+import resvg_py
+from fontTools.ttLib import TTFont
+from PIL import Image, ImageDraw, ImageFont
 
-ROOT = Path(__file__).resolve().parents[2]
-OUTPUT = ROOT / 'docs/homepage.webp'
-SIZE = (1600, 1000)
-CROP = (610, 20, 1570, 980)  # the panel columns of every scene
-SIDE = 720
-HOLD_MS, FADE_FRAMES, FADE_MS = 2600, 10, 60
-QUALITY = 82
+OUTPUT = film.ROOT / 'docs/homepage.webp'
+ASSETS = film.HERO.parent
+SIZE = (1280, 800)
+HOLD_MS, FADE_FRAMES, FADE_MS = 2500, 10, 50
+QUALITY = 84
 
 
-def scene_image(scene):
-    rgb = film.view(film.composite(scene, SIZE), 1.0, SIZE)
-    picture = Image.fromarray(np.uint8(np.clip(np.round(rgb), 0, 255))).crop(CROP)
-    return np.asarray(picture.resize((SIDE, SIDE), Image.Resampling.LANCZOS), dtype=np.float32)
+def heading():
+    """Use the space reserved for the headline in the homepage composition."""
+    svg = ASSETS / 'brand/wordmark-dark.svg'
+    logo = Image.open(io.BytesIO(resvg_py.svg_to_bytes(svg_path=str(svg), width=248)))
+    # FreeType needs the uncompressed version of the site's web font.
+    face = TTFont(ASSETS / 'fonts/plex-sans-semibold.woff2')
+    face.flavor = None
+    ttf = io.BytesIO()
+    face.save(ttf)
+    ttf.seek(0)
+    font = ImageFont.truetype(ttf, 54)
+    layer = Image.new('RGBA', SIZE)
+    layer.alpha_composite(logo, (47, 291))
+    draw = ImageDraw.Draw(layer)
+    draw.multiline_text((52, 373), 'Medical imaging.\nNative on Mac.', font=font, fill='white', spacing=3)
+    return layer
+
+
+def scene_image(scene, size, title):
+    rgb = film.view(film.composite(scene, size), 1.0, size)
+    picture = Image.fromarray(np.uint8(np.clip(np.rint(rgb), 0, 255))).resize(SIZE, Image.Resampling.LANCZOS)
+    picture.paste(title, mask=title)
+    return picture
 
 
 def main():
-    scenes = [scene_image(scene) for scene in film.LAYOUT]
-    frames, durations = [], []
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true', help='Verify the tracked animation without writing it')
+    args = parser.parse_args()
+    sources = json.loads((film.HERO / 'sources.json').read_text())
+    film.validate(sources)
+    title = heading()
+    scenes = [scene_image(scene, tuple(sources['video']['size']), title) for scene in film.LAYOUT]
+    images, durations = [], []
     for index, current in enumerate(scenes):
         following = scenes[(index + 1) % len(scenes)]
-        frames.append(current)
+        images.append(current)
         durations.append(HOLD_MS)
         for step in range(1, FADE_FRAMES + 1):
             t = film.smoothstep(step / (FADE_FRAMES + 1))
-            frames.append(current * (1 - t) + following * t)
+            images.append(Image.blend(current, following, t))
             durations.append(FADE_MS)
-    images = [Image.fromarray(np.uint8(np.clip(np.round(frame), 0, 255))) for frame in frames]
-    images[0].save(OUTPUT, save_all=True, append_images=images[1:], duration=durations, loop=0,
-                   quality=QUALITY, method=6)
-    print(f'{OUTPUT.relative_to(ROOT)}: {len(images)} frames, {OUTPUT.stat().st_size} bytes')
+    data = io.BytesIO()
+    images[0].save(data, format='WEBP', save_all=True, append_images=images[1:], duration=durations,
+                   loop=0, quality=QUALITY, method=5)
+    if args.check:
+        if data.getvalue() != OUTPUT.read_bytes():
+            parser.error('Rebuild docs/homepage.webp with uv run docs/hero/render_readme_hero.py')
+    else:
+        OUTPUT.write_bytes(data.getvalue())
+    print(f'{OUTPUT.relative_to(film.ROOT)}: {len(images)} frames, {OUTPUT.stat().st_size} bytes')
 
 
 if __name__ == '__main__':

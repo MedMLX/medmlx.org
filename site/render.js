@@ -3,9 +3,9 @@
 import { additionalRuntimes, runCommand, runExamples } from './models.js';
 import { modelCards } from './model-cards.js';
 import {
-  medmlxInstallCommand, medmlxProjectCommand, medmlxRunCommand, medmlxServeCommand, medmlxSetupCommand,
-  platformRequirement, pythonVersion, releases, uvInstallCommand,
-  claudeConnectCommand, codexConnectCommand, jsonConnectConfig, sampleCtCommand,
+  medmlxInstallCommand, medmlxProjectCommand, medmlxServeCommand, medmlxSetupCommand,
+  macosVersion, platformRequirement, pythonVersion, releases, uvInstallCommand,
+  claudeConnectCommand, codexConnectCommand, jsonConnectConfig, sampleCtCommand, sampleCtPath, sampleCtRunCommand,
 } from './releases.js';
 import { mcpCalls, mcpCommands, mcpGuideSource, mcpTools, medmlxDoc } from './mcp.js';
 import { cliCommands, cliExamples, pythonExamples, pythonFunctions, readmeSource, setupSource } from './developer.js';
@@ -142,53 +142,77 @@ function runtimeCard(item) {
     ${memorySection(card)}`;
 }
 
-/**
- * Render each model's download and measured peak memory as one table, as the READMEs do.
- * A row's `weight` indexes `card.weights` (null: nothing to download), and its optional
- * `download` replaces that repository's size when the row is one file from it.
- */
+const sizeUnits = { MB: 1e6, GB: 1e9, GiB: 2 ** 30 };
+
+function parseSize(label) {
+  const match = label.match(/^(about )?([\d.]+) (MB|GB|GiB)$/);
+  if (!match) throw new Error(`Unrecognized size: ${label}`);
+  return { label, approximate: Boolean(match[1]), value: match[2], unit: match[3], bytes: Number(match[2]) * sizeUnits[match[3]] };
+}
+
+/** Keep the README units and precision in the labels, scaling each measure independently. */
+function comparisonBars(rows, metric) {
+  const sizes = rows.map(row => row[metric] === '—' || row[metric] === 'None' ? null : parseSize(row[metric]).bytes);
+  const max = Math.max(...sizes);
+  return html`<ul class="metric-list" id="compare-${metric}" aria-label="${metric === 'peak' ? 'Peak memory' : 'Download'}">
+    ${rows.map((row, i) => html`<li>
+      <strong>${row.model}</strong>
+      <span class="metric-value">${metric === 'download' && row.url
+        ? html`<a href="${row.url}">${row.download} <span aria-hidden="true">↗</span></a>`
+        : row[metric]}</span>
+      ${sizes[i] !== null ? html`<svg aria-hidden="true" class="metric-bar"><rect width="${100 * sizes[i] / max}%" height="100%"/></svg>` : ''}
+      ${row.input !== '—' ? html`<span class="metric-input">${row.input}</span>` : ''}
+    </li>`)}
+  </ul>`;
+}
+
+/** A shared set of weights is one download, even when several runs measured it. */
+function memoryComparison(rows) {
+  const shared = rows.every(row => row.url === rows[0].url && row.download === rows[0].download);
+  return html`
+    <div class="view-switch metric-switch" role="group" aria-label="Compare">
+      <label><input class="sr-only" type="radio" name="metric" value="peak" aria-controls="compare-peak" checked>Peak memory</label>
+      <label><input class="sr-only" type="radio" name="metric" value="download" aria-controls="compare-download">Download</label>
+    </div>
+    ${comparisonBars(rows, 'peak')}
+    ${shared ? html`<p id="compare-download">Shared download for all rows · <a href="${rows[0].url}">${rows[0].download} ↗</a></p>`
+      : comparisonBars(rows, 'download')}`;
+}
+
 function memorySection(card) {
   const fact = card.measurements.find(other => other.table);
   if (!fact) return '';
-  const rows = fact.table;
-  const download = row => `${row.weight}|${row.download ?? ''}`;
-  // Consecutive rows with the same download show it once, spanning those rows.
-  const span = index => {
-    const end = rows.findIndex((row, other) => other > index && download(row) !== download(rows[index]));
-    return (end === -1 ? rows.length : end) - index;
-  };
+  const rows = fact.table.map(row => {
+    const weight = row.weight === null ? null : card.weights[row.weight];
+    return {
+      ...row,
+      url: weight?.revision ? `${weight.url}/tree/${weight.revision}` : weight?.url,
+      // Some models download just one file from the weight repository.
+      download: row.download ?? weight?.size ?? 'None',
+    };
+  });
+  const [row] = rows;
   return html`
     <section class="detail-section" id="downloads">
       <h2>Downloads and memory</h2>
-      <div class="table-scroll">
+      ${rows.length > 1 ? memoryComparison(rows) : html`<div class="table-scroll">
         <table class="memory-table">
           <thead><tr><th scope="col">Model</th><th scope="col">Download</th><th scope="col">Peak memory</th><th scope="col">Measured on</th></tr></thead>
-          <tbody>
-            ${rows.map((row, index) => {
-    const weight = row.weight === null ? null : card.weights[row.weight];
-    const first = index === 0 || download(rows[index - 1]) !== download(row);
-    const cell = weight
-      ? html`<a href="${weight.revision ? `${weight.url}/tree/${weight.revision}` : weight.url}">${row.download ?? weight.size}</a>`
-      : 'None';
-    // Dimensions such as 768×768×101 may wrap after each ×, so four columns fit a phone.
-    const input = row.input.split('×').map((part, at) => at ? html`×<wbr>${part}` : part);
-    return html`<tr><th scope="row">${row.model}</th>${first ? html`<td rowspan="${span(index)}">${cell}</td>` : ''}<td>${row.peak === '—' ? row.peak : html`<strong>${row.peak}</strong>`}</td><td>${input}</td></tr>`;
-  })}
-          </tbody>
+          <tbody><tr>
+            <th scope="row">${row.model}</th>
+            <td>${row.url ? html`<a href="${row.url}">${row.download}</a>` : row.download}</td>
+            <td>${row.peak === '—' ? row.peak : html`<strong>${row.peak}</strong>`}</td>
+            <td>${row.input.split('×').map((part, at) => at ? html`×<wbr>${part}` : part)}</td>
+          </tr></tbody>
         </table>
-      </div>
+      </div>`}
       ${card.measurements.filter(other => other !== fact).map(other => html`<p class="note">${cardText(other.text)}</p>`)}
     </section>`;
 }
 
-const sizeUnits = { MB: 1e6, GB: 1e9, GiB: 2 ** 30 };
 /** Join README sizes such as '0.8 GB' or 'about 16 GB' into one size or a smallest-to-largest range. */
 function sizeRange(labels) {
-  const sizes = [...new Set(labels)].map(label => {
-    const match = label.match(/^(about )?([\d.]+) (MB|GB|GiB)$/);
-    if (!match) throw new Error(`Unrecognized size: ${label}`);
-    return { label, approximate: Boolean(match[1]), value: match[2], unit: match[3], bytes: Number(match[2]) * sizeUnits[match[3]] };
-  }).sort((a, b) => a.bytes - b.bytes);
+  const sizes = [...new Set(labels)].map(parseSize).sort((a, b) => a.bytes - b.bytes);
   if (!sizes.length) return '';
   const [low, high] = [sizes[0], sizes.at(-1)];
   if (low === high) return low.label;
@@ -278,30 +302,37 @@ const taskLoops = { Segmentation: 'abdomen-scroll', Detection: 'nodule-scroll', 
 // Sources are on the credits page.
 export const modelMedia = {
   'nnunet-mlx': {
+    gallery: 'CT, MRI and PET/CT',
     previewTask: 'Liver and pancreas segmentation on CT',
     image: 'featured-liver', caption: 'Liver and tumor labels on CT',
   },
   'totalsegmentator-mlx': {
+    gallery: '117 structures on CT',
     previewTask: 'Whole-body CT segmentation',
     portrait: true, spin: 'totalseg-spin', dataset: 'autoPET-III-Lite', slices: 'totalseg-slices',
   },
   'musclemap-mlx': {
+    gallery: '113 muscles and bones',
     previewTask: 'Muscle and bone segmentation',
     portrait: true, spin: 'musclemap-spin', dataset: 'autoPET-III-Lite', hip: 'musclemap-hip', resumeAfterScrub: true,
   },
   'mlx-segment-ct': {
+    gallery: 'Auto or prompted CT',
     previewTask: 'Automatic and prompted CT segmentation',
     portrait: true, spin: 'vista-spin', dataset: 'AMOS22 CT',
   },
   'medsam2-mlx': {
+    gallery: 'Lesions and organs',
     previewTask: 'Prompted lesion segmentation',
     slices: 'medsam2-slices', rate: 0.25, caption: 'Lung nodule mask on LUNA16 CT',
   },
   'biomedparse-mlx': {
+    gallery: '3D masks from text',
     previewTask: '3D segmentation from text prompts',
     image: 'featured-prompt', caption: 'Organs selected by text prompts on CT',
   },
   'sam3-mlx': {
+    gallery: 'Text, boxes or points',
     previewTask: 'Segmentation from text, boxes or points',
     comparison: {
       original: 'Abdominal CT',
@@ -312,29 +343,36 @@ export const modelMedia = {
   },
   'segresnet-mlx': {
     spin: 'segresnet-spin', dataset: 'CPTAC-CCRCC kidney CT', preview: 'segresnet',
+    gallery: 'Kidney vessels & tissue',
     previewTask: '3D view of predicted renal structures on three-phase CT.',
   },
   'unest-mlx': {
+    gallery: 'Kidney substructures',
     previewTask: 'Kidney segmentation on CT',
     image: 'featured-kidney', caption: 'Kidney tissue on contrast-enhanced CT',
   },
   'swin-unetr-mlx': {
+    gallery: 'Abdominal organs on CT',
     previewTask: 'Abdominal CT segmentation',
     loop: 'abdomen-scroll', caption: 'Abdominal organs on HCC-TACE-Seg CT',
   },
   'synthseg-mlx': {
+    gallery: 'Brain regions on MRI',
     previewTask: 'Brain segmentation on MRI',
-    image: 'featured-brain', caption: 'Brain regions on synthetic T1 MRI',
+    image: 'featured-brain', caption: 'Brain regions on synthetic T1 MRI', square: true,
   },
   'flexray-mlx': {
+    gallery: 'Chest X-rays',
     previewTask: 'Chest radiograph segmentation',
     image: 'featured-xray', caption: 'Rib labels on a chest radiograph',
   },
   'lung-nodule-mlx': {
+    gallery: 'Lung nodules on CT',
     previewTask: 'Lung nodule detection on CT',
     loop: 'nodule-scroll', caption: 'Predicted nodule location on LUNA16 CT',
   },
   'flexible-unet-mlx': {
+    gallery: 'Endoscopy instruments',
     previewTask: 'Instrument segmentation in endoscopy',
     comparison: {
       original: 'Endoscopy frame',
@@ -362,25 +400,29 @@ export const modelMedia = {
     loop: 'generation-grid', caption: 'Synthetic CT and brain MRI',
   },
   'mlx-reason-ct': {
+    gallery: 'CT reports and answers',
     previewTask: 'CT reports and question answering',
     loop: 'vision-attention', caption: 'Generated findings for a LUNA16 chest CT',
   },
   'med-vlm-mlx': {
+    gallery: 'Medical image Q&A',
     previewTask: 'Questions about medical images',
-    image: 'catalog-med-vlm-mlx', caption: 'MedGemma’s chest X-ray summary',
-    alt: 'Chest X-ray with an excerpt from MedGemma’s response, “Normal chest radiograph.”',
+    image: 'medgemma-chest', alt: 'Posteroanterior chest radiograph',
+    answer: 'Overall, this is a normal chest radiograph.', model: 'MedGemma 1.5 4B',
   },
   'radimagenet-mlx': {
     previewTask: 'Image feature extraction',
     loop: 'feature-scroll', caption: 'The marker tracks the CT slice across 96 features',
   },
   mlxradiomics: {
+    gallery: 'Texture and shape',
     previewTask: 'Intensity and texture maps',
     loop: 'radiomics-features', caption: 'Liver feature maps on AMOS22 CT',
   },
   siam: {
+    gallery: 'Head MRI or CT',
     previewTask: 'Head segmentation on MRI and CT',
-    portrait: true, spin: 'siam-spin', dataset: 'OpenNeuro ds000001', slices: 'siam-slices',
+    portrait: true, squareSpin: true, spin: 'siam-spin', dataset: 'OpenNeuro ds000001', slices: 'siam-slices',
   },
 };
 
@@ -388,6 +430,15 @@ export const modelMedia = {
 function pageMedia({ slug, name }) {
   const media = modelMedia[slug];
   if (!media) return '';
+  if (media.answer) {
+    return html`<figure class="page-media model-answer">
+      <img src="/assets/hero/${media.image}.webp" alt="${media.alt}" width="844" height="966" decoding="async">
+      <figcaption>
+        <q>${media.answer}</q>
+        <span>${media.model} · <a href="/assets/hero/credits.html">Image credits</a></span>
+      </figcaption>
+    </figure>`;
+  }
   if (media.comparison) {
     const { original, output, originalAlt, outputAlt } = media.comparison;
     if (media.comparison.sideBySide) {
@@ -396,7 +447,6 @@ function pageMedia({ slug, name }) {
           <div>${original}<img src="/assets/hero/${slug}-original.webp" alt="${originalAlt}" width="960" height="720"></div>
           <div>${output}<img src="/assets/hero/${slug}-output.webp" alt="${outputAlt}" width="960" height="720"></div>
         </div>
-        <figcaption><a href="/assets/hero/credits.html">Image credits</a></figcaption>
       </figure>`;
     }
     return html`<figure class="page-media page-comparison">
@@ -408,13 +458,13 @@ function pageMedia({ slug, name }) {
         <input type="range" class="comparison-slider" data-comparison-slider min="0" max="100" value="50"
           aria-label="Compare ${original} and ${output}">
       </div>
-      <figcaption><span>Drag to compare.</span> <a href="/assets/hero/credits.html">Image credits</a></figcaption>
+      <figcaption>Drag to compare</figcaption>
     </figure>`;
   }
   // Interactive views: a turntable that dragging turns, and a slice stack that dragging
   // scrolls. Each is a video whose frames are angles or slices.
   const scrub = (mode, asset, hidden) => html`
-      <div class="page-media-visual scrub" data-scrub="${mode}" data-fps="${mode === 'turn' ? media.spinFps ?? 60 : 20}"
+      <div class="page-media-visual scrub${media.squareSpin && mode === 'turn' ? ' square-spin' : ''}" data-scrub="${mode}" data-fps="${mode === 'turn' ? media.spinFps ?? 60 : 20}"
         data-rate="${mode === 'slices' && media.rate ? media.rate : 1}" tabindex="0" role="img"
         ${mode === 'turn' && media.resumeAfterScrub ? html`data-resume-after-scrub` : ''}
         ${hidden ? html`hidden` : ''}
@@ -425,11 +475,17 @@ function pageMedia({ slug, name }) {
       </div>`;
   if (media.spin || media.slices) {
     const secondView = media.hip ? 'hip' : media.slices ? 'slices' : '';
-    return html`<figure class="page-media">
+    return html`<figure class="page-media${media.portrait ? ' portrait' : ''}">
+      <div class="viewer-heading">
+        <strong id="viewer-title">${name}</strong>
+        <button type="button" class="circle-button viewer-close" aria-label="Close expanded view">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+        </button>
+      </div>
       ${media.spin ? scrub('turn', media.spin, false) : ''}
       ${media.slices ? scrub('slices', media.slices, Boolean(media.spin)) : ''}
       ${media.hip ? html`<div data-still-view="hip" hidden>
-        <img class="page-media-visual" src="/assets/hero/${media.hip}.webp" width="960" height="720" alt="Axial hip CT with MuscleMap labels over both femurs and pelvic muscles">
+        <img class="page-media-visual" src="/assets/hero/${media.hip}.webp" loading="lazy" width="960" height="720" alt="Axial hip CT with MuscleMap labels over both femurs and pelvic muscles">
         <ul class="hip-key" aria-label="Hip CT labels">
           <li class="hip-femur">Femur</li>
           <li class="hip-gluteus">Gluteus maximus</li>
@@ -441,10 +497,14 @@ function pageMedia({ slug, name }) {
           <button type="button" data-view="turn" aria-pressed="true">3D</button>
           <button type="button" data-view="${secondView}" aria-pressed="false">${media.hip ? 'Hip CT' : 'Slices'}</button>
         </span>` : ''}
-        ${media.spin ? html`<span class="turn-guidance">3D surfaces from ${media.dataset}. Drag to rotate.</span>` : ''}
-        ${media.slices ? html`<span class="slice-guidance">${media.caption || media.dataset}. Drag up or down through the slices.</span>` : ''}
-        ${media.hip ? html`<span class="hip-guidance">Hip CT from ${media.dataset}.</span>` : ''}
-        <a href="/assets/hero/credits.html">Image credits</a>
+        ${media.spin ? html`<span class="turn-guidance">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20M6 8l-4 4 4 4m12-8 4 4-4 4"/></svg>
+          Drag to rotate</span>` : ''}
+        ${media.slices ? html`<span class="slice-guidance">Drag up or down</span>` : ''}
+        ${media.hip ? html`<span class="hip-guidance">Hip CT</span>` : ''}
+        <button type="button" class="circle-button viewer-expand" aria-label="Expand view" aria-haspopup="dialog">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg>
+        </button>
       </figcaption>
     </figure>`;
   }
@@ -455,8 +515,8 @@ function pageMedia({ slug, name }) {
         <video muted loop playsinline preload="metadata" width="800" height="520"
           poster="/assets/hero/${media.loop}-poster.webp" data-src="/assets/hero/${media.loop}.mp4"></video>
       </div>` : html`
-      <img class="page-media-visual" src="/assets/hero/${media.image}.webp" alt="${media.alt ?? media.caption}" width="960" height="720" decoding="async">`}
-    <figcaption>${media.caption}.${media.loop ? ' Drag to scrub.' : ''} <a href="/assets/hero/credits.html">Image credits</a></figcaption>
+      <img class="page-media-visual${media.square ? ' square' : ''}" src="/assets/hero/${media.image}.webp" alt="${media.alt ?? media.caption}" width="960" height="720" decoding="async">`}
+    ${media.loop ? html`<figcaption>Drag to scrub</figcaption>` : ''}
   </figure>`;
 }
 
@@ -480,11 +540,14 @@ function taskCards() {
       return html`<li class="task-item"><a class="task-card" href="/models/?task=${encodeURIComponent(task)}" data-route>
         ${loop ? html`
           <video class="task-image" muted loop playsinline preload="none" width="800" height="520" aria-hidden="true"
-            poster="/assets/hero/${loop}-poster.webp" data-src="/assets/hero/${loop}.mp4"></video>` : html`
+            data-poster="/assets/hero/${loop}-poster.webp" data-src="/assets/hero/${loop}.mp4"></video>
+          <noscript><img class="task-image" src="/assets/hero/${loop}-poster.webp" width="800" height="520" alt="" loading="lazy"></noscript>` : html`
           <img class="task-image" src="/assets/hero/total-ct.webp" width="640" height="420" alt="" loading="lazy" decoding="async">`}
         <h3>${task}</h3>
         <p>${summary}</p>
-        <span class="task-link">Explore <span aria-hidden="true">›</span></span>
+        <span class="task-link" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </span>
       </a></li>`;
     })}
   </ul>`;
@@ -516,7 +579,7 @@ function homePage() {
       <div class="container hero-layout">
         <div class="hero-inner">
           <div class="hero-copy">
-            <h1 id="hero-title">Medical imaging.<br>Native on Mac.</h1>
+            <h1 id="hero-title">Medical imaging.<br><span>Native on Mac.</span></h1>
           </div>
           <div class="actions">
             <a class="button" href="/models/" data-route>Browse models</a>
@@ -525,15 +588,11 @@ function homePage() {
           <div class="install-all">${commandLine('hero-install', medmlxInstallCommand, 'MedMLX install command')}</div>
         </div>
         <div class="hero-media" aria-hidden="true">
-          <video class="hero-video" muted loop playsinline preload="metadata" width="1600" height="1000"
-            poster="/assets/hero/poster.webp" data-src="/assets/hero/outputs.mp4" tabindex="-1"></video>
+          <div class="hero-frame">
+            <video class="hero-video" muted loop playsinline preload="none" width="960" height="720"
+              data-src="/assets/hero/paired-spin.mp4" data-phone-src="/assets/hero/outputs.mp4" tabindex="-1"></video>
+          </div>
         </div>
-      </div>
-    </section>
-
-    <section class="section statement-section" aria-label="Overview">
-      <div class="container">
-        <p class="statement">Published medical imaging models <strong>for Apple Silicon.</strong></p>
       </div>
     </section>
 
@@ -577,9 +636,15 @@ const searchAliases = {
   'mlx-generate-ctmr': 'mlx-generate-ctmr-mr mlx-generate-ctmr-mr-brain',
 };
 
+// Reuse the preview text where it already fits on a gallery card.
+function galleryCaption(slug) {
+  const media = modelMedia[slug];
+  return media.gallery ?? media.previewTask;
+}
+
 function searchIndex(item) {
   return [item.name, item.task, item.distribution, item.description, runExamples[item.slug].id,
-    searchAliases[item.slug]].join(' ').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    galleryCaption(item.slug), searchAliases[item.slug]].join(' ').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 /** Search in any word order. Short modality codes must match whole words. */
@@ -593,12 +658,16 @@ export function matchesModel(index, query) {
       : words.some(word => word.startsWith(term)));
 }
 
-/** Portrait crops fill the tile's height, so the 4:3 source extends beyond its sides. */
-function catalogThumbnail(slug, portrait) {
+/** For object-fit: cover, the visible height determines the required 4:3 source width. */
+export function portraitSizes(list) {
+  return list ? 'calc((100vw - 40px) * 0.34 * 1.12 * 4 / 3)' : 'calc((100vw - 52px) / 2)';
+}
+
+function catalogThumbnail(slug, portrait, list) {
   const base = `/assets/hero/catalog-${slug}`;
   return html`<picture>
     ${portrait ? html`<source media="(max-width: 580px)"
-      sizes="calc((100vw - 40px) * 0.34 * 1.12 * 4 / 3)"
+      sizes="${portraitSizes(list)}"
       srcset="${base}-compact.webp 432w, ${base}-portrait.webp 672w">` : ''}
     <source media="(max-width: 580px), (max-resolution: 2.25dppx)" srcset="${base}-compact.webp">
     <img src="${base}.webp" alt="" width="432" height="324" loading="lazy" decoding="async">
@@ -608,50 +677,54 @@ function catalogThumbnail(slug, portrait) {
 /** Render the catalog with its search text and recognized task from the URL. */
 function modelsPage(search = '') {
   const parameters = new URLSearchParams(search);
+  const list = parameters.get('view') === 'list';
   const requestedTask = parameters.get('task');
   const selectedTask = tasks.includes(requestedTask) ? requestedTask : '';
   const choice = (value, label) => html`<label class="task-chip"><input type="radio" name="task" value="${value}"
     ${value === selectedTask ? html`checked` : ''}><span>${label}</span></label>`;
   return html`
-    <section class="container page-body">
-      <div class="catalog-top">
-        <div class="page-head catalog-head">
-          <h1>Models</h1>
-          <p class="lead">Search by model, task, scan type or anatomy.</p>
-          <p class="link-row"><a href="#install-every-model">Install every model</a> <a href="#request-model">Missing a model? Request a port</a></p>
+    <section class="container page-body model-catalog">
+      <form class="catalog-controls" id="catalog-controls" role="search">
+        <h1>Models</h1>
+        <div class="field catalog-search">
+          <label for="model-search" class="sr-only">Search models</label>
+          <input id="model-search" type="search" value="${parameters.get('q') || ''}" placeholder="Search by model, scan or anatomy" autocomplete="off">
         </div>
-        <form class="catalog-controls" role="search">
-          <div class="field catalog-search">
-            <label for="model-search" class="sr-only">Search models</label>
-            <input id="model-search" type="search" value="${parameters.get('q') || ''}" placeholder="Search liver, CT or nnU-Net" autocomplete="off">
-          </div>
-          <select id="catalog-task" aria-label="Filter by task">
-            <option value="">All tasks</option>
-            ${tasks.map(task => html`<option value="${task}" ${task === selectedTask ? html`selected` : ''}>${task}</option>`)}
-          </select>
-          <fieldset class="task-chips">
-            <legend class="sr-only">Task</legend>
-            ${choice('', 'All')}
-            ${tasks.map(task => choice(task, task))}
-          </fieldset>
-        </form>
-        <p id="catalog-status" class="meta catalog-status" role="status" aria-live="polite"></p>
-      </div>
+        <select id="catalog-task" form="catalog-controls" aria-label="Filter by task">
+          <option value="">All tasks</option>
+          ${tasks.map(task => html`<option value="${task}" ${task === selectedTask ? html`selected` : ''}>${task}</option>`)}
+        </select>
+        <fieldset class="view-options catalog-view">
+          <legend class="sr-only">Catalog view</legend>
+          <label><input type="radio" name="view" value="gallery" ${!list ? html`checked` : ''}><span>Gallery</span></label>
+          <span aria-hidden="true">/</span>
+          <label title="List with memory, downloads and installation">
+            <input type="radio" name="view" value="list" ${list ? html`checked` : ''}><span>List</span>
+          </label>
+        </fieldset>
+        <fieldset class="task-chips">
+          <legend class="sr-only">Task</legend>
+          ${choice('', 'All')}
+          ${tasks.map(task => choice(task, task))}
+        </fieldset>
+        <p id="catalog-status" class="sr-only" role="status" aria-live="polite"></p>
+      </form>
       <p id="catalog-empty" class="catalog-empty" hidden>No models match. Try another search or choose All.</p>
       <div class="catalog-groups">
         ${tasks.map(task => html`<section class="catalog-group" data-task="${task}">
-          <h2>${task} <span class="catalog-count"></span></h2>
+          <h2><span class="catalog-task-name">${task}</span><span class="catalog-count"></span></h2>
           <ul class="catalog-list">
             ${catalog.filter(item => item.task === task).map(item => html`
               <li class="catalog-item" data-package="${item.distribution}" data-search="${searchIndex(item)}">
                 ${modelMedia[item.slug] ? html`<a class="catalog-thumb${modelMedia[item.slug].portrait ? ' portrait' : ''}" href="${item.href}" ${item.internal ? html`data-route` : ''} tabindex="-1" aria-hidden="true">
-                  ${catalogThumbnail(item.slug, modelMedia[item.slug].portrait)}
+                  ${catalogThumbnail(item.slug, modelMedia[item.slug].portrait, list)}
                 </a>` : ''}
                 <div class="catalog-body">
                   <h3>${item.internal
                     ? html`<a href="${item.href}" data-route>${item.name}</a>`
                     : html`<a href="${item.href}">${item.name}</a>`}</h3>
-                  <p>${item.slug === 'siam' ? 'Segment brain tissue, vessels, skull and scalp in head MRI or CT.' : item.description}</p>
+                  <p class="gallery-caption">${galleryCaption(item.slug)}</p>
+                  <p class="list-description">${item.slug === 'siam' ? 'Segment brain tissue, vessels, skull and scalp in head MRI or CT.' : item.description}</p>
                   ${catalogFacts(modelCards[item.slug])}
                 </div>
                 ${catalogMeta(item)}
@@ -664,6 +737,7 @@ function modelsPage(search = '') {
           </ul>
         </section>`)}
       </div>
+      <p class="link-row catalog-links-below"><a href="#install-every-model">Install every model</a> <a href="#request-model">Missing a model? Request a port</a></p>
       <section id="install-every-model" class="catalog-install" aria-labelledby="install-every-model-title" tabindex="-1">
         <h2 id="install-every-model-title">Install every model</h2>
         ${installAll('models-install')}
@@ -686,27 +760,31 @@ function modelsPage(search = '') {
     </section>`;
 }
 
+const siam = catalog.find(item => item.slug === 'siam');
+
 /** Direct visitors to the shared community and the package that owns a bug. */
 function communityPage() {
   return html`
-    <section class="container page-head community-head">
+    <section class="container page-head guide-head">
       <h1>Community</h1>
-      <p class="lead">Ask questions, suggest models and share how you use MedMLX.</p>
-      <p><a href="${communityRepository}/discussions/1">Start here on GitHub</a> · <a href="${communityRepository}/discussions/categories/announcements">Announcements</a></p>
+      <p class="lead">Ask a question, request a model or share your work.</p>
     </section>
     <div class="container page-body community-body">
       <section id="request-model" class="community-request" aria-labelledby="community-request-title" tabindex="-1">
         <div>
           <h2 id="community-request-title">Request a model</h2>
-          <p>Which medical imaging model would you like to run on your Mac? Share its repository or paper and what you’d use it for.</p>
-        </div>
-        <div>
+          <p>Share the paper or repository and tell us how you’d use the model.</p>
           <div class="actions">
             <a class="button" href="${modelRequestUrl}">Request a model <span aria-hidden="true">&nbsp;↗</span></a>
             <a href="${modelRequestsUrl}">Browse requests <span aria-hidden="true">↗</span></a>
           </div>
-          <p class="note">Already requested? Add your use case to the existing thread. Requests help us assess ports; they don’t guarantee a release.</p>
+          <p class="note">Already requested? Add your use case to the thread.</p>
         </div>
+        <a class="community-example" href="${siam.href}" data-route>
+          <img src="/assets/hero/siam-slices-poster.webp" width="432" height="432" alt="SIAM on a brain MRI slice">
+          <img src="/assets/hero/siam-spin-poster.webp" width="432" height="432" alt="3D view of the segmentation">
+          <span><small>Requested by the community</small>SIAM <span aria-hidden="true">›</span></span>
+        </a>
       </section>
       <section class="community-row" aria-labelledby="community-help-title">
         <h2 id="community-help-title">Ask a question</h2>
@@ -736,55 +814,83 @@ function communityPage() {
           <p class="link-row"><a href="${communityRepository}/discussions/categories/show-and-tell">Post in Show and tell</a></p>
         </div>
       </section>
-      <p class="note community-note">A GitHub account is needed to post. Requests, issues and discussions are public.</p>
+      <p class="community-note"><a href="${communityRepository}/discussions/1">Start here on GitHub</a> · <a href="${communityRepository}/discussions/categories/announcements">Announcements</a></p>
+      <p class="note">A GitHub account is needed to post. Requests, issues and discussions are public.</p>
     </div>`;
+}
+
+// Both setup and model pages have the same pair of copyable run methods.
+const runModes = html`<fieldset class="view-options run-modes">
+  <legend class="sr-only">Run method</legend>
+  <label><input type="radio" name="method" value="terminal" aria-controls="run-terminal" checked>
+    <span><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 5 7 7-7 7M13 19h8"/></svg>Terminal</span>
+  </label>
+  <label><input type="radio" name="method" value="agent" aria-controls="run-agent">
+    <span><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 20 18H9l-6 4V5.5A1.5 1.5 0 0 1 4 4Z M7 9h10M7 13h6"/></svg>Agent</span>
+  </label>
+</fieldset>`;
+
+/** Render a single install command without changing the copied shell text. */
+function installStep(id, title, description, command, note) {
+  return html`<li>
+    <h2>${title}</h2>
+    <p>${description}</p>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span class="terminal-label">Terminal</span>
+        ${copyButton(id, title)}
+      </div>
+      <pre><code id="${id}">${shellLines(command)}</code></pre>
+    </div>
+    ${note}
+  </li>`;
 }
 
 /** Render the general setup guide and links to runtime instructions. */
 function gettingStartedPage() {
   return html`
-    <section class="container page-head">
+    <section class="container page-head guide-head setup-head">
       <h1>Get started</h1>
-      <p class="lead">Install MedMLX with one command, then run models on your Mac.</p>
+      <p class="lead">macOS ${macosVersion}+ on Apple Silicon</p>
     </section>
 
     <div class="container page-body">
       <ol class="steps">
-        <li>
-          <h2>Install uv</h2>
-          <p>MedMLX needs ${platformRequirement}. It uses <a href="https://docs.astral.sh/uv/">uv</a> to install Python ${pythonVersion} and its packages. If <code>uv --version</code> already works, skip this step.</p>
-          ${terminal('uv-install-command', 'Install uv', uvInstallCommand)}
-          <p class="note">With Homebrew, use <code>brew install uv</code> instead. Open a new terminal window afterwards.</p>
-        </li>
-        <li>
-          <h2>Install MedMLX</h2>
-          <p>This installs the <code>medmlx</code> command, its MCP server and every model family.</p>
-          ${terminal('medmlx-install-command', 'Install MedMLX', medmlxInstallCommand)}
-          <p class="note">For a smaller install, use <code>segment</code>, <code>generate</code> or <code>vision</code> instead of <code>all</code>.
-            For a Python project, use <code>${medmlxProjectCommand}</code>. If your shell cannot find <code>medmlx</code>, run <code>uv tool update-shell</code> and open a new terminal window.</p>
-        </li>
-        <li id="connect-agent">
-          <h2>Connect your AI agent</h2>
+        ${installStep('uv-install-command', 'Install uv', html`Skip this step if <code>uv --version</code> already works.`,
+          uvInstallCommand, html`<p class="note">Open a new terminal window after installation.</p>`)}
+        ${installStep('medmlx-install-command', 'Install MedMLX', 'Installs all model families and the MCP server.',
+          medmlxInstallCommand, html`<details>
+            <summary>Smaller installs and troubleshooting</summary>
+            <p>To install <a href="https://docs.astral.sh/uv/">uv</a> with Homebrew, use <code>brew install uv</code>. MedMLX uses uv to install Python ${pythonVersion} and its packages.</p>
+            <p>For a smaller install, use <code>segment</code>, <code>generate</code> or <code>vision</code> instead of <code>all</code>.
+              For a Python project, use <code>${medmlxProjectCommand}</code>.</p>
+            <p>If your shell cannot find <code>medmlx</code>, run <code>uv tool update-shell</code> and open a new terminal window.</p>
+          </details>`)}
+      </ol>
+      <section class="detail-section setup-run" id="connect-agent" tabindex="-1">
+        <h2>Run a model</h2>
+        <p>Download a small sample abdominal CT to <code>${sampleCtPath}</code> in your MedMLX work folder.</p>
+        ${terminal('sample-ct-command', 'Sample CT', sampleCtCommand)}
+        ${runModes}
+        <div id="run-terminal">
+          <p>From that folder, <code>describe</code> lists the arguments a model takes, <code>check</code> checks a run without downloading anything, and <code>run</code> downloads the weights the first time, then runs it:</p>
+          ${terminal('medmlx-run-command', 'Run', sampleCtRunCommand)}
+          <p>To download weights ahead of time for offline use:</p>
+          ${terminal('medmlx-setup-command', 'Download weights', medmlxSetupCommand)}
+          <p class="link-row"><a href="/cli/" data-route>Command line</a><a href="/python/" data-route>Python API</a></p>
+        </div>
+        <div id="run-agent">
+          <h3>Connect your AI agent</h3>
           <p>Your agent can then find, check and run models for you. For Claude Code:</p>
           ${terminal('claude-connect-command', 'Connect Claude Code', claudeConnectCommand)}
           <p>For Codex, run the first two lines above, then:</p>
           ${commandLine('codex-connect-command', codexConnectCommand, 'Codex command')}
           <p>Claude Desktop, Cursor and other clients take JSON. <code>uv tool dir --bin</code> prints the folder that holds <code>medmlx</code>:</p>
           ${terminal('json-connect-config', 'Other clients', jsonConnectConfig, 'client configuration')}
-          <p>Then ask your agent something like <em>“List the MedMLX models, then segment ct.nii.gz in my work folder with TotalSegmentator.”</em></p>
+          <p>Then ask your agent something like <em>“List the MedMLX models, then segment ${sampleCtPath} in my work folder with TotalSegmentator.”</em></p>
           <p class="link-row"><a href="/mcp/" data-route>MCP guide</a></p>
-        </li>
-        <li>
-          <h2>Or run a model from the terminal</h2>
-          <p>No scan yet? This downloads a small sample abdominal CT from the TotalSegmentator repository into a work folder:</p>
-          ${terminal('sample-ct-command', 'Sample CT', sampleCtCommand)}
-          <p>From that folder, <code>describe</code> lists the arguments a model takes, <code>check</code> checks a run without downloading anything, and <code>run</code> downloads the weights the first time, then runs it:</p>
-          ${terminal('medmlx-run-command', 'Run', medmlxRunCommand)}
-          <p>To download weights ahead of time for offline use:</p>
-          ${terminal('medmlx-setup-command', 'Download weights', medmlxSetupCommand)}
-          <p class="link-row"><a href="/cli/" data-route>Command line</a><a href="/python/" data-route>Python API</a></p>
-        </li>
-      </ol>
+        </div>
+      </section>
 
       <section class="detail-section guide-single">
         <h2>Choose a model</h2>
@@ -805,31 +911,62 @@ function inlineCode(text) {
 
 /** Render the MCP guide, copied from docs/mcp.md at the reviewed medmlx tag. */
 function mcpPage() {
+  const totalSegmentator = catalog.find(item => item.slug === 'totalsegmentator-mlx');
   const sections = [
     ['connect', 'Connect a client'], ['tools', 'Tools'], ['run', 'Run a model'],
     ['jobs', 'Readiness and jobs'], ['source', 'Install from source'], ['files', 'Files and permissions'],
   ];
   const example = tabbedTerminal('mcp-example', 'TotalSegmentator example', mcpCalls.map(([tool, json]) => [tool.replace(/_/g, '-'), tool, json]));
   return html`
-    <section class="container page-head">
-      <h1>MCP guide</h1>
-      <p class="lead">The MedMLX MCP server lets an AI agent on your Mac find the installed models, check what each one needs and run it.</p>
-      <p class="meta">From the medmlx ${releases.medmlx.version} documentation. <a href="${mcpGuideSource}">Source on GitHub</a></p>
-      <ol class="flow" aria-label="How the server connects">
-        <li><strong>MCP client</strong><span>Codex or another agent starts the server as a subprocess.</span></li>
-        <li><strong><code>medmlx serve</code></strong><span>Talks to the client over stdin and stdout, one session per client.</span></li>
-        <li><strong>Model runtimes</strong><span>Run as supervised workers on your Mac with MLX.</span></li>
-      </ol>
+    <section class="container page-head mcp-example">
+      <div>
+        <h1>MCP guide</h1>
+        <p class="lead">Let your AI agent find, check and run models on your Mac.</p>
+        <blockquote>“Segment ct.nii.gz in my work folder with TotalSegmentator.”</blockquote>
+        <dl>
+          <dt>Model</dt><dd>${totalSegmentator.name}</dd>
+          <dt>Input</dt><dd>3D CT</dd>
+          <dt>Output</dt><dd>Label mask</dd>
+        </dl>
+        <div class="actions">
+          <a class="button" href="#connect">Connect a client</a>
+          <a href="#tools">Browse tools</a>
+        </div>
+      </div>
+      <figure>
+        <a href="${totalSegmentator.href}" data-route>
+          <img src="/assets/hero/totalseg-spin-poster.webp" width="1920" height="1440"
+            alt="TotalSegmentator’s 3D segmentation of organs, vessels and bones on CT">
+        </a>
+        <figcaption>Example segmentation <a href="/assets/hero/credits.html">autoPET-III-Lite</a></figcaption>
+      </figure>
     </section>
 
     <div class="container page-body doc-layout">
       <nav class="doc-toc" aria-label="On this page">
-        <h2>On this page</h2>
-        <ul>${sections.map(([id, title]) => html`<li><a href="#${id}">${title}</a></li>`)}</ul>
+        <details class="mcp-sections" open>
+          <summary>On this page</summary>
+          <ul>${sections.map(([id, title]) => html`<li><a href="#${id}">${title}</a></li>`)}</ul>
+        </details>
       </nav>
       <div class="doc-body">
         <section class="guide-section" id="connect" aria-labelledby="connect-title">
           <h2 id="connect-title">Connect a client</h2>
+          <ol class="flow" aria-label="How the server connects">
+            <li>
+              <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M7 5h18a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3h-9l-7 6v-6H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z"/><path d="m10 11 3 3-3 3m7 0h5"/></svg>
+              <strong>MCP client</strong><span>Your agent starts the server.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="4" y="5" width="24" height="9" rx="3"/><rect x="4" y="18" width="24" height="9" rx="3"/><path d="M9 9.5h1m-1 13h1m9-13h4m-4 13h4"/></svg>
+              <strong><code>medmlx serve</code></strong><span>Each client gets a session over stdin and stdout.</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="m16 3 13 7-13 7-13-7 13-7ZM3 16l13 7 13-7M3 22l13 7 13-7"/></svg>
+              <strong>Model runtimes</strong><span>Supervised workers run the models locally with MLX.</span>
+            </li>
+          </ol>
+          <p class="meta">From the medmlx ${releases.medmlx.version} documentation. <a href="${mcpGuideSource}">Source on GitHub</a></p>
           <ol class="sequence">
             <li>Install MedMLX with its MCP server, as on <a href="/get-started/" data-route>Get started</a>:
               ${terminal('mcp-medmlx-install', 'Install MedMLX', medmlxInstallCommand)}</li>
@@ -1007,13 +1144,18 @@ function pythonPage() {
 /** Render the project, licensing, and intended-use information. */
 function aboutPage() {
   return html`
-    <section class="container page-head">
-      <h1>About MedMLX</h1>
-      <p class="lead">MedMLX reimplements published medical imaging models in MLX for on-device AI on Apple Silicon. The inference path uses no PyTorch or CUDA.</p>
-      <div class="actions">
-        <a class="button" href="${articleUrl}">Read the article</a>
-        <a class="hero-guide" href="https://github.com/MedMLX">Source on GitHub <span aria-hidden="true">›</span></a>
+    <section class="container page-head about-head">
+      <div>
+        <h1>About MedMLX</h1>
+        <p class="lead">MedMLX runs published medical imaging models on Apple Silicon. <span>Inference uses MLX without PyTorch or CUDA.</span></p>
+        <div class="actions">
+          <a class="button" href="${articleUrl}">Read the article</a>
+          <a class="hero-guide" href="https://github.com/MedMLX">Source on GitHub <span aria-hidden="true">›</span></a>
+        </div>
       </div>
+      <a class="about-image" href="${siam.href}" data-route>
+        <img src="/assets/hero/siam-spin-poster.webp" alt="SIAM brain segmentation" width="1920" height="1440">
+      </a>
     </section>
     <div class="container page-body">
       <div class="detail-grid about-grid">
@@ -1021,7 +1163,8 @@ function aboutPage() {
           <h2 id="article-title">Article</h2>
           <p>${citation}</p>
           <p class="link-row"><a href="${articleUrl}">doi:${article.doi}</a></p>
-          ${terminal('article-bibtex', 'BibTeX', bibtex, 'BibTeX citation')}
+          <button type="button" class="copy-citation" data-copy="article-bibtex">Copy BibTeX</button>
+          <pre id="article-bibtex">${bibtex}</pre>
         </section>
         <section class="detail-section" aria-labelledby="developers-title">
           <h2 id="developers-title">For developers</h2>
@@ -1058,17 +1201,49 @@ function notFoundPage() {
     </section>`;
 }
 
-/** Render how to run one runtime page's model: an agent prompt, then the terminal commands. */
+/** Leave the original newlines in textContent so Copy gets the exact shell input. */
+function shellLines(command) {
+  return command.split('\n').map((line, index) => {
+    const space = line.indexOf(' ');
+    return html`${index ? html`<span class="command-gap">${'\n'}</span>` : ''}<span class="executable">${line.slice(0, space)}</span>${line.slice(space)}`;
+  });
+}
+
+const radiomicsMaskNote = html`<p>Use an image and mask on the same grid. This example uses a binary mask with the target labeled 1. For a multi-label mask, look up the target label in the segmentation’s label map and use that number instead.</p>`;
+
+/** Each Radiomics action can be copied independently after the one-time install. */
+function radiomicsSteps(run) {
+  const [install, describe, measure] = runCommand(run).split('\n');
+  return html`
+    ${radiomicsMaskNote}
+    <h3>Install once</h3>
+    ${commandLine('model-install-command', install, 'Radiomics install command')}
+    <h3>Inspect the arguments</h3>
+    ${commandLine('model-describe-command', describe, 'Radiomics describe command')}
+    <h3>Measure the region</h3>
+    ${commandLine('model-run-command', measure, 'Radiomics run command')}
+    <p class="measurement-output"><span>Output</span> Region measurements in JSON and CSV</p>`;
+}
+
+/** Keep both methods available in the static page, with Terminal selected first. */
 function runSection(item) {
   const run = runExamples[item.slug];
+  const radiomics = item.slug === 'mlxradiomics';
   return html`
-    <section class="detail-section run-it" id="run-it">
+    <section class="detail-section run-it${radiomics ? ' run-steps' : ''}" id="run-it">
       <h2>Run it</h2>
-      <p>Ask your agent, once it is <a href="/get-started/#connect-agent" data-route>connected to MedMLX</a>:</p>
-      ${commandLine('agent-prompt', run.prompt, 'agent prompt', 'prompt')}
-      <p>Or run it from the terminal, in the folder that holds your files. Weights download on the first run.</p>
-      ${terminal('model-run-command', `Run ${item.name}`, runCommand(run))}
-      <p class="note">${run.output ? html`${cardText(run.output)} ` : ''}${run.also ? html`${cardText(run.also)} ` : ''}<code>describe</code> lists every argument the model takes.</p>
+      ${runModes}
+      <div id="run-terminal">
+        ${radiomics ? radiomicsSteps(run) : html`
+          <p>Run these commands in your working folder.${run.before ? '' : ' Weights download on the first run.'}</p>
+          ${terminal('model-run-command', `Run ${item.name}`, shellLines(runCommand(run)))}
+          <p class="note">${run.output ? html`${cardText(run.output)} ` : ''}${run.also ? html`${cardText(run.also)} ` : ''}<code>describe</code> lists every argument the model takes.</p>`}
+      </div>
+      <div id="run-agent">
+        <p><a href="/get-started/#connect-agent" data-route>Connect your agent</a>, then send this prompt.</p>
+        ${radiomics ? radiomicsMaskNote : ''}
+        ${commandLine('agent-prompt', run.prompt, 'agent prompt', 'prompt')}
+      </div>
     </section>`;
 }
 
@@ -1079,14 +1254,43 @@ function titleFit(name) {
   return em > 8.4 ? 'title-longer' : em > 6.7 ? 'title-long' : '';
 }
 
+// Keep the nearest anatomical or task matches together when a category exceeds four previews.
+const segmentationGroups = [
+  ['totalsegmentator-mlx', 'mlx-segment-ct', 'nnunet-mlx', 'segresnet-mlx', 'swin-unetr-mlx'],
+  ['segresnet-mlx', 'unest-mlx', 'swin-unetr-mlx', 'mlx-segment-ct', 'totalsegmentator-mlx'],
+  ['siam', 'synthseg-mlx', 'nnunet-mlx', 'medsam2-mlx', 'sam3-mlx'],
+  ['medsam2-mlx', 'sam3-mlx', 'biomedparse-mlx', 'mlx-segment-ct', 'flexible-unet-mlx'],
+  ['musclemap-mlx', 'totalsegmentator-mlx', 'flexray-mlx', 'mlx-segment-ct', 'medsam2-mlx'],
+];
+
+/** Show up to four other models and link to the full task if there are more. */
+function relatedModels(item) {
+  const others = catalog.filter(other => other.task === item.task && other !== item);
+  if (!others.length) return '';
+  const order = segmentationGroups.find(group => group.includes(item.slug));
+  const picks = order ? order.map(slug => others.find(other => other.slug === slug)).filter(Boolean) : others.slice(0, 4);
+  return html`<section class="detail-section related-models">
+    <h2>More ${item.task.toLowerCase()}</h2>
+    ${others.length > picks.length ? html`<a class="all-models" href="/models/?task=${encodeURIComponent(item.task)}" data-route>All ${others.length + 1} models <span aria-hidden="true">›</span></a>` : ''}
+    <ul>
+      ${picks.map(other => html`<li><a href="${other.href}" data-route>
+        <img src="/assets/hero/catalog-${other.slug}-compact.webp" width="432" height="324" loading="lazy" decoding="async" alt="">
+        ${other.name}
+      </a></li>`)}
+    </ul>
+  </section>`;
+}
+
 /** Render a published model's card, setup link and related models. */
 function runtimePage(item) {
   const { weights } = modelCards[item.slug];
+  const media = modelMedia[item.slug];
+  const source = media?.dataset || media?.caption;
+  const version = html`<p class="meta">${item.slug === item.distribution ? 'Version' : `Runs in ${item.distribution}`} <a href="${item.source}">${item.version}</a> · <a href="${item.latest}">Latest release</a> · Apple Silicon</p>`;
   const weightLink = weights.length === 1 ? weights[0].url : '#downloads';
   const fit = titleFit(item.name);
-  const related = catalog.filter(other => other.task === item.task && other !== item);
   return html`
-    <section class="container page-head${modelMedia[item.slug] ? ' with-media' : ''}">
+    <section class="container page-head${media ? ' with-media showcase' : ''}">
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="/models/" data-route>Models</a> <span aria-hidden="true">/</span>
         <a href="/models/?task=${encodeURIComponent(item.task)}" data-route>${item.task}</a> <span aria-hidden="true">/</span>
@@ -1098,12 +1302,13 @@ function runtimePage(item) {
         <p class="lead">${item.description}</p>
         ${item.upstream ? html`<p class="credit">Original model: ${item.upstream.name} by ${item.upstream.authors} ·
           <a href="${item.upstream.repository}">Repository</a> · <a href="${item.upstream.paper}">Paper</a></p>` : ''}
-        <p class="meta">${item.slug === item.distribution ? 'Version' : `Runs in ${item.distribution}`} <a href="${item.source}">${item.version}</a> · <a href="${item.latest}">Latest release</a> · Apple Silicon</p>
         <div class="actions">
           <a class="button" href="#run-it">Run it</a>
           <a class="button secondary" href="${item.source}">GitHub</a>
           ${weights.length ? html`<a class="button secondary" href="${weightLink}">Weights</a>` : ''}
         </div>
+        ${version}
+        ${media && !media.answer ? html`<p class="image-source"><a href="/assets/hero/credits.html">${source ? `${source} · ` : ''}Image credits</a></p>` : ''}
       </div>
       ${pageMedia(item)}
     </section>
@@ -1111,12 +1316,7 @@ function runtimePage(item) {
     <div class="container page-body">
       ${runSection(item)}
       ${runtimeCard(item)}
-      ${related.length ? html`<section class="detail-section">
-        <h2>More ${item.task.toLowerCase()}</h2>
-        <ul class="resource-list">
-          ${related.map(other => html`<li><a href="${other.href}" data-route>${other.name}</a></li>`)}
-        </ul>
-      </section>` : ''}
+      ${relatedModels(item)}
     </div>`;
 }
 
@@ -1193,7 +1393,7 @@ export function route(path, search = '') {
     preview: model ? {
       url: `${siteUrl}/assets/brand/${modelMedia[model.slug]?.preview ?? model.slug}.png`,
       alt: `${model.name}. ${modelMedia[model.slug].previewTask}`,
-    } : { url: `${siteUrl}/assets/brand/social-card.png`, alt: 'MedMLX: on-device medical imaging AI for Apple Silicon, over segmentation outputs' },
+    } : { url: `${siteUrl}/assets/brand/social-card.png`, alt: 'MedMLX. Medical imaging. Native on Mac. CT and brain MRI labels beside a 3D torso.' },
     canonical, title, fullTitle: title ? `${title} — MedMLX` : siteTitle, description: summary(description), body,
     data: { '@context': 'https://schema.org', '@graph': [project, ...maintainers, labData, scholarlyArticle, ...data] },
   });

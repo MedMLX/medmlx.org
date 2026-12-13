@@ -43,9 +43,8 @@ import nibabel as nib
 import numpy as np
 import vtk
 from anatomy import lookup
-from PIL import Image
-from spin_poster import save_spin_poster
 from scipy.ndimage import gaussian_filter, zoom
+from turntable import turntable
 from vtk.util.numpy_support import numpy_to_vtk
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -158,14 +157,11 @@ def actor(poly, name, clip):
     return item
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    parser.add_argument('labels', type=Path)
-    parser.add_argument('--poster-only', action='store_true', help='Render only the native-resolution still.')
-    args = parser.parse_args()
+def spin_scene(labels_path):
+    """Prepare the model-page CT surfaces once for a sequence of views."""
     from totalsegmentator_mlx.labels import LABELS
 
-    image = nib.as_closest_canonical(nib.load(args.labels))
+    image = nib.as_closest_canonical(nib.load(labels_path))
     labels = np.asarray(image.dataobj).astype(np.int16)
     spacing = [float(z) for z in image.header.get_zooms()[:3]]
     if not np.allclose(image.affine[:3, :3], np.diag(spacing)):
@@ -236,15 +232,24 @@ def main():
     camera.SetViewUp(0, 0, 1)
     camera.SetParallelScale(scale)
 
-    window = vtk.vtkRenderWindow()
-    window.SetOffScreenRendering(1)
-    window.SetMultiSamples(0)
-    window.AddRenderer(renderer)
-    window.SetSize(FRAME[0] * SUPERSAMPLE, FRAME[1] * SUPERSAMPLE)
-    fade = np.ones(FRAME[1])
-    ramp = int(FADE * FRAME[1])
-    t = np.linspace(0, 1, ramp)
-    fade[-ramp:] = (1 - t * t * (3 - 2 * t))
+    source = {
+        'dataset': 'autoPET-III-Lite (subset of the autoPET III challenge data)',
+        'case': 'fdg_0117d7f11f', 'license': 'CC BY-NC 4.0',
+        'segmentation': "totalsegmentator-mlx standard mode, labels on the model's 1.5 mm grid "
+                        "before resampling to the CT grid",
+        'label_grid_mm': spacing, 'labels_present': len(present),
+        'labels_drawn': [LABELS[v] for v in drawn],
+    }
+    draw = turntable(renderer, lights, FRAME, SUPERSAMPLE, FADE, light_origin=START_AZIMUTH)
+    return draw, source, clip_z
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    parser.add_argument('labels', type=Path)
+    parser.add_argument('--poster-only', action='store_true', help='Render only the native-resolution still.')
+    args = parser.parse_args()
+    draw, source, clip_z = spin_scene(args.labels)
     RUN_DIR.mkdir(parents=True, exist_ok=True)
     video = ASSETS / 'totalseg-spin.mp4'
     ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
@@ -256,33 +261,14 @@ def main():
               '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
               '-color_range', 'tv', '-movflags', '+faststart', '-an', '-map_metadata', '-1']
     for index in range(FRAMES):
-        # Turn toward the patient's left from the figure's view; superior stays up.
-        turn = np.radians(START_AZIMUTH + 360.0 * index / FRAMES)
-        camera.SetPosition(centre[0] - 2000 * np.sin(turn), centre[1] + 2000 * np.cos(turn), centre[2])
-        delta = turn - np.radians(START_AZIMUTH)
-        cos, sin = np.cos(delta), np.sin(delta)
-        for light, (dx, dy, dz) in lights:
-            light.SetPosition(centre[0] + cos * dx - sin * dy, centre[1] + sin * dx + cos * dy, centre[2] + dz)
-        renderer.ResetCameraClippingRange()
-        window.Render()
-        grab = vtk.vtkWindowToImageFilter()
-        grab.SetInput(window)
-        grab.ReadFrontBufferOff()
-        grab.Update()
-        data = grab.GetOutput()
-        width, height, _ = data.GetDimensions()
-        pixels = np.frombuffer(data.GetPointData().GetScalars(), dtype=np.uint8)
-        pixels = pixels.reshape(height, width, -1)[::-1, :, :3]
+        poster = ASSETS / 'totalseg-spin-poster.webp' if index == 0 else None
+        frame = draw(START_AZIMUTH + 360.0 * index / FRAMES, poster)
         if index == 0:
-            save_spin_poster(pixels, FADE, ASSETS / 'totalseg-spin-poster.webp')
             if args.poster_only:
                 return
             process = subprocess.Popen([ffmpeg, '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
                                         '-s', f'{FRAME[0]}x{FRAME[1]}', '-r', str(FPS), '-i', '-', *encode,
                                         str(video)], stdin=subprocess.PIPE)
-        frame = Image.fromarray(np.ascontiguousarray(pixels)).resize(FRAME, Image.LANCZOS)
-        rgb = np.asarray(frame, dtype=np.float64) * fade[:, None, None]
-        frame = Image.fromarray(np.uint8(np.round(rgb)))
         process.stdin.write(frame.tobytes())
         print(f'{index + 1}/{FRAMES}', end='\r', flush=True)
     process.stdin.close()
@@ -292,13 +278,8 @@ def main():
     record = {
         'schema_version': 1,
         'method': 'marching-cubes surfaces of a saved totalsegmentator-mlx standard-mode label map, '
-                  'rendered from FRAMES camera angles about the vertical axis',
-        'source': {'dataset': 'autoPET-III-Lite (subset of the autoPET III challenge data)',
-                   'case': 'fdg_0117d7f11f', 'license': 'CC BY-NC 4.0',
-                   'segmentation': 'totalsegmentator-mlx standard mode, labels on the model\'s 1.5 mm grid '
-                                   'before resampling to the CT grid',
-                   'label_grid_mm': spacing, 'labels_present': len(present),
-                   'labels_drawn': [LABELS[v] for v in drawn]},
+                  f'rendered from {FRAMES} camera angles about the vertical axis',
+        'source': source,
         'display': {
             'renderer': 'docs/hero/render_totalseg_spin.py',
             'hidden': list(HIDDEN), 'translucent': TRANSLUCENT,

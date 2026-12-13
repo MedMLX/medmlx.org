@@ -4,13 +4,17 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { catalogJson, llmsFullText, llmsText, markdownUrl, modelMarkdown, prerender, robots, sitemap } from './prerender.mjs';
-import { catalog, matchesModel, route, routes, siteUrl } from '../site/render.js';
-import { releases } from '../site/releases.js';
+import { bibtex, catalog, matchesModel, route, routes, siteUrl } from '../site/render.js';
+import {
+  claudeConnectCommand, codexConnectCommand, jsonConnectConfig, medmlxInstallCommand,
+  medmlxSetupCommand, releases, sampleCtCommand, sampleCtRunCommand, uvInstallCommand,
+} from '../site/releases.js';
 import { modelCards } from '../site/model-cards.js';
-import { runExamples } from '../site/models.js';
+import { runCommand, runExamples } from '../site/models.js';
 
 const shell = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
 const tag = (html, pattern) => html.match(pattern)?.[1];
+const text = value => value.replace(/<\/?span[^>]*>/g, '').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
 
 test('every route prerenders with its own title, description, canonical URL and content', () => {
   const titles = new Set();
@@ -45,6 +49,19 @@ test('model pages share distinct local preview images at the advertised size', (
   }
 });
 
+test('the catalog pairs each gallery caption with its list description in display order', () => {
+  const html = prerender(shell, '/models/');
+  const rows = [...html.matchAll(/<li class="catalog-item"[^>]*>([\s\S]*?)<details class="install-details">/g)];
+  assert.equal(rows.length, catalog.length);
+  for (const [, row] of rows) {
+    assert.ok(tag(row, /class="gallery-caption">([^<]+)<\/p>/)?.trim(), row);
+    assert.ok(tag(row, /class="list-description">([^<]+)<\/p>/)?.trim(), row);
+  }
+  assert.deepEqual(rows.slice(0, 8).map(([, row]) => tag(row, /<h3><a [^>]+>([^<]+)<\/a>/)), [
+    'TotalSegmentator', 'SIAM', 'MuscleMap', 'MLX-Segment-CT', 'SegResNet', 'UNesT', 'SwinUNETR', 'nnU-Net',
+  ]);
+});
+
 test('mobile catalog thumbnails have local lossless sources sized for the crop', () => {
   const html = prerender(shell, '/models/');
   const thumbs = [...html.matchAll(/<a class="catalog-thumb( portrait)?"[^>]*>([\s\S]*?)<\/a>/g)];
@@ -66,9 +83,35 @@ test('mobile catalog thumbnails have local lossless sources sized for the crop',
   }
 });
 
+test('the task gallery links every scan to its catalog filter', () => {
+  const home = prerender(shell, '/');
+  for (const task of new Set(catalog.map(item => item.task))) {
+    const link = `href="/models/?task=${encodeURIComponent(task)}"`;
+    const card = home.split(link)[1]?.split('</a>')[0];
+    assert.ok(card?.includes(`<h3>${task}</h3>`), task);
+    assert.match(card, /class="task-image"/);
+  }
+});
+
+test('turntables keep source attribution and the controls for each available view', () => {
+  for (const [slug, second] of [['totalsegmentator-mlx', 'slices'], ['siam', 'slices'],
+    ['musclemap-mlx', 'hip'], ['mlx-segment-ct'], ['segresnet-mlx']]) {
+    const html = prerender(shell, `/models/${slug}/`);
+    assert.match(html, /class="image-source"><a href="\/assets\/hero\/credits.html">[^<]+ · Image credits/);
+    assert.match(html, /data-scrub="turn"/);
+    assert.match(html, /Drag to rotate/);
+    if (second) assert.ok(html.includes(`data-view="${second}"`), slug);
+  }
+});
+
+test('MedGemma quotes the model under the full chest radiograph', () => {
+  const html = prerender(shell, '/models/med-vlm-mlx/');
+  assert.match(html, /medgemma-chest\.webp"[^>]*>\s*<figcaption>\s*<q>Overall, this is a normal chest radiograph\.<\/q>\s*<span>MedGemma 1\.5 4B/);
+});
+
 test('model comparisons expose the labeled CT pair and interactive mask sliders', () => {
   const kidney = prerender(shell, '/models/lesiondiffusion-mlx/');
-  const pair = tag(kidney, /comparison-pair">([\s\S]*?)<figcaption>/);
+  const pair = tag(kidney, /comparison-pair">([\s\S]*?)<\/figure>/);
   assert.match(pair, /Original CT<img src="\/assets\/hero\/lesiondiffusion-mlx-original\.webp"/);
   assert.match(pair, /Synthetic lesion<img src="\/assets\/hero\/lesiondiffusion-mlx-output\.webp"/);
   for (const slug of ['sam3-mlx', 'flexible-unet-mlx']) {
@@ -81,12 +124,30 @@ test('every catalog entry has a page in the route list', () => {
   assert.equal(new Set(routes).size, routes.length);
 });
 
+test('every model offers both run methods with the exact reviewed commands and prompt', () => {
+  for (const item of catalog) {
+    const html = prerender(shell, item.href);
+    const run = runExamples[item.slug];
+    const commands = [...html.matchAll(/<code id="(model-[a-z]+-command)">([\s\S]*?)<\/code>/g)];
+    const lines = commands.map(([, id, command]) => {
+      assert.ok(html.includes(`data-copy="${id}"`), id);
+      return text(command);
+    });
+    const prompt = tag(html, /<code id="agent-prompt">([\s\S]*?)<\/code>/);
+    assert.deepEqual(lines, item.slug === 'mlxradiomics' ? runCommand(run).split('\n') : [runCommand(run)], item.slug);
+    assert.equal(text(prompt), run.prompt, item.slug);
+    assert.match(html, /value="terminal" aria-controls="run-terminal" checked/);
+    assert.match(html, /value="agent" aria-controls="run-agent"/);
+    assert.match(html, /class="container page-head with-media showcase"/);
+    assert.match(html, /href="\/assets\/hero\/credits.html"/);
+  }
+});
+
 test('every runtime card exposes its reviewed source, limits and resource evidence without a browser', () => {
   for (const item of catalog) {
     const body = String(route(item.href.replace(/\/$/, '')).body);
     assert.match(body, /Model card/);
     assert.ok(body.includes(item.source), item.distribution);
-    assert.ok(body.includes(`medmlx run ${runExamples[item.slug].id} `), `${item.slug} run command`);
     const card = modelCards[item.slug];
     assert.equal(card.version, item.version);
     if (card.limitations.length) assert.match(body, /Before you run/);
@@ -96,6 +157,26 @@ test('every runtime card exposes its reviewed source, limits and resource eviden
   }
   const generation = String(route('/models/mlx-generate-ctmr').body);
   assert.match(generation, /General MRI generates T1 only/);
+});
+
+test('memory and download bars use separate scales and keep the measurements with their inputs', () => {
+  const body = prerender(shell, '/models/nnunet-mlx/');
+  const comparison = metric => tag(body, new RegExp(`id="compare-${metric}"[^>]*>([\\s\\S]*?)</ul>`));
+  const bars = panel => [...panel.matchAll(/<rect width="([\d.]+)%"/g)].map(match => Number(match[1]));
+  const rows = modelCards['nnunet-mlx'].measurements.find(fact => fact.table).table;
+  const peaks = comparison('peak');
+  const downloads = comparison('download');
+  for (const [i, row] of rows.entries()) {
+    const peak = peaks.split('<li>')[i + 1].split('</li>')[0];
+    assert.ok(peak.includes(row.model) && peak.includes(row.peak) && peak.includes(row.input));
+    const weight = modelCards['nnunet-mlx'].weights[row.weight];
+    const download = downloads.split('<li>')[i + 1].split('</li>')[0];
+    assert.ok(download.includes(row.model) && download.includes(weight.url) && download.includes(weight.size));
+  }
+  assert.equal(bars(peaks)[0], 100 * 5.5 / 16);
+  assert.ok(Math.abs(bars(downloads)[0] - 100 * 0.1 / 2.8) < 1e-6);
+  const medsam = prerender(shell, '/models/medsam2-mlx/');
+  assert.equal(bars(tag(medsam, /id="compare-peak"[^>]*>([\s\S]*?)<\/ul>/)).length, 1, 'only the measured model has a bar');
 });
 
 test('model cards render summaries safely and keep supporting excerpts out of the page', () => {
@@ -147,10 +228,74 @@ test('both abdominal 3D views expose a poster and a draggable 60 fps turntable',
 });
 
 test('catalog URLs restore search text and task selection when revisited', () => {
-  const body = String(route('/models', '?q=SynthSeg&task=Segmentation').body);
+  assert.match(String(route('/models').body), /name="view" value="gallery"[^>]* checked/);
+  const body = String(route('/models', '?q=SynthSeg&task=Segmentation&view=list').body);
+  assert.match(body, /name="view" value="list"[^>]* checked/);
   assert.match(body, /id="model-search"[^>]*value="SynthSeg"/);
   assert.match(body, /name="task" value="Segmentation"\s+checked/);
   assert.match(body, /<option value="Segmentation" selected>/);
+});
+
+test('the setup guide preserves every reviewed shell command and client configuration', () => {
+  const html = prerender(shell, '/get-started/');
+  const commands = new Map([...html.matchAll(/<code id="([^"]+)">([\s\S]*?)<\/code>/g)]
+    .map(([, id, content]) => [id, text(content)]));
+  for (const [id, expected] of [
+    ['uv-install-command', uvInstallCommand], ['medmlx-install-command', medmlxInstallCommand],
+    ['sample-ct-command', sampleCtCommand], ['medmlx-run-command', sampleCtRunCommand],
+    ['medmlx-setup-command', medmlxSetupCommand], ['claude-connect-command', claudeConnectCommand],
+    ['codex-connect-command', codexConnectCommand], ['json-connect-config', jsonConnectConfig],
+  ]) {
+    assert.equal(commands.get(id), expected, id);
+    assert.ok(html.includes(`data-copy="${id}"`), id);
+  }
+  assert.match(html, /id="connect-agent"[^>]*>[\s\S]*?aria-controls="run-agent"/);
+});
+
+test('the community example links to a requested model with both views', () => {
+  const html = prerender(shell, '/community/');
+  const example = tag(html, /class="community-example" href="([^"]+)"/);
+  assert.ok(catalog.find(model => model.href === example)?.request);
+  assert.match(html, /siam-slices-poster.webp/);
+  assert.match(html, /siam-spin-poster.webp/);
+});
+
+test('all MCP guide navigation links have a destination on the page', () => {
+  const html = prerender(shell, '/mcp/');
+  const sections = tag(html, /<details class="mcp-sections"[^>]*>([\s\S]*?)<\/details>/);
+  assert.ok(sections.includes('On this page'));
+  const links = [...html.matchAll(/href="#([^"]+)"/g)];
+  assert.ok(links.length);
+  for (const [, id] of links) assert.ok(html.includes(`id="${id}"`), id);
+});
+
+test('related previews link distinct models from the same task and use their own thumbnails', () => {
+  for (const item of catalog) {
+    const peers = catalog.filter(other => other.task === item.task && other !== item);
+    if (!peers.length) continue;
+    const body = String(route(item.href.slice(0, -1)).body);
+    const section = tag(body, /class="detail-section related-models">([\s\S]+?)<\/section>/);
+    assert.ok(section, item.name);
+    const links = [...section.matchAll(/<li><a href="([^"]+)" data-route>\s*<img src="([^"]+)"/g)];
+    assert.equal(links.length, Math.min(4, peers.length), item.name);
+    assert.equal(new Set(links.map(link => link[1])).size, links.length);
+    for (const [, href, src] of links) {
+      const peer = peers.find(other => other.href === href);
+      assert.ok(peer, href);
+      assert.equal(src, `/assets/hero/catalog-${peer.slug}-compact.webp`);
+    }
+    if (peers.length > 4) {
+      assert.ok(section.includes(`href="/models/?task=${encodeURIComponent(item.task)}"`));
+      assert.ok(section.includes(`All ${peers.length + 1} models`));
+    }
+  }
+});
+
+test('About links the SIAM image and keeps the full citation available for copying', () => {
+  const body = prerender(shell, '/about/');
+  assert.match(body, /href="\/models\/siam\/" data-route>\s*<img src="\/assets\/hero\/siam-spin-poster.webp"/);
+  assert.match(body, /data-copy="article-bibtex">Copy BibTeX/);
+  assert.equal(tag(body, /<pre id="article-bibtex">([\s\S]+?)<\/pre>/), bibtex);
 });
 
 test('the 404 page is not indexed and has no canonical URL', () => {
