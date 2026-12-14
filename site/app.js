@@ -419,9 +419,8 @@ function showHero() {
   const template = document.querySelector('#hero-views');
   if (!template) return;
   const views = template.content.children;
-  const previous = history.state?.heroIndex;
-  heroIndex ??= previous === undefined ? Math.floor(Math.random() * views.length) : (previous + 1) % views.length;
-  history.replaceState({ ...history.state, heroIndex }, '');
+  heroIndex ??= (history.state?.nextHeroIndex ?? 0) % views.length;
+  history.replaceState({ ...history.state, nextHeroIndex: heroIndex + 1 }, '');
   template.replaceWith(views[heroIndex]);
 }
 

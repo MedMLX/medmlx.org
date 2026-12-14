@@ -2,8 +2,8 @@
 
 ## Homepage
 
-The homepage loads one linked still per visit and advances to the next on
-reload. It uses the original [MuscleMap](#musclemap-views) and
+The homepage opens with the SynthSeg cortical surface. Each reload shows
+the next still. The other views use the original [MuscleMap](#musclemap-views) and
 [TotalSegmentator](#totalsegmentator-turntable) posters from autoPET-III-Lite,
 the [SIAM](#siam-views) cutaway from OpenNeuro ds000001 and the
 [SegResNet](#kidney-and-abdominal-turntables) kidney from CPTAC-CCRCC.

@@ -575,10 +575,10 @@ function tabbedTerminal(id, label, steps) {
 /** Render the landing page and its task links. */
 function homePage() {
   const views = [
+    ['synthseg-mlx', 'cortex', 1499, 1357, '3D view of cortical regions from T1 MRI'],
     ['musclemap-mlx', 'torso', 1920, 1440, 'Back and hip muscles in 3D from CT'],
     ['siam', 'head', 1920, 1440, '3D cutaway of brain structures on T1 MRI'],
     ['totalsegmentator-mlx', 'torso', 1920, 1440, 'Rib cage, heart and abdominal organs in 3D from CT'],
-    ['synthseg-mlx', 'cortex', 1499, 1357, '3D view of cortical regions from T1 MRI'],
     ['segresnet-mlx', 'kidney', 1440, 1080, 'Left kidney and vessels in 3D from three-phase CT'],
   ].map(([slug, view, width, height, description]) => {
     const model = catalog.find(item => item.slug === slug);

@@ -22,10 +22,13 @@ try {
     await driver.sendDevToolsCommand('Emulation.setDeviceMetricsOverride', {
       width, height, deviceScaleFactor: 1, mobile: width === 390,
     });
+    await driver.get('about:blank');
     await driver.get(url);
-    const seen = new Set();
-    for (let i = 0; i < heroImages.size; i++) {
-      if (i) await driver.navigate().refresh();
+    const first = await checkHero();
+    assert.equal(first, '/models/synthseg-mlx/', 'Start each visit with the SynthSeg brain');
+    const seen = new Set([first]);
+    for (let i = 1; i < heroImages.size; i++) {
+      await driver.navigate().refresh();
       seen.add(await checkHero());
     }
     assert.deepEqual(seen, new Set(heroImages.keys()), 'Show all featured models before repeating');
