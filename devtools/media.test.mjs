@@ -116,7 +116,7 @@ test('model views retry downloads, release clips on navigation and buffer stream
     video.dataset.src = '/assets/hero/siam-spin.mp4';
     video.networkState = 2;
     video.readyState = 1;
-    let buffered = 0.1;
+    let buffered = 0.43;
     video.buffered = { length: 1, end: () => buffered };
     let starts = 0;
     video.play = async () => { starts++; };
@@ -127,7 +127,7 @@ test('model views retry downloads, release clips on navigation and buffer stream
     assert.equal(video.attributes.get('src'), video.dataset.src);
     video.dispatchEvent(new Event('loadedmetadata'));
     assert.equal(starts, 0);
-    buffered = 1;
+    buffered = 0.7;
     video.dispatchEvent(new Event('progress'));
     video.dispatchEvent(new Event('progress'));
     assert.equal(starts, 1);

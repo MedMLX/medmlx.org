@@ -140,7 +140,7 @@ function setupSeekableVideo(video, stream, onReady) {
     // Let the poster finish loading before playback competes for bandwidth.
     // A browser that suspends preloading needs play() to fetch more frames.
     if (stream && video.networkState !== video.NETWORK_IDLE &&
-        (!video.buffered.length || video.buffered.end(0) < 0.8)) return;
+        (!video.buffered.length || video.buffered.end(0) < 0.6)) return;
     ready = true;
     onReady();
   };
