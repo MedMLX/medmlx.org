@@ -38,7 +38,7 @@ THUMBS = {
     'sam3-mlx': ('sam3-mlx-output.webp', None),
     'biomedparse-mlx': ('featured-prompt.webp', None),
     'musclemap-mlx': ('musclemap-spin-poster.webp', None),
-    'synthseg-mlx': ('featured-brain.webp', None),
+    'synthseg-mlx': ('synthseg-cortex.webp', None),
     'flexray-mlx': ('featured-xray.webp', None),
     'flexible-unet-mlx': ('flexible-unet-mlx-output.webp', None),
     'lung-nodule-mlx': ('nodule-scroll-poster.webp', (224, 185, 480, 377)),  # lung detail with the predicted box

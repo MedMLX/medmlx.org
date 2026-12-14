@@ -94,12 +94,16 @@ animation that returns to its starting position at the loop seam. The renderer
 removes figure headings, matches backgrounds and composites at twice the film's
 resolution before resampling.
 
-## Task card loops
+## Task cards and model videos
 
-Six task cards loop real model output, computed from 2026-10-31 to 2026-12-09. Each has
-`<name>.mp4`, `<name>-poster.webp` (frame 0, shown for reduced motion and data
-saving; the nodule loop starts on its box-center slice), `<name>-run.json` (inputs, runtime, settings and display) and a renderer
-in `docs/hero/`. Raw outputs stay in `dist/<name>-demo/`.
+The six homepage cards use stills. Segmentation, Detection, Generation and
+Quantitative imaging use the posters from `abdomen-scroll`, `nodule-scroll`,
+`generation-grid` and `radiomics-features`. Vision-language uses MedGemma’s
+`catalog-med-vlm-mlx.webp`. Feature extraction uses `merlin-features-poster.webp`.
+
+The following model page loops include an MP4, a WebP poster and a JSON run
+record with inputs, settings and display parameters. Renderers live in
+`docs/hero/`. Raw outputs stay in `dist/<name>-demo/`.
 
 - `abdomen-scroll`: swin-unetr-mlx 0.4.1 organ labels on HCC-TACE-Seg case
   HCC_063, 35 axial slices, soft-tissue window, in the slice stacks' anatomy
@@ -127,17 +131,24 @@ in `docs/hero/`. Raw outputs stay in `dist/<name>-demo/`.
   CT down the stack and back. Rebuild from the saved feature vectors and input
   slices with `uv run docs/hero/render_feature_scroll.py render`.
 
-
-The cards play these only while visible, pause off-screen or in a hidden tab,
-and each has its own pause button.
-
 ## Model page images
+
+SynthSeg opens with the [cortical surface](#homepage) and offers the synthetic
+T1 slice in `featured-brain.webp` as a second view. The catalog uses the
+cortical surface rendered through `uv run docs/hero/render_catalog_thumbs.py`.
+
+Merlin uses the rotating projections of channels 89 and 47 from the first
+feature grid of TotalSegmentator CT s1366 (Jakob Wasserthal, CC BY 4.0).
+From the merlin-mlx checkout, run
+`uv run --script docs/render.py work/s1366.npy work/features/features.npz work/figures --movie`
+with the prepared scan and matching features described in the technical notes.
+Copy `merlin-features-poster.webp` here for the Feature extraction card.
 
 Most model pages with a single still use
 `featured-<card>.webp`: each subject centered at native resolution on a black 4:3 canvas at
 86% fill, so wide slices and 3D renders appear at a consistent size. Their
 sources are `liver.webp`; `medsam-slice.webp`, a medsam2-mlx 0.2.8 box-prompted
-mask on the LUNA16 CT used by the Vision-language card, recorded in
+mask on the LUNA16 CT used by MLX-Reason-CT, recorded in
 `medsam-slice-run.json`; `biomedparse-panel.webp`, the text-prompt panel of
 biomedparse-mlx v0.1.5 `docs/example-abdomen.png`, flipped vertically because
 that figure shows posterior at the top (the film's `prompt.webp` is flipped the

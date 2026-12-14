@@ -6,11 +6,11 @@ import { Builder, By } from 'selenium-webdriver';
 import chrome from 'selenium-webdriver/chrome.js';
 
 const heroImages = new Map([
-  ['/models/musclemap-mlx/', 'musclemap-spin-poster'],
+  ['/models/synthseg-mlx/', 'synthseg-cortex'],
   ['/models/totalsegmentator-mlx/', 'totalseg-spin-poster'],
   ['/models/siam/', 'siam-spin-poster'],
+  ['/models/musclemap-mlx/', 'musclemap-spin-poster'],
   ['/models/segresnet-mlx/', 'segresnet-spin-poster'],
-  ['/models/synthseg-mlx/', 'synthseg-cortex'],
 ]);
 
 const driver = await new Builder().disableEnvironmentOverrides().forBrowser('chrome')
@@ -27,7 +27,7 @@ try {
     let changedAt = Date.now();
     const first = await checkHero();
     assert.equal(first, '/models/synthseg-mlx/', 'Start each visit with the SynthSeg brain');
-    const seen = new Set([first]);
+    const seen = [first];
     let previous = first;
     for (let i = 1; i <= heroImages.size; i++) {
       await driver.wait(() => driver.executeScript(() => {
@@ -44,16 +44,20 @@ try {
       assert.ok(elapsed >= 4200 && elapsed <= 6200, 'Show each still for five seconds');
       previous = await checkHero();
       if (i === heroImages.size) assert.equal(previous, first, 'Loop back to SynthSeg');
-      else seen.add(previous);
+      else seen.push(previous);
     }
-    assert.deepEqual(seen, new Set(heroImages.keys()), 'Show all featured models before repeating');
+    assert.deepEqual(seen, [...heroImages.keys()], 'Match the gallery order before repeating');
   }
 
-  const card = await driver.findElement(By.css('.task-item:last-child .task-card'));
-  const preview = await card.findElement(By.css('video'));
-  assert.equal(await preview.getDomAttribute('poster'), null, 'Distant card loaded its poster on arrival');
-  await driver.executeScript(element => element.scrollIntoView({ block: 'center' }), card);
-  await driver.wait(() => preview.getAttribute('poster'), 5000, 'Visible task has no poster');
+  const cards = await driver.findElements(By.css('.task-card'));
+  assert.deepEqual(await driver.executeScript("return [...document.querySelectorAll('.task-card h3')].map(h => h.innerText)"),
+    ['Segmentation', 'Vision-language', 'Feature extraction', 'Detection', 'Generation', 'Quantitative imaging']);
+  for (const item of cards) {
+    await driver.executeScript(element => element.scrollIntoView({ block: 'center' }), item);
+    const image = await item.findElement(By.css('img.task-image'));
+    await driver.wait(() => image.getProperty('naturalWidth'), 5000, 'Task still did not load');
+  }
+  const card = cards.at(-1);
   await card.click();
   await driver.wait(() => driver.executeScript(() => {
     const thumbnail = document.querySelector('.catalog-item:not([hidden]) .catalog-thumb img');
@@ -65,7 +69,27 @@ try {
     const first = groups[0]?.querySelector('.catalog-thumb img');
     return groups.length > 1 && first?.offsetWidth > 0 && first.naturalWidth > 0;
   }), 5000, 'All tasks did not restore the gallery and its previews');
-  console.log('Passed timed desktop and phone heroes, deferred posters and gallery filters.');
+  const featured = await driver.executeScript(() =>
+    [...document.querySelectorAll('.catalog-body h3 a')].slice(0, 5).map(a => a.pathname));
+  assert.deepEqual(featured, [...heroImages.keys()]);
+  await driver.findElement(By.css('.catalog-body h3 a')).click();
+  for (const [view, source] of [['surface', 'synthseg-cortex'], ['slice', 'featured-brain'], ['surface', 'synthseg-cortex']]) {
+    const tab = await driver.findElement(By.css(`[data-view="${view}"]`));
+    if (await tab.getDomAttribute('aria-pressed') !== 'true') await tab.click();
+    const image = await driver.findElement(By.css('.page-media [data-still-view]:not([hidden]) img'));
+    await driver.wait(() => image.getProperty('naturalWidth'), 5000, 'SynthSeg view did not load');
+    assert.equal(await image.getDomAttribute('src'), `/assets/hero/${source}.webp`);
+    const credit = await driver.findElement(By.css('.image-source a:not([hidden])'));
+    assert.equal(await credit.getDomAttribute('data-still-view'), view);
+  }
+  const credits = await driver.findElement(By.css('.image-source a:not([hidden])')).getAttribute('href');
+  await driver.navigate().back();
+  await driver.wait(() => driver.executeScript("return !!document.querySelector('.catalog-list')"), 5000);
+
+  await driver.get(credits);
+  await driver.wait(() => driver.executeScript("return document.querySelector('#synthseg')?.open"), 5000,
+    'The image credit link should open the SynthSeg scan sources');
+  console.log('Passed timed desktop and phone heroes, task stills, SynthSeg views and credits and gallery filters.');
 } finally {
   await driver.quit();
 }

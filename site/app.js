@@ -7,7 +7,6 @@ const main = document.querySelector('#main');
 const announcer = document.querySelector('#announcer');
 const copyResets = new WeakMap();
 let disposeHero = () => {};
-let disposeTaskLoops = () => {};
 let disposeScrubs = () => {};
 let renderedLocation = '';
 let renderer;
@@ -72,63 +71,6 @@ function filterCatalog({ updateQuery = false } = {}) {
 
 // Media
 
-/**
- * Play task-card loops only while they are on screen. Reduced motion and data
- * saving keep the poster.
- */
-function setupTaskLoops() {
-  const items = [...document.querySelectorAll('.task-item')]
-    .filter(item => item.querySelector('video'));
-  if (!items.length) return () => {};
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const visible = new Set();
-  let disposed = false;
-  const sync = () => {
-    if (disposed) return;
-    const still = motion.matches || navigator.connection?.saveData;
-    for (const item of items) {
-      const video = item.querySelector('video');
-      if (still) {
-        // Unloading the source shows the poster again.
-        if (video.hasAttribute('src')) {
-          video.removeAttribute('src');
-          video.load();
-        }
-      } else if (document.hidden || !visible.has(item)) {
-        video.pause();
-      } else {
-        if (!video.hasAttribute('src')) video.src = video.dataset.src;
-        video.muted = true;
-        // Blocked autoplay keeps the poster; a pause interrupts a pending play.
-        video.play().catch(() => {});
-      }
-    }
-  };
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) visible.add(entry.target);
-      else visible.delete(entry.target);
-    }
-    sync();
-  }, { threshold: 0.25 });
-  items.forEach(item => observer.observe(item));
-  motion.addEventListener('change', sync);
-  document.addEventListener('visibilitychange', sync);
-  sync();
-  return () => {
-    disposed = true;
-    observer.disconnect();
-    motion.removeEventListener('change', sync);
-    document.removeEventListener('visibilitychange', sync);
-    for (const item of items) {
-      const video = item.querySelector('video');
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-    }
-  };
-}
-
 /** Download a seekable clip even when the static host serves only whole files. */
 function setupSeekableVideo(video, onSourceReady) {
   const download = new AbortController();
@@ -173,7 +115,7 @@ function setupSeekableVideo(video, onSourceReady) {
  */
 function setupScrubs() {
   const views = [...document.querySelectorAll('[data-scrub]')];
-  if (!views.length) return () => {};
+  if (!views.length && !document.querySelector('.page-media [data-view]')) return () => {};
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const cleanups = [];
   const syncs = new Map();
@@ -384,8 +326,7 @@ function setupScrubs() {
       view.hidden = view.dataset.scrub !== button.dataset.view;
       syncs.get(view)();
     }
-    const still = figure.querySelector('[data-still-view]');
-    if (still) {
+    for (const still of figure.closest('.showcase').querySelectorAll('[data-still-view]')) {
       still.hidden = still.dataset.stillView !== button.dataset.view;
     }
   };
@@ -506,7 +447,6 @@ async function renderPage({ moveFocus = false } = {}) {
   }
   renderedLocation = location.pathname + location.search;
   disposeHero();
-  disposeTaskLoops();
   disposeScrubs();
   const page = reuse ? null : renderer.route(path, location.search);
   if (page) {
@@ -518,7 +458,6 @@ async function renderPage({ moveFocus = false } = {}) {
   if (sections) sections.open = !matchMedia('(max-width: 1068px)').matches;
   filterCatalog();
   if (!reuse || location.search) observePreviews();
-  disposeTaskLoops = setupTaskLoops();
   disposeScrubs = setupScrubs();
   for (const link of document.querySelectorAll('.site-header a[data-route]:not(.brand)')) {
     const linkPath = link.pathname.replace(/\/+$/, '') || '/';
