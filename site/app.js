@@ -434,6 +434,7 @@ function setupHero() {
   const hero = template.parentElement;
   const views = [...template.content.children];
   let current = views[0];
+  const firstImage = current.querySelector('img');
   template.replaceWith(current);
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -444,7 +445,7 @@ function setupHero() {
   let timer;
   const sync = () => {
     clearTimeout(timer);
-    if (signal.aborted || !visible || document.hidden || motion.matches ||
+    if (signal.aborted || !visible || !firstImage.complete || document.hidden || motion.matches ||
         navigator.connection?.saveData || hero.matches(':focus-within')) return;
 
     // Load only one view ahead. Keep the current still until the next is ready.
@@ -467,6 +468,9 @@ function setupHero() {
     visible = entries.at(-1).isIntersecting;
     sync();
   });
+  // Start the five seconds after the opening image loads, even on slow connections.
+  firstImage.addEventListener('load', sync, { once: true, signal });
+  firstImage.addEventListener('error', sync, { once: true, signal });
   observer.observe(hero);
   document.addEventListener('visibilitychange', sync, { signal });
   motion.addEventListener('change', sync, { signal });
