@@ -684,6 +684,11 @@ function modelsPage(search = '') {
   const list = parameters.get('view') === 'list';
   const requestedTask = parameters.get('task');
   const selectedTask = tasks.includes(requestedTask) ? requestedTask : '';
+  // Start in the first heading so the phone gallery stays put while filters initialize.
+  const picker = html`<select id="catalog-task" form="catalog-controls" aria-label="Filter by task">
+    <option value="">All tasks</option>
+    ${tasks.map(task => html`<option value="${task}" ${task === selectedTask ? html`selected` : ''}>${task}</option>`)}
+  </select>`;
   const choice = (value, label) => html`<label class="task-chip"><input type="radio" name="task" value="${value}"
     ${value === selectedTask ? html`checked` : ''}><span>${label}</span></label>`;
   return html`
@@ -694,10 +699,6 @@ function modelsPage(search = '') {
           <label for="model-search" class="sr-only">Search models</label>
           <input id="model-search" type="search" value="${parameters.get('q') || ''}" placeholder="Search by model, scan or anatomy" autocomplete="off">
         </div>
-        <select id="catalog-task" form="catalog-controls" aria-label="Filter by task">
-          <option value="">All tasks</option>
-          ${tasks.map(task => html`<option value="${task}" ${task === selectedTask ? html`selected` : ''}>${task}</option>`)}
-        </select>
         <fieldset class="view-options catalog-view">
           <legend class="sr-only">Catalog view</legend>
           <label><input type="radio" name="view" value="gallery" ${!list ? html`checked` : ''}><span>Gallery</span></label>
@@ -715,8 +716,8 @@ function modelsPage(search = '') {
       </form>
       <p id="catalog-empty" class="catalog-empty" hidden>No models match. Try another search or choose All.</p>
       <div class="catalog-groups">
-        ${tasks.map(task => html`<section class="catalog-group" data-task="${task}">
-          <h2><span class="catalog-task-name">${task}</span><span class="catalog-count"></span></h2>
+        ${tasks.map((task, index) => html`<section class="catalog-group" data-task="${task}">
+          <h2><span class="catalog-task-name">${task}${index === 0 && picker}</span><span class="catalog-count"></span></h2>
           <ul class="catalog-list">
             ${catalog.filter(item => item.task === task).map(item => html`
               <li class="catalog-item" data-package="${item.distribution}" data-search="${searchIndex(item)}">
@@ -948,7 +949,7 @@ function mcpPage() {
 
     <div class="container page-body doc-layout">
       <nav class="doc-toc" aria-label="On this page">
-        <details class="mcp-sections" open>
+        <details class="mcp-sections">
           <summary>On this page</summary>
           <ul>${sections.map(([id, title]) => html`<li><a href="#${id}">${title}</a></li>`)}</ul>
         </details>

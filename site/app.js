@@ -264,15 +264,10 @@ function setupScrubs() {
       if (pendingPosition) show(pendingPosition.position, pendingPosition.offset);
       sync();
     };
-    // A tap pauses a playing view and resumes a paused one.
-    const onToggle = () => {
-      if (!view.hidden) { userPaused = !userPaused; sync(); }
-    };
     syncs.set(view, sync);
     const down = event => {
       if (drag) return;
-      drag = { x: event.clientX, y: event.clientY, frame: current(), id: event.pointerId, wasPaused: userPaused, moved: false };
-      if (!resumeAfterScrub) userPaused = true;
+      drag = { x: event.clientX, y: event.clientY, frame: current(), id: event.pointerId, moved: false };
       sync();
       load();
       view.setPointerCapture(event.pointerId);
@@ -296,11 +291,15 @@ function setupScrubs() {
     };
     const up = event => {
       if (!drag || event.pointerId !== drag.id) return;
-      const resumeOnTap = event.type === 'pointerup' && !resumeAfterScrub && drag.wasPaused && !drag.moved;
+      // A tap always toggles playback. A canceled touch (such as scrolling)
+      // leaves the previous playback choice intact.
+      if (event.type === 'pointerup' && !view.hidden) {
+        if (!drag.moved) userPaused = !userPaused;
+        else if (!resumeAfterScrub) userPaused = true;
+      }
       drag = null;
       view.classList.remove('dragging');
-      if (resumeOnTap) onToggle();
-      else if (resumeAfterScrub) sync();
+      sync();
     };
     const key = event => {
       const forward = turn ? ['ArrowLeft'] : ['ArrowRight', 'ArrowDown'];

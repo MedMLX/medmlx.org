@@ -18,6 +18,11 @@ running. Every model has a page with real outputs, what it takes in and gives ba
 much memory it needs, and an install command you can copy. Those commands are checked
 against the released packages before each deploy, so they work as written.
 
+## Build the site
+
+Use Node.js 24, the npm version in `package.json`, Python 3.13, uv and [cwebp](https://developers.google.com/speed/webp/download).
+Run `make env` and `make pages` to verify the catalog and build `dist/pages/`.
+
 ## License
 
 [Apache-2.0](https://github.com/MedMLX/medmlx.org/blob/main/LICENSE). Fonts, brand assets and imaging data keep their own terms; see [third-party notices](https://github.com/MedMLX/medmlx.org/blob/main/THIRD_PARTY_NOTICES.md).

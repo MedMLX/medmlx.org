@@ -6,7 +6,7 @@ import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 
 // Verify before removing an existing export, including when called directly.
 // The check also returns the READMEs it verified at each release tag.
@@ -22,7 +22,7 @@ if (verified.error) throw new Error(`Cannot verify releases; run make env, or se
 if (verified.status !== 0) process.exit(verified.status ?? 1);
 
 const { catalogJson, llmsFullText, llmsText, modelMarkdown, prerender, robots, sitemap } = await import('./prerender.mjs');
-const { catalog, routes } = await import('../site/render.js');
+const { catalog, modelMedia, routes } = await import('../site/render.js');
 const site = new URL('../site/', import.meta.url);
 const output = new URL('../dist/pages/', import.meta.url);
 const shell = await readFile(new URL('index.html', site), 'utf8');
@@ -32,9 +32,27 @@ const notFound = prerender(shell, '/404');
 const markdown = catalog.map(item => [item.href, modelMarkdown(item, readmes)]);
 const fullText = llmsFullText(readmes);
 
+// Encode the largest first-screen stills for delivery at their original dimensions.
+// Keep the lossless inputs for figure generation and finish encoding before replacing the export.
+const stills = [
+  ...Object.entries(modelMedia).flatMap(([slug, media]) => {
+    const base = `catalog-${slug}`;
+    return [base, `${base}-compact`, ...(media.portrait ? [`${base}-portrait`] : [])];
+  }),
+  ...Object.values(modelMedia).filter(media => media.spin).map(media => `${media.spin}-poster`),
+  'flexible-unet-mlx-original', 'flexible-unet-mlx-output', 'medgemma-chest', 'featured-xray',
+].map(name => {
+  const path = `assets/hero/${name}.webp`;
+  const bytes = execFileSync('cwebp', [
+    '-quiet', '-q', '93', '-sharp_yuv', '-m', '6', fileURLToPath(new URL(path, site)), '-o', '-',
+  ]);
+  return { path, bytes };
+});
+
 await rm(output, { recursive: true, force: true });
 // Asset notes (README.md) document the repository; they are not site pages.
 await cp(site, output, { recursive: true, filter: source => !source.endsWith('README.md') });
+for (const { path, bytes } of stills) await writeFile(new URL(path, output), bytes);
 for (const [path, html] of pages) {
   const directory = new URL(`.${path}`, output);
   await mkdir(directory, { recursive: true });

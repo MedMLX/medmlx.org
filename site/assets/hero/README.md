@@ -99,6 +99,10 @@ and each has its own pause button.
 
 ## Model page images
 
+`make pages` uses `cwebp -q 93 -sharp_yuv -m 6` to compress catalog thumbnails, turntable
+posters, the FlexibleUNet pair, the MedGemma radiograph and the FleXray image in `dist/pages/`.
+The exported images keep their original dimensions. The lossless sources stay here.
+
 Most model pages with a single still use
 `featured-<card>.webp`: each subject centered at native resolution on a black 4:3 canvas at
 86% fill, so wide slices and 3D renders appear at a consistent size. Their

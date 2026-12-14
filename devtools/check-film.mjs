@@ -60,7 +60,17 @@ try {
     const first = groups[0]?.querySelector('.catalog-thumb img');
     return groups.length > 1 && first?.offsetWidth > 0 && first.naturalWidth > 0;
   }), 5000, 'All tasks did not restore the gallery and its previews');
-  console.log('Passed playback, visible motion, pause and resume, deferred posters and gallery filters.');
+
+  // MuscleMap resumes after a drag, but a tap must still hold the frame.
+  await driver.findElement(By.css('.catalog-body h3 a[href="/models/musclemap-mlx/"]')).click();
+  const turn = await driver.findElement(By.css('[data-scrub="turn"]'));
+  const video = await turn.findElement(By.css('video'));
+  await driver.wait(async () => (await video.getProperty('currentTime')) > 0, 15000, 'MuscleMap did not start');
+  await turn.click();
+  assert.equal(await video.getProperty('paused'), true, 'Tap did not pause MuscleMap');
+  await turn.click();
+  await driver.wait(async () => !await video.getProperty('paused'), 5000, 'Second tap did not resume MuscleMap');
+  console.log('Passed film playback, deferred posters, gallery filters and MuscleMap pause and resume.');
 } finally {
   await driver.quit();
 }
