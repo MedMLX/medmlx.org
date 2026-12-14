@@ -23,11 +23,15 @@ and retain their respective licenses.
 Model repositories and checkpoint downloads linked from the catalog retain
 their own source, model and dataset terms.
 
-## Homepage film and model images
+## Homepage and model images
 
-The film, poster and cropped figures under `site/assets/hero/` are derived
-from the release-tagged MedMLX documentation identified in
-[sources.json](site/assets/hero/sources.json). Their dataset attribution,
-licenses and changes are documented in the public
-[image credits](site/assets/hero/credits.html). Those media assets retain
-their source terms; the website's Apache-2.0 license does not relicense them.
+The homepage uses stills from [MuscleMap](site/assets/hero/musclemap-spin-run.json),
+[TotalSegmentator](site/assets/hero/totalseg-spin-run.json),
+[SIAM](site/assets/hero/siam-spin-run.json) and
+[SegResNet](site/assets/hero/segresnet-spin-run.json).
+The [SynthSeg cortical surface](site/assets/hero/README.md#homepage) uses
+OpenNeuro ds000001 under CC0. The [source manifest](site/assets/hero/sources.json)
+lists sources for the film and other panels. The public
+[image credits](site/assets/hero/credits.html) describe the datasets,
+licenses and display changes. Media assets retain their source terms
+independent of the website’s Apache-2.0 code license.

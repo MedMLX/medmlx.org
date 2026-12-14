@@ -143,10 +143,11 @@
         <details>
           <summary>
             <img src="/assets/hero/catalog-synthseg-mlx-compact.webp" alt="" loading="lazy" decoding="async">
-            <span><strong>Brain MRI</strong><small>Synthetic T1 MRI</small></span>
+            <span><strong>SynthSeg</strong><small>OpenNeuro ds000001 and synthetic T1 MRI</small></span>
           </summary>
           <div class="prose">
-            <p>mlx-generate-ctmr generated the synthetic T1 image with the MR-Brain configuration of NVIDIA NV-Generate. The SynthSeg parcellations are of that image.</p>
+            <p>The homepage shows SynthSeg cortical regions on the T1 MRI of subject sub-01 from <a href="https://openneuro.org/datasets/ds000001">OpenNeuro ds000001</a> (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>). The surfaces are smoothed for display. Corresponding regions in the two hemispheres share a color.</p>
+            <p>The catalog and model page show SynthSeg labels on a synthetic T1 slice that mlx-generate-ctmr generated with the MR-Brain configuration of NVIDIA NV-Generate.</p>
           </div>
         </details>
         <details id="chest">
@@ -175,7 +176,7 @@
             <span><strong>Radiomics image</strong><small>AMOS22</small></span>
           </summary>
           <div class="prose">
-            <p>The film’s radiomics panel is a local entropy map that mlxradiomics 0.1.0.dev5 computed through MedMLX on the Apple Silicon GPU. Its input is an AMOS22 axial CT slice (amos_0008, slice 80) and the SwinUNETR liver prediction. The ROI is the largest of the prediction’s three connected components; the other two were excluded before extraction. The <a href="/assets/hero/radiomics-run.json">run record</a> lists the selection, inputs, extraction settings and display mapping.</p>
+            <p>The radiomics panel is a local entropy map that mlxradiomics 0.1.0.dev5 computed through MedMLX on the Apple Silicon GPU. Its input is an AMOS22 axial CT slice (amos_0008, slice 80) and the SwinUNETR liver prediction. The ROI is the largest of the prediction’s three connected components; the other two were excluded before extraction. The <a href="/assets/hero/radiomics-run.json">run record</a> lists the selection, inputs, extraction settings and display mapping.</p>
             <p>The map uses 10-HU bins and an 11 × 11 in-plane neighborhood. Color shows entropy in bits, scaled to the ROI’s 2nd–98th percentiles. The map is not smoothed. It is a single-slice demonstration with no clinical interpretation.</p>
           </div>
         </details>
@@ -185,7 +186,7 @@
             <span><strong>MedSAM2</strong><small>LUNA16</small></span>
           </summary>
           <div class="prose">
-            <p>The MedSAM2 image on the homepage shows one LUNA16 subset0 chest CT (series 1.3.6.1.4.1.14519.5.2.1.6279.6001.511347030803753100045216493273), under the <a href="#chest">LUNA16 and LIDC-IDRI terms</a>. medsam2-mlx 0.2.8 was given one box around the 25 mm LUNA16 annotated nodule and propagated it through the volume; the image shows the prompted slice with the predicted mask and the box. The mask has not been reviewed and is not a clinical result. The <a href="/assets/hero/medsam-slice-run.json">run record</a> lists the prompt and settings.</p>
+            <p>The MedSAM2 image shows one LUNA16 subset0 chest CT (series 1.3.6.1.4.1.14519.5.2.1.6279.6001.511347030803753100045216493273), under the <a href="#chest">LUNA16 and LIDC-IDRI terms</a>. medsam2-mlx 0.2.8 was given one box around the 25 mm LUNA16 annotated nodule and propagated it through the volume; the image shows the prompted slice with the predicted mask and the box. The mask has not been reviewed and is not a clinical result. The <a href="/assets/hero/medsam-slice-run.json">run record</a> lists the prompt and settings.</p>
             <p>The MedSAM2 page shows a fixed lung crop across all 11 slices with a predicted mask. The <a href="/assets/hero/medsam2-slices-run.json">run record</a> lists them.</p>
           </div>
         </details>
@@ -249,7 +250,7 @@
       <details class="credit-notes">
         <summary>How the images were made</summary>
         <div class="prose">
-          <p>The homepage film and model images are crops of figures from each package’s documentation at a release tag or pinned commit, listed in the <a href="/assets/hero/sources.json">source manifest</a>. The crops are placed on black, slightly desaturated and animated with slow camera movement and dissolves. Their predictions are unedited.</p>
+          <p>The homepage shows a single 3D view from MuscleMap, TotalSegmentator, SIAM, SegResNet or SynthSeg. The <a href="/assets/hero/sources.json">source manifest</a> lists the documentation figures and crops used for the other panels.</p>
           <p>The radiomics image and the Segmentation, Detection and Quantitative imaging card videos were computed for this site, and each has a run record. In those videos the CT is windowed, cropped and resized, pixels outside the body are set to black, and model outputs are unedited.</p>
           <p>Source images, model weights and derived media retain their respective terms. The website’s Apache-2.0 code license does not relicense them. <a href="/">Return to MedMLX</a>.</p>
         </div>

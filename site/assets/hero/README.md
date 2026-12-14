@@ -1,6 +1,33 @@
-# Homepage films
+# Homepage and model images
 
-## Desktop comparison
+## Homepage
+
+The homepage loads one linked still per visit and advances to the next on
+reload. It uses the original [MuscleMap](#musclemap-views) and
+[TotalSegmentator](#totalsegmentator-turntable) posters from autoPET-III-Lite,
+the [SIAM](#siam-views) cutaway from OpenNeuro ds000001 and the
+[SegResNet](#kidney-and-abdominal-turntables) kidney from CPTAC-CCRCC.
+
+`synthseg-cortex.webp` uses the original 1499 × 1357 PNG embedded in the
+SynthSeg social preview SVG as `medical-image`. SynthSeg 0.3.4 parcellated
+the T1 MRI of sub-01 from [OpenNeuro ds000001](https://openneuro.org/datasets/ds000001)
+(CC0). The renderer colors each smoothed hemisphere by the nearest cortical
+parcel, using the same colors on both sides. The camera uses −60° azimuth,
+28° elevation and 10° roll. The SHA-256 of the source PNG (`parc-2.png`) is
+`bbbe0950ab28be6133862c587ae27b67e8fa87268e1dadfde3e4cb4fedfb9f9f`.
+
+Rebuild the four posters from the saved label maps and run records, and
+encode the social preview artwork losslessly from the repository root.
+
+```sh
+uv run docs/hero/render_musclemap_views.py spin --labels MUSCLE_LABELS.nii.gz --poster-only
+uv run docs/hero/render_totalseg_spin.py TOTAL_LABELS.nii.gz --poster-only
+uv run docs/hero/render_siam_views.py poster --labels SIAM_LABELS.nii.gz --run SIAM_RESULT.json
+uv run docs/hero/render_model_spins.py segresnet KIDNEY_LABELS.nii.gz KIDNEY_RESULT.json
+cwebp -lossless -m 6 parc-2.png -o site/assets/hero/synthseg-cortex.webp
+```
+
+## Paired CT comparison
 
 `paired-spin.mp4` shows TotalSegmentator and MuscleMap on autoPET-III-Lite
 case `fdg_0117d7f11f` ([image credits](credits.html)). The two cameras start
@@ -15,7 +42,7 @@ MuscleMap label maps for the 1.5 mm CT to rebuild the loop and poster.
 uv run docs/hero/render_paired_spin.py TOTAL_LABELS.nii.gz MUSCLE_LABELS.nii.gz
 ```
 
-## Phone film
+## Six-scene film
 
 `outputs.mp4` is a silent, 36-second H.264 loop at 1600 × 1000 and 60 fps.
 It is encoded with libx264, CRF 25, yuv420p, tagged BT.709, and faststart for
@@ -65,11 +92,6 @@ Each scene lasts six seconds, with a 1.5-second dissolve and a gentle scale
 animation that returns to its starting position at the loop seam. The renderer
 removes figure headings, matches backgrounds and composites at twice the film's
 resolution before resampling.
-
-The browser starts the film only with the hero visible. It pauses when the
-hero leaves the viewport or the tab is hidden. The film has no controls.
-Reduced-motion and data-saving preferences use the poster without loading
-the video. Routing away disposes the observer, listeners, and media source.
 
 ## Task card loops
 

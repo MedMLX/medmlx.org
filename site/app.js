@@ -6,14 +6,13 @@ import { closeMenu } from './navigation.js';
 const main = document.querySelector('#main');
 const announcer = document.querySelector('#announcer');
 const copyResets = new WeakMap();
-let disposeHeroFilm = () => {};
 let disposeTaskLoops = () => {};
 let disposeScrubs = () => {};
 let renderedLocation = '';
 let renderer;
 let navigation = 0;
 let announcerReset;
-
+let heroIndex;
 
 // Catalog filtering and report command builder
 
@@ -397,60 +396,6 @@ function setupScrubs() {
   };
 }
 
-/** Play the decorative film only when visible, with a still for reduced motion. */
-function setupHeroFilm() {
-  const hero = document.querySelector('.hero');
-  if (!hero) return () => {};
-  const video = hero.querySelector('video');
-  const phone = matchMedia('(max-width: 720px)');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const connection = navigator.connection;
-  let inView = false;
-  let disposed = false;
-
-  const sync = () => {
-    const still = motion.matches || connection?.saveData;
-    if (disposed || still || !inView || document.hidden) {
-      video.pause();
-      if (still) hero.classList.remove('film-playing');
-      return;
-    }
-    // Keep the matching CSS still visible until the new film starts.
-    const src = phone.matches ? video.dataset.phoneSrc : video.dataset.src;
-    if (video.getAttribute('src') !== src) {
-      hero.classList.remove('film-playing');
-      video.src = src;
-    }
-    video.muted = true;
-    video.play().catch(error => {
-      // A later pause() or source reset aborts a pending play(); blocked autoplay keeps the poster.
-      if (error?.name !== 'AbortError' && error?.name !== 'NotAllowedError') throw error;
-    });
-  };
-  const onPlaying = () => hero.classList.add('film-playing');
-  const observer = new IntersectionObserver(entries => {
-    inView = entries.at(-1).isIntersecting;
-    sync();
-  }, { threshold: 0 });
-  observer.observe(hero);
-  video.addEventListener('playing', onPlaying);
-  phone.addEventListener('change', sync);
-  motion.addEventListener('change', sync);
-  document.addEventListener('visibilitychange', sync);
-  sync();
-  return () => {
-    disposed = true;
-    observer.disconnect();
-    phone.removeEventListener('change', sync);
-    motion.removeEventListener('change', sync);
-    document.removeEventListener('visibilitychange', sync);
-    video.removeEventListener('playing', onPlaying);
-    video.pause();
-    video.removeAttribute('src');
-    video.load();
-  };
-}
-
 /** Point the title, description, canonical URL, social tags and structured data at a page. */
 function updateHead(page) {
   const set = (selector, attribute, value) => document.head.querySelector(selector)?.setAttribute(attribute, value);
@@ -466,6 +411,18 @@ function updateHead(page) {
   set('meta[name="robots"]', 'content', page.noindex ? 'noindex' : 'index, follow');
   const data = document.getElementById('structured-data');
   if (data) data.textContent = JSON.stringify(page.data);
+}
+
+// Only the selected image leaves the template and loads. Keep it on client-side
+// navigation and show the next view on a full reload of this history entry.
+function showHero() {
+  const template = document.querySelector('#hero-views');
+  if (!template) return;
+  const views = template.content.children;
+  const previous = history.state?.heroIndex;
+  heroIndex ??= previous === undefined ? Math.floor(Math.random() * views.length) : (previous + 1) % views.length;
+  history.replaceState({ ...history.state, heroIndex }, '');
+  template.replaceWith(views[heroIndex]);
 }
 
 /** Render the current route, refresh controls, and optionally move keyboard focus. */
@@ -490,7 +447,6 @@ async function renderPage({ moveFocus = false } = {}) {
     history.replaceState({}, '', `${location.pathname}${query.size ? `?${query}` : ''}${location.hash}`);
   }
   renderedLocation = location.pathname + location.search;
-  disposeHeroFilm();
   disposeTaskLoops();
   disposeScrubs();
   const page = reuse ? null : renderer.route(path, location.search);
@@ -498,9 +454,9 @@ async function renderPage({ moveFocus = false } = {}) {
     main.innerHTML = page.body;
     updateHead(page);
   }
+  showHero();
   const sections = document.querySelector('.mcp-sections');
   if (sections) sections.open = !matchMedia('(max-width: 1068px)').matches;
-  disposeHeroFilm = setupHeroFilm();
   filterCatalog();
   if (!reuse || location.search) observePreviews();
   disposeTaskLoops = setupTaskLoops();

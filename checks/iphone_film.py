@@ -2,44 +2,18 @@
 # requires-python = ">=3.13"
 # dependencies = ["pymobiledevice3==11.63.0", "pillow==13.0.0"]
 # ///
-"""Check the homepage film in a physical iPhone's isolated Safari automation tab."""
+"""Check the homepage image in a physical iPhone's isolated Safari automation tab."""
 
 import asyncio
 import os
 from collections.abc import Awaitable, Callable
 from io import BytesIO
-from typing import TypedDict, cast
+from typing import cast
 
 from PIL import Image, ImageChops, ImageStat
 from pymobiledevice3.lockdown import DeviceClass, create_using_usbmux
 from pymobiledevice3.services.web_protocol.driver import WebDriver
 from pymobiledevice3.services.webinspector import SAFARI, WebinspectorService
-
-
-class Film(TypedDict):
-    time: float
-    paused: bool
-    visible: bool
-
-
-async def state(driver: WebDriver) -> Film:
-    """Read the media state from the current Safari document."""
-    return cast(Film, await driver.execute_script("""
-        const v = document.querySelector('.hero-video');
-        return {time: v.currentTime, paused: v.paused, visible: getComputedStyle(v).opacity === "1"};
-    """))
-
-
-async def wait(driver: WebDriver, predicate: Callable[[Film], bool], label: str) -> Film:
-    try:
-        async with asyncio.timeout(15):
-            while True:
-                film = await state(driver)
-                if predicate(film):
-                    return film
-                await asyncio.sleep(0.1)
-    except TimeoutError as error:
-        raise AssertionError(f"{label}: {await state(driver)}") from error
 
 
 async def touch(driver: WebDriver, selector: str, start: tuple[float, float] = (0.5, 0.5),
@@ -70,33 +44,31 @@ async def touch(driver: WebDriver, selector: str, start: tuple[float, float] = (
 
 
 def difference(first: Image.Image, second: Image.Image) -> float:
-    """Mean absolute RGB difference over the film's visible crop."""
-    assert first.size == second.size, f"Film crop changed size from {first.size} to {second.size}"
+    """Mean absolute RGB difference over the visible image."""
+    assert first.size == second.size, f"Image changed size from {first.size} to {second.size}"
     return sum(ImageStat.Stat(ImageChops.difference(first, second)).mean) / 3
 
 
 async def check(driver: WebDriver) -> None:
-    playing = await wait(driver, lambda f: f["visible"] and not f["paused"], "Autoplay")
-    await wait(driver, lambda f: f["time"] > playing["time"] + 0.2, "Playback")
-    picture = await driver.find_element_by_css_selector(".hero-media")
+    """Check that a single, visible model image stays still."""
+    async with asyncio.timeout(15):
+        while not await driver.execute_script("""
+            const images = document.querySelectorAll('.hero img');
+            return images.length === 1 && images[0].naturalWidth > 0 && images[0].offsetHeight > 0;
+        """):
+            await asyncio.sleep(0.1)
+    assert await driver.execute_script("""
+        const image = document.querySelector('.hero img').getBoundingClientRect();
+        const link = document.querySelector('.hero-media a').getBoundingClientRect();
+        return Math.abs(image.left + image.right - link.left - link.right) < 2;
+    """), "Hero image is off center"
+    picture = await driver.find_element_by_css_selector(".hero img")
     assert picture is not None
     first = Image.open(BytesIO(await picture.get_screenshot_as_png())).convert("RGB")
-    try:
-        async with asyncio.timeout(10):
-            while True:
-                frame = Image.open(BytesIO(await picture.get_screenshot_as_png())).convert("RGB")
-                if difference(first, frame) > 1:
-                    break
-                await asyncio.sleep(0.1)
-    except TimeoutError as error:
-        raise AssertionError("Playback advanced but the picture stayed frozen") from error
-
-    await driver.execute_script("window.scrollTo(0, document.body.scrollHeight)")
-    away = await wait(driver, lambda f: f["paused"], "Pause out of view")
-    await asyncio.sleep(0.35)
-    assert abs((await state(driver))["time"] - away["time"]) < 1 / 24, "Playback advanced out of view"
-    await driver.execute_script("window.scrollTo(0, 0)")
-    await wait(driver, lambda f: not f["paused"] and f["time"] > away["time"] + 0.2, "Resume in view")
+    assert first.getbbox(), "Hero image is blank"
+    await asyncio.sleep(0.75)
+    second = Image.open(BytesIO(await picture.get_screenshot_as_png())).convert("RGB")
+    assert difference(first, second) == 0, "Hero image moved"
 
 
 async def run_safari(check_page: Callable[[WebDriver], Awaitable[None]]) -> None:
@@ -118,4 +90,4 @@ async def run_safari(check_page: Callable[[WebDriver], Awaitable[None]]) -> None
 
 if __name__ == "__main__":
     asyncio.run(asyncio.wait_for(run_safari(check), 120))
-    print("Passed autoplay, a moving picture, pause out of view and resume.")
+    print("Passed static homepage image check.")

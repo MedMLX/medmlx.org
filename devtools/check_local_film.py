@@ -1,4 +1,4 @@
-"""Serve a site directory on loopback while Chrome exercises the homepage film."""
+"""Serve a site directory on loopback while Chrome exercises the homepage."""
 
 import os
 import subprocess

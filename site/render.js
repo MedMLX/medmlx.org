@@ -359,7 +359,7 @@ export const modelMedia = {
   'synthseg-mlx': {
     gallery: 'Brain regions on MRI',
     previewTask: 'Brain segmentation on MRI',
-    image: 'featured-brain', caption: 'Brain regions on synthetic T1 MRI', square: true,
+    image: 'featured-brain', hero: 'synthseg-cortex', caption: 'Brain regions on synthetic T1 MRI', square: true,
   },
   'flexray-mlx': {
     gallery: 'Chest X-rays',
@@ -574,6 +574,21 @@ function tabbedTerminal(id, label, steps) {
 
 /** Render the landing page and its task links. */
 function homePage() {
+  const views = [
+    ['musclemap-mlx', 'torso', 1920, 1440, 'Back and hip muscles in 3D from CT'],
+    ['siam', 'head', 1920, 1440, '3D cutaway of brain structures on T1 MRI'],
+    ['totalsegmentator-mlx', 'torso', 1920, 1440, 'Rib cage, heart and abdominal organs in 3D from CT'],
+    ['synthseg-mlx', 'cortex', 1499, 1357, '3D view of cortical regions from T1 MRI'],
+    ['segresnet-mlx', 'kidney', 1440, 1080, 'Left kidney and vessels in 3D from three-phase CT'],
+  ].map(([slug, view, width, height, description]) => {
+    const model = catalog.find(item => item.slug === slug);
+    const { hero, spin } = modelMedia[slug];
+    const image = hero ?? `${spin}-poster`;
+    return html`<a class="hero-${view}" href="${model.href}" data-route>
+      <img src="/assets/hero/${image}.webp" width="${width}" height="${height}" fetchpriority="high"
+        alt="${model.name} — ${description}">
+    </a>`;
+  });
   return html`
     <section class="hero" aria-labelledby="hero-title">
       <div class="container hero-layout">
@@ -587,11 +602,9 @@ function homePage() {
           </div>
           <div class="install-all">${commandLine('hero-install', medmlxInstallCommand, 'MedMLX install command')}</div>
         </div>
-        <div class="hero-media" aria-hidden="true">
-          <div class="hero-frame">
-            <video class="hero-video" muted loop playsinline preload="none" width="960" height="720"
-              data-src="/assets/hero/paired-spin.mp4" data-phone-src="/assets/hero/outputs.mp4" tabindex="-1"></video>
-          </div>
+        <div class="hero-media">
+          <template id="hero-views">${views}</template>
+          <noscript>${views[0]}</noscript>
         </div>
       </div>
     </section>
