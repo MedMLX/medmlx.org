@@ -1,9 +1,12 @@
-// medmlx.org on Cloudflare: the verified `make pages` export, served as static
-// assets with no Worker script. `make deploy` uploads it.
+// Serve the verified export directly except for byte-range requests to the SIAM rotation.
 {
   "name": "medmlx",
+  "main": "worker.mjs",
   "compatibility_date": "2026-10-12",
+  "version_metadata": { "binding": "VERSION" },
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/assets/hero/siam-spin.mp4"],
     "directory": "./dist/pages",
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"

@@ -34,6 +34,7 @@ site-check: build
 	$(SITE_PYTHON) devtools/check_site.py
 
 build: test
+	node --check worker.mjs
 	node --check site/app.js
 	node --check site/previews.js
 	node --check site/models.js

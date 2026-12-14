@@ -422,7 +422,7 @@ export const modelMedia = {
   siam: {
     gallery: 'Head MRI or CT',
     previewTask: 'Head segmentation on MRI and CT',
-    portrait: true, squareSpin: true, spin: 'siam-spin', dataset: 'OpenNeuro ds000001', slices: 'siam-slices',
+    portrait: true, squareSpin: true, spin: 'siam-spin', streamSpin: true, dataset: 'OpenNeuro ds000001', slices: 'siam-slices',
   },
 };
 
@@ -471,6 +471,7 @@ function pageMedia({ slug, name }) {
         aria-label="${name} ${mode === 'turn' ? 'surfaces from a real segmentation. Drag, or use the arrow keys, to rotate.'
           : 'output over its scan, slice by slice. Drag up or down, or use the arrow keys, to move through the slices.'}">
         <video muted loop playsinline preload="metadata" width="960" height="720" disablepictureinpicture
+          ${mode === 'turn' && media.streamSpin ? html`data-stream` : ''}
           poster="/assets/hero/${asset}-poster.webp" data-src="/assets/hero/${asset}.mp4"></video>
       </div>`;
   if (media.spin || media.slices) {

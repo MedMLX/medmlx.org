@@ -3,6 +3,8 @@
 Static MedMLX website (HTML, CSS and JavaScript) served by Cloudflare as static assets
 (Worker `medmlx`, `wrangler.jsonc`) on `medmlx.org` and `www.medmlx.org` only. Cloudflare
 does not build the site, and there is no `workers.dev` or preview address.
+`worker.mjs` serves byte ranges for the SIAM rotation. Test seeking with
+Wrangler against `dist/pages/`. The Python source preview loads whole clips.
 
 ## Rules
 

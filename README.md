@@ -20,7 +20,8 @@ against the released packages before each deploy, so they work as written.
 
 ## Build the site
 
-Use Node.js 24, the npm version in `package.json`, Python 3.13, uv and [cwebp](https://developers.google.com/speed/webp/download).
+Use Node.js 24, the npm version in `package.json`, Python 3.13, uv,
+[cwebp](https://developers.google.com/speed/webp/download) and [FFmpeg](https://ffmpeg.org/download.html) with libx264.
 Run `make env` and `make pages` to verify the catalog and build `dist/pages/`.
 
 ## License

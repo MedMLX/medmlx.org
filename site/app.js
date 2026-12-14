@@ -129,13 +129,39 @@ function setupTaskLoops() {
   };
 }
 
-/** Download a seekable clip even when the static host serves only whole files. */
-function setupSeekableVideo(video, onSourceReady) {
+/** Stream only views whose deployed route can seek beyond the downloaded frames. */
+function setupSeekableVideo(video, stream, onReady) {
   const download = new AbortController();
   let pending = false;
   let objectUrl = '';
+  let ready = false;
+  const checkBuffer = () => {
+    if (ready || !video.readyState) return;
+    // Let the poster finish loading before playback competes for bandwidth.
+    // A browser that suspends preloading needs play() to fetch more frames.
+    if (stream && video.networkState !== video.NETWORK_IDLE &&
+        (!video.buffered.length || video.buffered.end(0) < 0.8)) return;
+    ready = true;
+    onReady();
+  };
+  const options = { signal: download.signal };
+  video.addEventListener('loadedmetadata', checkBuffer, options);
+  if (stream) {
+    video.addEventListener('progress', checkBuffer, options);
+    video.addEventListener('suspend', checkBuffer, options);
+    video.addEventListener('error', () => {
+      ready = false;
+      video.removeAttribute('src');
+      video.load();
+    }, options);
+  }
   const load = async () => {
-    if (pending || objectUrl || download.signal.aborted) return;
+    if (pending || video.hasAttribute('src') || download.signal.aborted) return;
+    if (stream) {
+      video.preload = 'auto';
+      video.src = video.dataset.src;
+      return;
+    }
     pending = true;
     let blob;
     try {
@@ -152,7 +178,6 @@ function setupSeekableVideo(video, onSourceReady) {
     if (download.signal.aborted) return;
     objectUrl = URL.createObjectURL(blob);
     video.src = objectUrl;
-    onSourceReady();
   };
   const dispose = () => {
     download.abort();
@@ -161,7 +186,7 @@ function setupSeekableVideo(video, onSourceReady) {
     video.load();
     if (objectUrl) URL.revokeObjectURL(objectUrl);
   };
-  return { load, dispose };
+  return { load, dispose, get ready() { return ready; } };
 }
 
 /**
@@ -188,8 +213,11 @@ function setupScrubs() {
     let drag = null;
     let keyboardIdleTimer = 0;
     let pendingPosition = null;
-    const { load, dispose } = setupSeekableVideo(video, () => {
-      video.addEventListener('loadedmetadata', onMetadata, { once: true });
+    // The source preview serves whole files. Only the exported site has the range route.
+    const stream = video.hasAttribute('data-stream') && main.hasAttribute('data-path');
+    const source = setupSeekableVideo(video, stream, () => {
+      if (pendingPosition) show(pendingPosition.position, pendingPosition.offset);
+      sync();
     });
     // Distinct frames: every angle, or each slice once (the video also runs back up).
     const count = () => {
@@ -220,7 +248,8 @@ function setupScrubs() {
       const holdPresentedFrame = (_, { mediaTime }) => {
         frameCallback = 0;
         if (video.paused) return;
-        if (video.seeking || Math.abs(mediaTime - video.currentTime) > 1 / fps) {
+        // WebKit can present a streamed frame two ticks behind the media clock.
+        if (video.seeking || Math.abs(mediaTime - video.currentTime) > (stream ? 2 : 1) / fps) {
           frameCallback = video.requestVideoFrameCallback(holdPresentedFrame);
         } else {
           video.pause();
@@ -233,7 +262,7 @@ function setupScrubs() {
     };
     // Retain the requested position if the user interacts before metadata arrives.
     const show = (position, offset = 0) => {
-      load();
+      source.load();
       const n = count();
       if (!n) {
         pendingPosition = { position, offset };
@@ -248,8 +277,8 @@ function setupScrubs() {
     const sync = () => {
       const still = motion.matches || navigator.connection?.saveData;
       if (visible && !view.hidden && !userPaused && !drag && !keyboardIdleTimer && !still && !document.hidden) {
-        load();
-        if (video.hasAttribute('src')) {
+        source.load();
+        if (source.ready) {
           video.cancelVideoFrameCallback(frameCallback);
           frameCallback = 0;
           // The view's default playback speed; dragging is unaffected.
@@ -260,16 +289,12 @@ function setupScrubs() {
         video.pause();
       }
     };
-    const onMetadata = () => {
-      if (pendingPosition) show(pendingPosition.position, pendingPosition.offset);
-      sync();
-    };
     syncs.set(view, sync);
     const down = event => {
       if (drag) return;
       drag = { x: event.clientX, y: event.clientY, frame: current(), id: event.pointerId, moved: false };
       sync();
-      load();
+      source.load();
       view.setPointerCapture(event.pointerId);
       view.classList.add('dragging');
     };
@@ -338,10 +363,9 @@ function setupScrubs() {
       observer.disconnect();
       motion.removeEventListener('change', sync);
       document.removeEventListener('visibilitychange', sync);
-      video.removeEventListener('loadedmetadata', onMetadata);
       video.cancelVideoFrameCallback(frameCallback);
       clearTimeout(keyboardIdleTimer);
-      dispose();
+      source.dispose();
     });
   }
   const figure = document.querySelector('.page-media:has(.viewer-expand)');

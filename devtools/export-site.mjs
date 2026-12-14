@@ -32,6 +32,23 @@ const notFound = prerender(shell, '/404');
 const markdown = catalog.map(item => [item.href, modelMarkdown(item, readmes)]);
 const fullText = llmsFullText(readmes);
 
+// Faststart needs a seekable output. Finish encoding before touching the last good build.
+const spin = 'assets/hero/siam-spin.mp4';
+const videoDir = await mkdtemp(join(tmpdir(), 'medmlx-video-'));
+let rotation;
+try {
+  const target = join(videoDir, 'siam-spin.mp4');
+  execFileSync('ffmpeg', [
+    '-nostdin', '-v', 'error', '-i', fileURLToPath(new URL(spin, site)), '-an', '-map_metadata', '-1',
+    '-c:v', 'libx264', '-preset', 'slow', '-threads', '4', '-crf', '23', '-g', '30',
+    '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709',
+    '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', target,
+  ]);
+  rotation = await readFile(target);
+} finally {
+  await rm(videoDir, { recursive: true, force: true });
+}
+
 // Encode the largest first-screen stills for delivery at their original dimensions.
 // Keep the lossless inputs for figure generation and finish encoding before replacing the export.
 const stills = [
@@ -52,6 +69,7 @@ const stills = [
 await rm(output, { recursive: true, force: true });
 // Asset notes (README.md) document the repository; they are not site pages.
 await cp(site, output, { recursive: true, filter: source => !source.endsWith('README.md') });
+await writeFile(new URL(spin, output), rotation);
 for (const { path, bytes } of stills) await writeFile(new URL(path, output), bytes);
 for (const [path, html] of pages) {
   const directory = new URL(`.${path}`, output);

@@ -20,7 +20,7 @@ class Element extends EventTarget {
 
 const settle = () => new Promise(resolve => setImmediate(resolve));
 
-test('scrub videos retry failures, cancel on navigation and release their blob URLs', async () => {
+test('model views retry downloads, release clips on navigation and buffer streamed turns', async () => {
   const saved = new Map();
   const replace = (key, value) => {
     saved.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
@@ -108,6 +108,32 @@ test('scrub videos retry failures, cancel on navigation and release their blob U
     requests[3].resolve(new Response('late film'));
     await settle();
     assert.equal(urls.length, 1);
+    assert.equal(video.hasAttribute('src'), false);
+
+    // A streamed rotation can start after a short buffer, before the last angle arrives.
+    main.setAttribute('data-path', '/models/siam');
+    video.setAttribute('data-stream', '');
+    video.dataset.src = '/assets/hero/siam-spin.mp4';
+    video.networkState = 2;
+    video.readyState = 1;
+    let buffered = 0.1;
+    video.buffered = { length: 1, end: () => buffered };
+    let starts = 0;
+    video.play = async () => { starts++; };
+    views = [view];
+    location.pathname = '/models/siam/';
+    window.dispatchEvent(new Event('popstate'));
+    visible();
+    assert.equal(video.attributes.get('src'), video.dataset.src);
+    video.dispatchEvent(new Event('loadedmetadata'));
+    assert.equal(starts, 0);
+    buffered = 1;
+    video.dispatchEvent(new Event('progress'));
+    video.dispatchEvent(new Event('progress'));
+    assert.equal(starts, 1);
+    views = [];
+    location.pathname = '/about/';
+    window.dispatchEvent(new Event('popstate'));
     assert.equal(video.hasAttribute('src'), false);
   } finally {
     URL.createObjectURL = create;

@@ -142,6 +142,11 @@ the zeroed, defaced face. Both come from
 `siam-slices-run.json`. The film's `siam.webp` is the spin's first frame cropped
 to the head (pixels brighter than 10) by `docs/hero/render_featured.py film-panels siam`.
 
+`make pages` encodes a smaller copy of `siam-spin.mp4` for streaming. FFmpeg uses
+libx264 at CRF 23 with the slow preset, a maximum of 30 frames between keyframes
+and faststart. The exported video keeps all 1,200 frames at 960 × 720. The
+render record describes the original file in this directory.
+
 ## Kidney and abdominal turntables
 
 The two 12-second loops use 720 half-degree camera steps at 60 fps. The
