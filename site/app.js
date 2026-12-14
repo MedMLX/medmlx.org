@@ -73,11 +73,11 @@ function filterCatalog({ updateQuery = false } = {}) {
 // Media
 
 /**
- * Play task-card loops only while they are on screen. Reduced motion and data
+ * Play automatic loops only while they are on screen. Reduced motion and data
  * saving keep the poster.
  */
 function setupTaskLoops() {
-  const items = [...document.querySelectorAll('.task-item')]
+  const items = [...document.querySelectorAll('.task-item, [data-autoplay-loop]')]
     .filter(item => item.querySelector('video'));
   if (!items.length) return () => {};
   const motion = matchMedia('(prefers-reduced-motion: reduce)');

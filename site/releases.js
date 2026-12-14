@@ -25,6 +25,7 @@ export const releases = {
   'mlx-generate-ctmr': { version: '0.8.2', repository: 'MedMLX/mlx-generate-ctmr' },
   'lesiondiffusion-mlx': { version: '0.4.1', repository: 'MedMLX/lesiondiffusion-mlx' },
   'med-vlm-mlx': { version: '0.5.1', repository: 'MedMLX/med-vlm-mlx' },
+  'merlin-mlx': { version: '0.1.0', repository: 'MedMLX/merlin-mlx' },
   'radimagenet-mlx': { version: '0.4.2', repository: 'MedMLX/radimagenet-mlx' },
   mlxradiomics: { version: '1.3.0', repository: 'MedMLX/mlx-radiomics' },
 };

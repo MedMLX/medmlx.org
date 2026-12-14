@@ -531,6 +531,7 @@ main:focus { outline: none; }
 .page-head.with-media h1.title-longer { font-size: min(clamp(2.75rem, 1.6rem + 3vw, 4.5rem), 10.2cqi); }
 .page-media { position: relative; margin: 0; }
 .page-media-visual { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; mix-blend-mode: lighten; }
+[data-autoplay-loop] video { aspect-ratio: 800 / 520; pointer-events: none; }
 .scrub[data-scrub="loop"] { aspect-ratio: 800 / 520; }
 /* Interactive views: dragging turns the turntable or scrolls the slice stack. */
 .scrub { position: relative; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }

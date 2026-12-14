@@ -37,6 +37,7 @@ export const additionalRuntimes = [
   { name: 'LesionDiffusion', distribution: 'lesiondiffusion-mlx', task: 'Generation', description: 'Synthetic lesions in CT, with control of organ, size, placement and phenotype.' },
   { name: 'MedGemma', distribution: 'med-vlm-mlx', task: 'Vision-language', description: 'Ask questions about medical images and receive written responses on your Mac.' },
   { name: 'Radiomics', distribution: 'mlxradiomics', task: 'Quantitative imaging', description: 'Measure intensity, texture and shape in a region, with voxel maps of intensity and texture.' },
+  { name: 'Merlin', distribution: 'merlin-mlx', task: 'Feature extraction', description: 'Extract a 2,048-value vector and four spatial feature grids from a 3D CT scan.' },
   { name: 'RadImageNet', distribution: 'radimagenet-mlx', task: 'Feature extraction', description: 'Extract numerical image features for research with models trained on RadImageNet.' },
 ].map(({ install, ...runtime }) => ({
   slug: runtime.distribution,
@@ -169,6 +170,13 @@ export const runExamples = {
     args: 'image_path=ct.nii.gz mask_path=mask.nii.gz output_dir=radiomics',
     prompt: 'Use MedMLX to measure radiomics features in ct.nii.gz within mask.nii.gz in my work folder.',
   },
+  'merlin-mlx': {
+    id: 'merlin', install: 'uv tool install --python 3.13 --with "merlin-mlx>=0.1.0" "medmlx[mcp]>=0.13.1"',
+    args: 'input_path=ct.nii.gz metadata_path=ct.json output_dir=features',
+    prompt: 'Use MedMLX to extract Merlin features from ct.nii.gz using ct.json in my work folder.',
+    output: 'Merlin writes `features.npz` and `features.json` in the output directory.',
+    also: 'Use `output_selection=pooled` to save only the vector. For a CT documented in HU and millimeters, save `{"Modality": "CT", "IntensityUnits": "HU", "SpatialUnits": "mm"}` in `ct.json`.',
+  },
   'radimagenet-mlx': {
     id: 'radimagenet-resnet50', extras: 'vision,mcp',
     args: 'image_path=image.png output_dir=features',
@@ -177,8 +185,13 @@ export const runExamples = {
   },
 };
 
+export function runInstall({ install, extras }) {
+  return install ?? `uv tool install --python ${pythonVersion} "medmlx[${extras}]"`;
+}
+
 /** The terminal commands for a runtime page: install, any setup, describe, then run. */
-export function runCommand({ id, extras, before = [], args }) {
-  return [`uv tool install --python ${pythonVersion} "medmlx[${extras}]"`, ...before,
+export function runCommand(run) {
+  const { id, before = [], args } = run;
+  return [runInstall(run), ...before,
     `medmlx describe ${id}`, `medmlx run ${id} ${args}`].join('\n');
 }

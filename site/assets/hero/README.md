@@ -99,6 +99,14 @@ and each has its own pause button.
 
 ## Model page images
 
+Merlin uses the rotating projections of channels 89 and 47 from the first
+feature grid of TotalSegmentator CT s1366 (Jakob Wasserthal, CC BY 4.0).
+From the merlin-mlx checkout, run
+`uv run --script docs/render.py work/s1366.npy work/features/features.npz work/figures --movie`
+with the prepared scan and matching features described in the technical notes.
+Copy `merlin-features.mp4` and `merlin-features-poster.webp` here. The clip
+swings through ±21 degrees over nine seconds and repeats while visible.
+
 `make pages` uses `cwebp -q 93 -sharp_yuv -m 6` to compress catalog thumbnails, turntable
 posters, the FlexibleUNet pair, the MedGemma radiograph and the FleXray image in `dist/pages/`.
 The exported images keep their original dimensions. The lossless sources stay here.

@@ -410,6 +410,10 @@ export const modelMedia = {
     image: 'medgemma-chest', alt: 'Posteroanterior chest radiograph',
     answer: 'Overall, this is a normal chest radiograph.', model: 'MedGemma 1.5 4B',
   },
+  'merlin-mlx': {
+    previewTask: '3D CT feature extraction', portrait: true,
+    autoplayLoop: 'merlin-features', caption: 'Two spatial feature channels from a TotalSegmentator CT',
+  },
   'radimagenet-mlx': {
     previewTask: 'Image feature extraction',
     loop: 'feature-scroll', caption: 'The marker tracks the CT slice across 96 features',
@@ -507,6 +511,13 @@ function pageMedia({ slug, name }) {
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg>
         </button>
       </figcaption>
+    </figure>`;
+  }
+  if (media.autoplayLoop) {
+    return html`<figure class="page-media" data-autoplay-loop>
+      <video class="page-media-visual" muted loop playsinline preload="none" width="800" height="520"
+        aria-label="${media.caption}" poster="/assets/hero/${media.autoplayLoop}-poster.webp"
+        data-src="/assets/hero/${media.autoplayLoop}.mp4"></video>
     </figure>`;
   }
   return html`<figure class="page-media">

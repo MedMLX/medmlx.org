@@ -92,6 +92,14 @@ test('the task gallery links every scan to its catalog filter', () => {
   }
 });
 
+test('Merlin shows the two feature channels as an automatic inline loop', () => {
+  const page = prerender(shell, '/models/merlin-mlx/');
+  const loop = tag(page, /<figure class="page-media" data-autoplay-loop>([\s\S]*?)<\/figure>/);
+  assert.match(loop, /<video [^>]*muted loop playsinline/);
+  assert.match(loop, /poster="\/assets\/hero\/merlin-features-poster\.webp"/);
+  assert.match(loop, /data-src="\/assets\/hero\/merlin-features\.mp4"/);
+});
+
 test('turntables keep source attribution and the controls for each available view', () => {
   for (const [slug, second] of [['totalsegmentator-mlx', 'slices'], ['siam', 'slices'],
     ['musclemap-mlx', 'hip'], ['mlx-segment-ct'], ['segresnet-mlx']]) {

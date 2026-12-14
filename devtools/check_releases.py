@@ -161,7 +161,7 @@ def load_catalog() -> tuple[
             "-e",
             """
 import { releases, pythonVersion, macosVersion, medmlxExamples, connectExamples } from './site/releases.js';
-import { additionalRuntimes, runExamples } from './site/models.js';
+import { additionalRuntimes, runExamples, runInstall } from './site/models.js';
 import { modelCards } from './site/model-cards.js';
 import { mcpExamples } from './site/mcp.js';
 import { developerExamples, developerReference } from './site/developer.js';
@@ -219,7 +219,7 @@ console.log(JSON.stringify({
       const run = runExamples[runtime.slug];
       return [
         { distribution: run.package || runtime.distribution, path: 'README.md',
-          command: `uv tool install --python ${pythonVersion} "medmlx[${run.extras}]"` },
+          command: runInstall(run) },
         ...(run.before || []).map(command => ({ distribution: runtime.distribution, path: 'README.md', command })),
       ];
     }),

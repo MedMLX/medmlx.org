@@ -1200,6 +1200,82 @@ export const modelCards = {
       ]
     }
   },
+  "merlin-mlx": {
+    "version": "0.1.0",
+    "rows": [
+      [
+        "Input",
+        {
+          "text": "One 3D CT in NIfTI with a JSON file documenting Hounsfield units, or a prepared NumPy tensor.",
+          "sources": [
+            "| 3D CT in NIfTI with CT and HU metadata, or a prepared NumPy tensor | A 2,048-value vector per scan and four optional spatial feature grids |"
+          ]
+        }
+      ],
+      [
+        "Output",
+        {
+          "text": "A 2,048-value vector for the scan and four optional grids of local features.",
+          "sources": [
+            "| 3D CT in NIfTI with CT and HU metadata, or a prepared NumPy tensor | A 2,048-value vector per scan and four optional spatial feature grids |"
+          ]
+        }
+      ],
+      [
+        "Cohorts",
+        {
+          "text": "Reuse the encoder across scans and save only the vectors to reduce storage.",
+          "sources": [
+            "Use one encoder for sequential scans. Give each scan its own output directory. For a standard volume, `\"pooled\"` writes about 8 KB of features per case. The full archive takes 341 MB."
+          ]
+        }
+      ]
+    ],
+    "limitations": [
+      {
+        "text": "The image encoder extracts features. It does not generate reports or assign diagnostic labels.",
+        "sources": [
+          "- The image encoder returns the unnormalized mean of its final grid. It provides no text encoder, report generator or diagnostic predictions."
+        ]
+      },
+      {
+        "text": "The feature grids have no patient-space mapping.",
+        "sources": [
+          "- The four grids have no patient-space mapping. Their values describe learned features."
+        ]
+      }
+    ],
+    "measurements": [
+      {
+        "table": [
+          {
+            "model": "Merlin",
+            "weight": 0,
+            "peak": "1.9 GB",
+            "download": "470 MB",
+            "input": "One 224×224×160 CT per case with a shared encoder on an M5 Max"
+          }
+        ],
+        "sources": [
+          "| `merlin` | 470 MB | 1.9 GB | One 224×224×160 CT per case with a shared encoder on an M5 Max |"
+        ]
+      }
+    ],
+    "weights": [
+      {
+        "name": "Merlin image encoder",
+        "url": "https://huggingface.co/MedMLX/merlin",
+        "revision": "e3db5660217e22b176b709ac611e9afb2f3686d1",
+        "size": "0.5 GB"
+      }
+    ],
+    "terms": {
+      "text": "New code uses the [Apache License 2.0](https://github.com/MedMLX/merlin-mlx/blob/v0.1.0/LICENSE). Stanford’s encoder and weights use the [MIT license](https://github.com/MedMLX/merlin-mlx/blob/v0.1.0/UPSTREAM_LICENSE).",
+      "sources": [
+        "[Apache-2.0](https://github.com/MedMLX/merlin-mlx/blob/main/LICENSE) for new code. Stanford’s image encoder and weights retain their [MIT license](https://github.com/MedMLX/merlin-mlx/blob/main/UPSTREAM_LICENSE). See [third-party notices](https://github.com/MedMLX/merlin-mlx/blob/main/THIRD_PARTY_NOTICES.md)."
+      ]
+    }
+  },
   "radimagenet-mlx": {
     "version": "0.4.2",
     "rows": [

@@ -47,6 +47,7 @@ THUMBS = {
     'lesiondiffusion-mlx': ('lesiondiffusion-mlx-output.webp', None),
     'mlx-reason-ct': ('vision-attention-poster.webp', None),
     'med-vlm-mlx': ('featured-medgemma.webp', (84, 398, 956, 1509)),        # radiograph below its side labels
+    'merlin-mlx': ('merlin-features-poster.webp', (18, 0, 382, 520)),
     'radimagenet-mlx': ('feature-scroll-poster.webp', None),
 }
 # From MedGemma's answer in med-vlm-mlx docs/example.png: "Overall, this is a normal chest radiograph."
@@ -116,7 +117,7 @@ def main():
     for slug, (source, box) in THUMBS.items():
         out = ASSETS / f'catalog-{slug}.webp'
         save_catalog_still(thumbnail(source, box, ANSWERS.get(slug)), out,
-                           portrait=slug in {'totalsegmentator-mlx', 'siam', 'musclemap-mlx'})
+                           portrait=slug in {'totalsegmentator-mlx', 'siam', 'musclemap-mlx', 'merlin-mlx'})
         print(f'{out.name} from {source}')
 
 
