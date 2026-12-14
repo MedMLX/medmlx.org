@@ -413,6 +413,20 @@ function updateHead(page) {
   if (data) data.textContent = JSON.stringify(page.data);
 }
 
+/** Keep one active model link while the two stills dissolve in place. */
+function crossfadeHero(previous, next) {
+  previous.inert = true;
+  previous.after(next);
+  const timing = { duration: 660, easing: 'ease-in-out' };
+  const fade = previous.animate({ opacity: [1, 0] }, { ...timing, fill: 'forwards' });
+  next.animate({ opacity: [0, 1] }, { ...timing, delay: 240, fill: 'backwards' });
+  fade.onfinish = () => {
+    previous.remove();
+    fade.cancel();
+    previous.inert = false;
+  };
+}
+
 /** Swap whole links so each still retains its crop, description and destination. */
 function setupHero() {
   const template = document.querySelector('#hero-views');
@@ -435,13 +449,14 @@ function setupHero() {
 
     // Load only one view ahead. Keep the current still until the next is ready.
     const nextIndex = (index + 1) % views.length;
-    const next = document.adoptNode(views[nextIndex]);
+    const next = views[nextIndex];
+    if (next.ownerDocument !== document) document.adoptNode(next);
     const image = next.querySelector('img');
     timer = setTimeout(() => {
       if (image.complete) {
         index = nextIndex;
-        if (image.naturalWidth) {
-          current.replaceWith(next);
+        if (image.naturalWidth && next !== current) {
+          crossfadeHero(current, next);
           current = next;
         }
       }

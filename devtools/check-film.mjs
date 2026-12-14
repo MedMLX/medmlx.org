@@ -30,9 +30,14 @@ try {
     const seen = new Set([first]);
     let previous = first;
     for (let i = 1; i <= heroImages.size; i++) {
-      await driver.wait(() => driver.executeScript(
-        "return document.querySelector('.hero-media a')?.pathname !== arguments[0]", previous,
-      ), 8000, 'Hero did not advance');
+      await driver.wait(() => driver.executeScript(() => {
+        const links = [...document.querySelectorAll('.hero-media a')];
+        return links.length === 2 && links.filter(link => !link.inert).length === 1
+          && links.every(link => {
+            const opacity = Number(getComputedStyle(link).opacity);
+            return opacity > 0.02 && opacity < 0.98;
+          });
+      }), 8000, 'Hero did not fade between models with one active link', 60);
       const elapsed = Date.now() - changedAt;
       changedAt = Date.now();
       console.log(`${width}px ${previous} displayed for ${elapsed} ms`);
@@ -69,7 +74,8 @@ try {
 async function checkHero() {
   await driver.wait(() => driver.executeScript(() => {
     const image = document.querySelector('.hero-media img');
-    return image?.naturalWidth > 0 && document.fonts.status === 'loaded';
+    return image?.naturalWidth > 0 && document.fonts.status === 'loaded'
+      && image.closest('a').getAnimations().length === 0;
   }), 5000, 'Hero image did not load');
   const images = await driver.findElements(By.css('.hero img'));
   assert.equal(images.length, 1, 'Show one model in the hero');
