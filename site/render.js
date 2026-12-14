@@ -1407,7 +1407,7 @@ export function route(path, search = '') {
     preview: model ? {
       url: `${siteUrl}/assets/brand/${modelMedia[model.slug]?.preview ?? model.slug}.png`,
       alt: `${model.name}. ${modelMedia[model.slug].previewTask}`,
-    } : { url: `${siteUrl}/assets/brand/social-card.png`, alt: 'MedMLX. Medical imaging. Native on Mac. CT and brain MRI labels beside a 3D torso.' },
+    } : { url: `${siteUrl}/assets/brand/social-card.png`, alt: 'MedMLX. Medical imaging models for Apple Silicon. SynthSeg cortical labels on a brain MRI.' },
     canonical, title, fullTitle: title ? `${title} — MedMLX` : siteTitle, description: summary(description), body,
     data: { '@context': 'https://schema.org', '@graph': [project, ...maintainers, labData, scholarlyArticle, ...data] },
   });

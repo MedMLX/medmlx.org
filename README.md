@@ -9,7 +9,7 @@ The website for [MedMLX](https://github.com/MedMLX/medmlx): medical imaging mode
 
 [Website](https://medmlx.org) · [MedMLX](https://github.com/MedMLX/medmlx) · [Report a site problem](https://github.com/MedMLX/medmlx.org/issues/new/choose)
 
-<img src="https://raw.githubusercontent.com/MedMLX/medmlx.org/main/docs/homepage.webp" alt="The homepage scenes: outputs from MedMLX segmentation, detection, synthesis and feature runtimes" width="100%">
+<img src="https://raw.githubusercontent.com/MedMLX/medmlx.org/main/docs/homepage.webp" alt="MedMLX on Mac, with examples of segmentation, detection, synthesis and feature extraction" width="100%">
 
 </div>
 

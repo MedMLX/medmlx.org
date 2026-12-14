@@ -25,11 +25,6 @@ are cropped documentation panels, also used for the model-page and task
 images. The exceptions are the computed radiomics image, the SIAM panel and
 the Vision-language crop, described below.
 
-The homepage share card combines `poster.webp` with the wordmark and IBM
-Plex Sans in `docs/social/social-card.html`. Run
-`node docs/social/render_social_card.mjs "$CHROME" social-card` to rebuild
-`site/assets/brand/social-card.png` at 1200 × 630.
-
 `sources.json` records documentation source commits and crops, the computed
 radiomics asset, the cropped SIAM render, and the six three-panel scenes.
 Documentation figures are read at a pinned commit, not from working trees. A
@@ -245,14 +240,18 @@ the femurs, gluteus maximus and obturator internus in the turntable's palette.
 See [credits.html](credits.html) for source-image attribution and terms.
 Media is not covered by the website's Apache-2.0 code license.
 
-The SegResNet catalog and link preview use the `tumor.webp` crop of the predicted
-renal surfaces from CPTAC-CCRCC case C3N-00380 (CC BY 4.0). Its source commit
-and crop are recorded in `sources.json`. Render the link preview from the repository root with
-`node docs/social/render_social_card.mjs "$CHROME" segresnet`.
+The SegResNet catalog uses the `tumor.webp` crop of the predicted renal
+surfaces from CPTAC-CCRCC case C3N-00380 (CC BY 4.0). Its source commit and
+crop are recorded in `sources.json`.
 
-The remaining model link previews use the catalog stills and IBM Plex Sans.
-RetinaNet uses the nodule scroll poster to include the enlarged detection.
-Run `node docs/social/render_social_card.mjs "$CHROME" models` for the set,
-or replace `models` with one model slug. The renderer reads the display names
-and task descriptions from `site/render.js` and writes 1200 × 630 PNGs to
-`site/assets/brand/`.
+## Link previews
+
+The 24 PNGs in `site/assets/brand/` use the MedMLX card artwork at 1200 × 630.
+The [image credits](credits.html#link-previews) list the sources. The three
+chest CT cards use the nodule, MedSAM2 and attention runs documented above.
+SIAM uses the brain cutaway and nnU-Net uses `catalog-nnunet-mlx.webp`.
+
+The artwork bundle includes the source SVGs and the card renderer. From the
+workspace root, run `python "$ARTWORK/rendering/site_cards.py" . "$OUTPUT"`
+with the artwork directory and a scratch directory. Copy the resulting
+`brand/*.png` into `site/assets/brand/`. Check the previews with `make test`.
