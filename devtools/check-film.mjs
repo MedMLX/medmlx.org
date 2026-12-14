@@ -24,12 +24,22 @@ try {
     });
     await driver.get('about:blank');
     await driver.get(url);
+    let changedAt = Date.now();
     const first = await checkHero();
     assert.equal(first, '/models/synthseg-mlx/', 'Start each visit with the SynthSeg brain');
     const seen = new Set([first]);
-    for (let i = 1; i < heroImages.size; i++) {
-      await driver.navigate().refresh();
-      seen.add(await checkHero());
+    let previous = first;
+    for (let i = 1; i <= heroImages.size; i++) {
+      await driver.wait(() => driver.executeScript(
+        "return document.querySelector('.hero-media a')?.pathname !== arguments[0]", previous,
+      ), 8000, 'Hero did not advance');
+      const elapsed = Date.now() - changedAt;
+      changedAt = Date.now();
+      console.log(`${width}px ${previous} displayed for ${elapsed} ms`);
+      assert.ok(elapsed >= 4200 && elapsed <= 6200, 'Show each still for five seconds');
+      previous = await checkHero();
+      if (i === heroImages.size) assert.equal(previous, first, 'Loop back to SynthSeg');
+      else seen.add(previous);
     }
     assert.deepEqual(seen, new Set(heroImages.keys()), 'Show all featured models before repeating');
   }
@@ -50,7 +60,7 @@ try {
     const first = groups[0]?.querySelector('.catalog-thumb img');
     return groups.length > 1 && first?.offsetWidth > 0 && first.naturalWidth > 0;
   }), 5000, 'All tasks did not restore the gallery and its previews');
-  console.log('Passed static desktop and phone heroes, deferred posters and gallery filters.');
+  console.log('Passed timed desktop and phone heroes, deferred posters and gallery filters.');
 } finally {
   await driver.quit();
 }
@@ -79,6 +89,6 @@ async function checkHero() {
   const first = await capture();
   assert.ok(first.some((value, i) => i % 4 !== 3 && value > 64), 'Hero image is blank');
   await delay(750);
-  assert.ok(first.equals(await capture()), 'Hero image moved');
+  assert.ok(first.equals(await capture()), 'Hero image moved between changes');
   return href;
 }

@@ -6,13 +6,13 @@ import { closeMenu } from './navigation.js';
 const main = document.querySelector('#main');
 const announcer = document.querySelector('#announcer');
 const copyResets = new WeakMap();
+let disposeHero = () => {};
 let disposeTaskLoops = () => {};
 let disposeScrubs = () => {};
 let renderedLocation = '';
 let renderer;
 let navigation = 0;
 let announcerReset;
-let heroIndex;
 
 // Catalog filtering and report command builder
 
@@ -413,15 +413,55 @@ function updateHead(page) {
   if (data) data.textContent = JSON.stringify(page.data);
 }
 
-// Only the selected image leaves the template and loads. Keep it on client-side
-// navigation and show the next view on a full reload of this history entry.
-function showHero() {
+/** Swap whole links so each still retains its crop, description and destination. */
+function setupHero() {
   const template = document.querySelector('#hero-views');
-  if (!template) return;
-  const views = template.content.children;
-  heroIndex ??= (history.state?.nextHeroIndex ?? 0) % views.length;
-  history.replaceState({ ...history.state, nextHeroIndex: heroIndex + 1 }, '');
-  template.replaceWith(views[heroIndex]);
+  if (!template) return () => {};
+  const hero = template.parentElement;
+  const views = [...template.content.children];
+  let current = views[0];
+  template.replaceWith(current);
+
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const controls = new AbortController();
+  const { signal } = controls;
+  let visible = false;
+  let index = 0;
+  let timer;
+  const sync = () => {
+    clearTimeout(timer);
+    if (signal.aborted || !visible || document.hidden || motion.matches ||
+        navigator.connection?.saveData || hero.matches(':focus-within')) return;
+
+    // Load only one view ahead. Keep the current still until the next is ready.
+    const nextIndex = (index + 1) % views.length;
+    const next = document.adoptNode(views[nextIndex]);
+    const image = next.querySelector('img');
+    timer = setTimeout(() => {
+      if (image.complete) {
+        index = nextIndex;
+        if (image.naturalWidth) {
+          current.replaceWith(next);
+          current = next;
+        }
+      }
+      sync();
+    }, 5000);
+  };
+  const observer = new IntersectionObserver(entries => {
+    visible = entries.at(-1).isIntersecting;
+    sync();
+  });
+  observer.observe(hero);
+  document.addEventListener('visibilitychange', sync, { signal });
+  motion.addEventListener('change', sync, { signal });
+  hero.addEventListener('focusin', sync, { signal });
+  hero.addEventListener('focusout', sync, { signal });
+  return () => {
+    clearTimeout(timer);
+    observer.disconnect();
+    controls.abort();
+  };
 }
 
 /** Render the current route, refresh controls, and optionally move keyboard focus. */
@@ -446,6 +486,7 @@ async function renderPage({ moveFocus = false } = {}) {
     history.replaceState({}, '', `${location.pathname}${query.size ? `?${query}` : ''}${location.hash}`);
   }
   renderedLocation = location.pathname + location.search;
+  disposeHero();
   disposeTaskLoops();
   disposeScrubs();
   const page = reuse ? null : renderer.route(path, location.search);
@@ -453,7 +494,7 @@ async function renderPage({ moveFocus = false } = {}) {
     main.innerHTML = page.body;
     updateHead(page);
   }
-  showHero();
+  disposeHero = setupHero();
   const sections = document.querySelector('.mcp-sections');
   if (sections) sections.open = !matchMedia('(max-width: 1068px)').matches;
   filterCatalog();
