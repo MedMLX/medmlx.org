@@ -5,32 +5,32 @@ export const pythonVersion = '3.13';
 export const macosVersion = '14.0';
 export const platformRequirement = `macOS ${macosVersion} or later on Apple Silicon`;
 export const releases = {
-  medmlx: { version: '0.13.1', repository: 'MedMLX/medmlx' },
-  'mlx-reason-ct': { version: '0.9.1', repository: 'MedMLX/mlx-reason-ct' },
-  'fdg-pet-ct-mlx': { version: '0.5.1', repository: 'MedMLX/fdg-pet-ct-mlx' },
-  'nnunet-mlx': { version: '0.11.0', repository: 'MedMLX/nnunet-mlx' },
-  'mlx-segment-ct': { version: '0.4.3', repository: 'MedMLX/mlx-segment-ct' },
-  'segresnet-mlx': { version: '0.6.1', repository: 'MedMLX/segresnet-mlx' },
-  'unest-mlx': { version: '0.4.2', repository: 'MedMLX/unest-mlx' },
-  'swin-unetr-mlx': { version: '0.4.2', repository: 'MedMLX/swin-unetr-mlx' },
-  'medsam2-mlx': { version: '0.5.1', repository: 'MedMLX/medsam2-mlx' },
+  medmlx: { version: '0.14.0', repository: 'MedMLX/medmlx' },
+  'mlx-reason-ct': { version: '0.10.0', repository: 'MedMLX/mlx-reason-ct' },
+  'fdg-pet-ct-mlx': { version: '0.6.0', repository: 'MedMLX/fdg-pet-ct-mlx' },
+  'nnunet-mlx': { version: '0.12.0', repository: 'MedMLX/nnunet-mlx' },
+  'mlx-segment-ct': { version: '0.5.0', repository: 'MedMLX/mlx-segment-ct' },
+  'segresnet-mlx': { version: '0.7.0', repository: 'MedMLX/segresnet-mlx' },
+  'unest-mlx': { version: '0.5.0', repository: 'MedMLX/unest-mlx' },
+  'swin-unetr-mlx': { version: '0.5.0', repository: 'MedMLX/swin-unetr-mlx' },
+  'medsam2-mlx': { version: '0.6.0', repository: 'MedMLX/medsam2-mlx' },
   'nninteractive-mlx': { version: '0.1.0', repository: 'MedMLX/nninteractive-mlx' },
-  'sam3-mlx': { version: '0.4.2', repository: 'MedMLX/sam3-mlx' },
-  'biomedparse-mlx': { version: '0.3.1', repository: 'MedMLX/biomedparse-mlx' },
-  'totalsegmentator-mlx': { version: '0.4.2', repository: 'MedMLX/totalsegmentator-mlx' },
-  'musclemap-mlx': { version: '0.4.0', repository: 'MedMLX/musclemap-mlx' },
-  'synthseg-mlx': { version: '0.5.2', repository: 'MedMLX/synthseg-mlx' },
-  'flexray-mlx': { version: '0.3.2', repository: 'MedMLX/flexray-mlx' },
-  'flexible-unet-mlx': { version: '0.4.1', repository: 'MedMLX/flexible-unet-mlx' },
-  'lung-nodule-mlx': { version: '0.3.2', repository: 'MedMLX/lung-nodule-mlx' },
-  'mlx-generate-ctmr': { version: '0.8.3', repository: 'MedMLX/mlx-generate-ctmr' },
-  'lesiondiffusion-mlx': { version: '0.4.1', repository: 'MedMLX/lesiondiffusion-mlx' },
-  'med-vlm-mlx': { version: '0.5.1', repository: 'MedMLX/med-vlm-mlx' },
+  'sam3-mlx': { version: '0.5.0', repository: 'MedMLX/sam3-mlx' },
+  'biomedparse-mlx': { version: '0.4.0', repository: 'MedMLX/biomedparse-mlx' },
+  'totalsegmentator-mlx': { version: '0.5.0', repository: 'MedMLX/totalsegmentator-mlx' },
+  'musclemap-mlx': { version: '0.5.0', repository: 'MedMLX/musclemap-mlx' },
+  'synthseg-mlx': { version: '0.6.0', repository: 'MedMLX/synthseg-mlx' },
+  'flexray-mlx': { version: '0.4.0', repository: 'MedMLX/flexray-mlx' },
+  'flexible-unet-mlx': { version: '0.4.2', repository: 'MedMLX/flexible-unet-mlx' },
+  'lung-nodule-mlx': { version: '0.4.0', repository: 'MedMLX/lung-nodule-mlx' },
+  'mlx-generate-ctmr': { version: '0.9.0', repository: 'MedMLX/mlx-generate-ctmr' },
+  'lesiondiffusion-mlx': { version: '0.5.0', repository: 'MedMLX/lesiondiffusion-mlx' },
+  'med-vlm-mlx': { version: '0.6.0', repository: 'MedMLX/med-vlm-mlx' },
   'biomedclip-mlx': { version: '0.1.0', repository: 'MedMLX/biomedclip-mlx' },
   'unigradicon-mlx': { version: '0.1.0', repository: 'MedMLX/unigradicon-mlx' },
   'merlin-mlx': { version: '0.2.0', repository: 'MedMLX/merlin-mlx' },
-  'radimagenet-mlx': { version: '0.4.2', repository: 'MedMLX/radimagenet-mlx' },
-  mlxradiomics: { version: '1.3.0', repository: 'MedMLX/mlx-radiomics' },
+  'radimagenet-mlx': { version: '0.5.0', repository: 'MedMLX/radimagenet-mlx' },
+  mlxradiomics: { version: '1.4.0', repository: 'MedMLX/mlx-radiomics' },
 };
 
 // From uv's installation docs; uv is not a reviewed MedMLX release.
@@ -75,7 +75,7 @@ export function runtimeInstallCommand(name, { exact = false, also = [] } = {}) {
 
 // Agent setup for Get started. The Claude Code and Codex lines are the "Use with MedMLX"
 // block every runtime README shares, checked against TotalSegmentator's; the JSON is the
-// medmlx README's. make release-check finds each in its tagged release.
+// medmlx docs/mcp.md's. make release-check finds each in its tagged release.
 export const claudeConnectCommand = [
   'MEDMLX="$(uv tool dir --bin --color never)/medmlx"',
   'mkdir -p "$HOME/medmlx-work"',
@@ -93,7 +93,7 @@ export const jsonConnectConfig = `{
 export const connectExamples = [
   { distribution: 'totalsegmentator-mlx', path: 'README.md', command: claudeConnectCommand },
   { distribution: 'totalsegmentator-mlx', path: 'README.md', command: codexConnectCommand },
-  { distribution: 'medmlx', path: 'README.md', command: jsonConnectConfig },
+  { distribution: 'medmlx', path: 'docs/mcp.md', command: jsonConnectConfig },
 ];
 
 // A small abdominal CT (122x101x30) from TotalSegmentator's Apache-2.0 test files, pinned to

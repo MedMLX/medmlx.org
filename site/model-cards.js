@@ -3,7 +3,7 @@
 // Keep implementation details in the linked repository.
 export const modelCards = {
   "mlx-reason-ct": {
-    "version": "0.9.1",
+    "version": "0.10.0",
     "rows": [
       [
         "Input",
@@ -58,14 +58,14 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/mlx-reason-ct/blob/v0.9.1/LICENSE). NVIDIA model materials and weights: OpenMDW-1.1.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/mlx-reason-ct/blob/v0.10.0/LICENSE). NVIDIA model materials and weights: OpenMDW-1.1.",
       "sources": [
-        "Port contributions: [Apache-2.0](https://github.com/MedMLX/mlx-reason-ct/blob/v0.9.1/LICENSE). NVIDIA model materials and weights: OpenMDW-1.1. See [third-party notices](https://github.com/MedMLX/mlx-reason-ct/blob/v0.9.1/THIRD_PARTY_NOTICES.md)."
+        "Port contributions: [Apache-2.0](https://github.com/MedMLX/mlx-reason-ct/blob/v0.10.0/LICENSE). NVIDIA model materials and weights: OpenMDW-1.1. See [third-party notices](https://github.com/MedMLX/mlx-reason-ct/blob/v0.10.0/THIRD_PARTY_NOTICES.md)."
       ]
     }
   },
   "fdg-pet-ct-mlx": {
-    "version": "0.5.1",
+    "version": "0.6.0",
     "rows": [
       [
         "Input",
@@ -118,22 +118,22 @@ export const modelCards = {
     ],
     "measurements": [
       {
-        "table": [{"model":"FDG PET/CT","weight":null,"peak":"2.7 GB","input":"400×400×284 whole-body CT"}],
+        "table": [{"model":"FDG PET/CT","weight":null,"peak":"1.4 GB","input":"400×400×284 whole-body CT"}],
         "sources": [
-          "| `fdg-pet-ct` | None | 2.7 GB | 400×400×284 whole-body CT |"
+          "| `fdg-pet-ct` | None | 1.4 GB | 400×400×284 whole-body CT |"
         ]
       }
     ],
     "weights": [],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/fdg-pet-ct-mlx/blob/v0.5.1/LICENSE).",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/fdg-pet-ct-mlx/blob/v0.6.0/LICENSE).",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/fdg-pet-ct-mlx/blob/v0.5.1/LICENSE). See [third-party notices](https://github.com/MedMLX/fdg-pet-ct-mlx/blob/v0.5.1/THIRD_PARTY_NOTICES.md)."
+        "[Apache-2.0](https://github.com/MedMLX/fdg-pet-ct-mlx/blob/v0.6.0/LICENSE). See [third-party notices](https://github.com/MedMLX/fdg-pet-ct-mlx/blob/v0.6.0/THIRD_PARTY_NOTICES.md)."
       ]
     }
   },
   "nnunet-mlx": {
-    "version": "0.11.0",
+    "version": "0.12.0",
     "rows": [
       [
         "Input",
@@ -165,11 +165,11 @@ export const modelCards = {
     ],
     "measurements": [
       {
-        "table": [{"model": "Liver CT", "weight": 0, "peak": "5.5 GB", "input": "768×768×101 abdominal CT"}, {"model": "Pancreas CT", "weight": 2, "peak": "14.5 GB", "input": "768×768×101 abdominal CT"}, {"model": "PET/CT lesions", "weight": 1, "peak": "4.8 GB", "input": "400×400×284 whole-body PET/CT"}, {"model": "Brain tumor MRI", "weight": 3, "peak": "7.4 GB", "input": "240×240×155 brain MRI"}, {"model": "Head tissue MRI or CT (SIAM)", "weight": 4, "peak": "about 16 GB", "input": "Typical head MRI"}],
+        "table": [{"model": "Liver CT", "weight": 0, "peak": "5.6 GB", "input": "768×768×101 abdominal CT"}, {"model": "Pancreas CT", "weight": 2, "peak": "7.2 GB", "input": "768×768×101 abdominal CT"}, {"model": "PET/CT lesions", "weight": 1, "peak": "4.8 GB", "input": "400×400×284 whole-body PET/CT"}, {"model": "Brain tumor MRI", "weight": 3, "peak": "7.5 GB", "input": "240×240×155 brain MRI"}, {"model": "Head tissue MRI or CT (SIAM)", "weight": 4, "peak": "about 16 GB", "input": "Typical head MRI"}],
         "sources": [
-          "| `nnunet-liver` | 125 MB | 5.5 GB | 768×768×101 abdominal CT |",
-            "| `nnunet-pancreas` | 410 MB | 14.5 GB | 768×768×101 abdominal CT |",
-            "| `nnunet-brats2021` | 628 MB | 7.4 GB | 240×240×155 four-sequence brain MRI |",
+          "| `nnunet-liver` | 125 MB | 5.6 GB | 768×768×101 abdominal CT |",
+            "| `nnunet-pancreas` | 410 MB | 7.2 GB | 768×768×101 abdominal CT |",
+            "| `nnunet-brats2021` | 628 MB | 7.5 GB | 240×240×155 four-sequence brain MRI |",
             "| `nnunet-autopet` | 2.0 GB | 4.8 GB | 400×400×284 whole-body PET/CT |",
           "a typical head MRI needs about 16 GB"
         ]
@@ -208,14 +208,14 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/nnunet-mlx/blob/v0.11.0/LICENSE). Model files have their own license terms.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/nnunet-mlx/blob/v0.12.0/LICENSE). Model files have their own license terms.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/nnunet-mlx/blob/v0.11.0/LICENSE). See [third-party notices](https://github.com/MedMLX/nnunet-mlx/blob/v0.11.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
+        "[Apache-2.0](https://github.com/MedMLX/nnunet-mlx/blob/v0.12.0/LICENSE). See [third-party notices](https://github.com/MedMLX/nnunet-mlx/blob/v0.12.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
       ]
     }
   },
   "siam": {
-    "version": "0.11.0",
+    "version": "0.12.0",
     "rows": [
       [
         "Input",
@@ -284,14 +284,14 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/nnunet-mlx/blob/v0.11.0/LICENSE). SIAM weights: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), by Valabregue et al., converted from the [original release](https://zenodo.org/records/17733431).",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/nnunet-mlx/blob/v0.12.0/LICENSE). SIAM weights: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), by Valabregue et al., converted from the [original release](https://zenodo.org/records/17733431).",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/nnunet-mlx/blob/v0.11.0/LICENSE). See [third-party notices](https://github.com/MedMLX/nnunet-mlx/blob/v0.11.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
+        "[Apache-2.0](https://github.com/MedMLX/nnunet-mlx/blob/v0.12.0/LICENSE). See [third-party notices](https://github.com/MedMLX/nnunet-mlx/blob/v0.12.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
       ]
     }
   },
   "mlx-segment-ct": {
-    "version": "0.4.3",
+    "version": "0.5.0",
     "rows": [
       [
         "Input",
@@ -344,14 +344,14 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/mlx-segment-ct/blob/v0.4.3/LICENSE). Model files have their own license terms.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/mlx-segment-ct/blob/v0.5.0/LICENSE). Model files have their own license terms.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/mlx-segment-ct/blob/v0.4.3/LICENSE). See [third-party notices](https://github.com/MedMLX/mlx-segment-ct/blob/v0.4.3/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
+        "[Apache-2.0](https://github.com/MedMLX/mlx-segment-ct/blob/v0.5.0/LICENSE). See [third-party notices](https://github.com/MedMLX/mlx-segment-ct/blob/v0.5.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
       ]
     }
   },
   "segresnet-mlx": {
-    "version": "0.6.1",
+    "version": "0.7.0",
     "rows": [
       [
         "Input",
@@ -383,9 +383,9 @@ export const modelCards = {
     ],
     "measurements": [
       {
-        "table": [{"model": "Contrast-enhanced kidney CT", "weight": 0, "peak": "4.0 GB", "input": "478×277×161 three-phase kidney CT"}],
+        "table": [{"model": "Contrast-enhanced kidney CT", "weight": 0, "peak": "2.8 GB", "input": "270×160×63 three-phase kidney CT crop"}],
         "sources": [
-          "| `segresnet-renal-cect` | 76 MB | 4.0 GB | 478×277×161 three-phase CT |"
+          "| `segresnet-renal-cect` | 76 MB | 2.8 GB | 270×160×63 three-phase CT crop |"
         ]
       }
     ],
@@ -398,14 +398,14 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/segresnet-mlx/blob/v0.6.1/LICENSE). Model files have their own license terms.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/segresnet-mlx/blob/v0.7.0/LICENSE). Model files have their own license terms.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/segresnet-mlx/blob/v0.6.1/LICENSE). See [third-party notices](https://github.com/MedMLX/segresnet-mlx/blob/v0.6.1/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
+        "[Apache-2.0](https://github.com/MedMLX/segresnet-mlx/blob/v0.7.0/LICENSE). See [third-party notices](https://github.com/MedMLX/segresnet-mlx/blob/v0.7.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
       ]
     }
   },
   "unest-mlx": {
-    "version": "0.4.2",
+    "version": "0.5.0",
     "rows": [
       [
         "Input",
@@ -430,7 +430,7 @@ export const modelCards = {
       {
         "text": "Use arterial or portal-venous contrast-enhanced CT. Kidneys were missed in the non-contrast scans tested.",
         "sources": [
-          "arterial or portal-venous contrast-enhanced CT. On the non-contrast scans"
+          "| Contrast phase | Arterial or portal-venous only; on the non-contrast scans we tried, the kidneys were missed |"
         ]
       }
     ],
@@ -451,14 +451,14 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/unest-mlx/blob/v0.4.2/LICENSE). Model files have their own license terms.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/unest-mlx/blob/v0.5.0/LICENSE). Model files have their own license terms.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/unest-mlx/blob/v0.4.2/LICENSE). See [third-party notices](https://github.com/MedMLX/unest-mlx/blob/v0.4.2/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
+        "[Apache-2.0](https://github.com/MedMLX/unest-mlx/blob/v0.5.0/LICENSE). See [third-party notices](https://github.com/MedMLX/unest-mlx/blob/v0.5.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
       ]
     }
   },
   "swin-unetr-mlx": {
-    "version": "0.4.2",
+    "version": "0.5.0",
     "rows": [
       [
         "Input",
@@ -497,14 +497,14 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/swin-unetr-mlx/blob/v0.4.2/LICENSE). Model files have their own license terms.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/swin-unetr-mlx/blob/v0.5.0/LICENSE). Model files have their own license terms.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/swin-unetr-mlx/blob/v0.4.2/LICENSE). See [third-party notices](https://github.com/MedMLX/swin-unetr-mlx/blob/v0.4.2/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
+        "[Apache-2.0](https://github.com/MedMLX/swin-unetr-mlx/blob/v0.5.0/LICENSE). See [third-party notices](https://github.com/MedMLX/swin-unetr-mlx/blob/v0.5.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
       ]
     }
   },
   "sam3-mlx": {
-    "version": "0.4.2",
+    "version": "0.5.0",
     "rows": [
       [
         "Input",
@@ -528,18 +528,18 @@ export const modelCards = {
     ],
     "limitations": [
       {
-        "text": "Reads ordinary 8-bit images. DICOM, NIfTI and 3D volumes are not read; export a slice to PNG first.",
+        "text": "Images must be 8-bit. To use a slice from DICOM, NIfTI or a 3D volume, window it and export it to PNG first.",
         "sources": [
-          "2D and 8-bit, decoded with Pillow. DICOM, NIfTI and 3D volumes are not read; export a slice to PNG first."
+          "**Images** must be 8-bit. Window high-depth images before exporting a slice from DICOM, NIfTI or a 3D volume to PNG."
         ]
       }
     ],
     "measurements": [
       {
-        "table": [{"model":"SAM 3, one image","weight":0,"peak":"5.4 GB","input":"One image at the default 1008-pixel resolution"},{"model":"SAM 3, tracked video","weight":0,"peak":"6.0 GB","input":"A tracked video session"}],
+        "table": [{"model":"SAM 3, one image","weight":0,"peak":"4.4 GB","input":"M5 Max, one image at the default 1008-pixel resolution"},{"model":"SAM 3, tracked video","weight":0,"peak":"4.9 GB","input":"M5 Max, two sweeps of a 24-frame CT series at 1008 pixels"}],
         "sources": [
-          "| `sam3` | 3.4 GB | 5.4 GB | One image at the default 1008-pixel resolution |",
-          "| `sam3`, tracked video | 3.4 GB | 6.0 GB | A tracked video session |"
+          "| `sam3` | 3.4 GB | 4.4 GB | M5 Max, one image at the default 1008-pixel resolution |",
+          "| `sam3`, tracked video | 3.4 GB | 4.9 GB | M5 Max, two sweeps of a 24-frame CT series at 1008 pixels |"
         ]
       }
     ],
@@ -552,7 +552,7 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software and model files: the [SAM License](https://github.com/MedMLX/sam3-mlx/blob/v0.4.2/LICENSE), which allows commercial use but bars military, weapons and trade-controlled uses. Publications must acknowledge SAM.",
+      "text": "Software and model files: the [SAM License](https://github.com/MedMLX/sam3-mlx/blob/v0.5.0/LICENSE), which allows commercial use but bars military, weapons and trade-controlled uses. Publications must acknowledge SAM.",
       "sources": [
         "royalty-free, including commercial use;",
         "not for military, weapons or other uses barred by trade controls;",
@@ -561,7 +561,7 @@ export const modelCards = {
     }
   },
   "medsam2-mlx": {
-    "version": "0.5.1",
+    "version": "0.6.0",
     "rows": [
       [
         "Input",
@@ -634,9 +634,9 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/medsam2-mlx/blob/v0.5.1/LICENSE). Model files have their own license terms.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/medsam2-mlx/blob/v0.6.0/LICENSE). Model files have their own license terms.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/medsam2-mlx/blob/v0.5.1/LICENSE). See [third-party notices](https://github.com/MedMLX/medsam2-mlx/blob/v0.5.1/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms; see the [model card](https://huggingface.co/MedMLX/medsam2-mlx)."
+        "[Apache-2.0](https://github.com/MedMLX/medsam2-mlx/blob/v0.6.0/LICENSE). See [third-party notices](https://github.com/MedMLX/medsam2-mlx/blob/v0.6.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms; see the [model card](https://huggingface.co/MedMLX/medsam2-mlx)."
       ]
     }
   },
@@ -714,13 +714,13 @@ export const modelCards = {
     "terms": {
       "text": "Software: [Apache-2.0](https://github.com/MedMLX/nninteractive-mlx/blob/v0.1.0/LICENSE). The nnInteractive weights are [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), for non-commercial use.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/nninteractive-mlx/blob/main/LICENSE).",
+        "[Apache-2.0](https://github.com/MedMLX/nninteractive-mlx/blob/v0.1.0/LICENSE).",
         "The nnInteractive v1.0 weights by the DKFZ Division of Medical Image Computing are [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) and limited to non-commercial use."
       ]
     }
   },
   "biomedparse-mlx": {
-    "version": "0.3.1",
+    "version": "0.4.0",
     "rows": [
       [
         "Input",
@@ -745,7 +745,7 @@ export const modelCards = {
         {
           "text": "A segmentation map marking the requested structures.",
           "sources": [
-            "| Volume | `segmentation.npz` (`segs`: uint16 labels on the input grid; `existence`: prompt-by-slice probabilities) and `run.json` (role `metadata`) with the source revision, prompts and settings. NIfTI input also gets `segmentation.nii.gz` on the source affine."
+            "| Volume | `segmentation.npz` (`segs`: uint16 labels on the input grid; `existence`: prompt-by-slice probabilities) and `run.json` (role `metadata`) with the source revision, prompts, settings and `slice_axis`. NIfTI input also gets `segmentation.nii.gz` on the source affine."
           ]
         }
       ]
@@ -754,15 +754,15 @@ export const modelCards = {
       {
         "text": "Trained for 3D scans; 2D images are also accepted.",
         "sources": [
-          "the released checkpoint is trained for 3D modalities, so 2D accuracy is"
+          "The released checkpoint is trained for 3D modalities, so 2D accuracy is not established"
         ]
       }
     ],
     "measurements": [
       {
-        "table": [{"model":"BiomedParse v2","weight":0,"peak":"3.8 GB","input":"Four organ prompts on a 768×768×101 abdominal CT"}],
+        "table": [{"model":"BiomedParse v2","weight":0,"peak":"3.9 GB","input":"Four organ prompts on a 768×768×101 abdominal CT"}],
         "sources": [
-          "| `biomedparse-v2` | 1.5 GB | 3.8 GB | Four organ prompts on a 768×768×101 abdominal CT |"
+          "| `biomedparse-v2` | 1.5 GB | 3.9 GB | Four organ prompts on a 768×768×101 abdominal CT |"
         ]
       }
     ],
@@ -775,20 +775,21 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/biomedparse-mlx/blob/v0.3.1/LICENSE). Model files have their own license terms. BiomedParse models are for noncommercial use under CC-BY-NC-SA-4.0.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/biomedparse-mlx/blob/v0.4.0/LICENSE). Model files have their own license terms. BiomedParse models are for noncommercial use under CC-BY-NC-SA-4.0.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/biomedparse-mlx/blob/v0.3.1/LICENSE). See [third-party notices](https://github.com/MedMLX/biomedparse-mlx/blob/v0.3.1/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms. BiomedParse weights are CC-BY-NC-SA-4.0."
+        "[Apache-2.0](https://github.com/MedMLX/biomedparse-mlx/blob/v0.4.0/LICENSE). See [third-party notices](https://github.com/MedMLX/biomedparse-mlx/blob/v0.4.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms. BiomedParse weights are CC-BY-NC-SA-4.0."
       ]
     }
   },
   "totalsegmentator-mlx": {
-    "version": "0.4.2",
+    "version": "0.5.0",
     "rows": [
       [
         "Input",
         {
-          "text": "A 3D CT scan saved as a NIfTI file.",
+          "text": "A 3D CT or MRI scan saved as a NIfTI file.",
           "sources": [
+            "| 3D CT or MRI · NIfTI | Multilabel mask on the input grid |",
             "One finite 3D CT in NIfTI-1 or NIfTI-2, in Hounsfield units"
           ]
         }
@@ -799,7 +800,7 @@ export const modelCards = {
           "text": "One file marking 117 organs and other body structures, aligned with the original scan.",
           "sources": [
             "Multilabel mask on the input grid",
-            "Supports the `total` CT task: Dataset291–295, 297 and 298 (117 labels), plus Dataset300 for body cropping."
+            "Segment 117 CT structures, 50 MRI structures, and 25 clinical subtasks with TotalSegmentator v2."
           ]
         }
       ],
@@ -815,10 +816,10 @@ export const modelCards = {
     ],
     "limitations": [
       {
-        "text": "This version supports CT scans. MRI segmentation is not included.",
+        "text": "Supports CT and MRI scans, including the CT and MRI subtasks. License-gated TotalSegmentator tasks are not included.",
         "sources": [
-          "Supports the `total` CT task: Dataset291–295, 297 and 298 (117 labels), plus Dataset300 for body cropping.",
-          "Other TotalSegmentator tasks and its extra export, statistics and training options are unsupported."
+          "Supports the `total` CT task (Dataset291–295, 297, 298 and 300 for body cropping) and all 26 Apache-2.0 MRI and CT subtasks listed above.",
+          "License-gated TotalSegmentator tasks and upstream's extra export, statistics and training options are unsupported."
         ]
       },
       {
@@ -831,7 +832,7 @@ export const modelCards = {
       {
         "text": "Organ statistics are not included.",
         "sources": [
-          "Other TotalSegmentator tasks and its extra export, statistics and training options are unsupported."
+          "License-gated TotalSegmentator tasks and upstream's extra export, statistics and training options are unsupported."
         ]
       }
     ],
@@ -852,14 +853,14 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/totalsegmentator-mlx/blob/v0.4.2/LICENSE). Model files have their own license terms.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/totalsegmentator-mlx/blob/v0.5.0/LICENSE). Model files have their own license terms.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/totalsegmentator-mlx/blob/v0.4.2/LICENSE). See [third-party notices](https://github.com/MedMLX/totalsegmentator-mlx/blob/v0.4.2/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
+        "[Apache-2.0](https://github.com/MedMLX/totalsegmentator-mlx/blob/v0.5.0/LICENSE). See [third-party notices](https://github.com/MedMLX/totalsegmentator-mlx/blob/v0.5.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
       ]
     }
   },
   "synthseg-mlx": {
-    "version": "0.5.2",
+    "version": "0.6.0",
     "rows": [
       [
         "Input",
@@ -898,14 +899,14 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/synthseg-mlx/blob/v0.5.2/LICENSE). Model files have their own license terms.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/synthseg-mlx/blob/v0.6.0/LICENSE). Model files have their own license terms.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/synthseg-mlx/blob/v0.5.2/LICENSE). See [third-party notices](https://github.com/MedMLX/synthseg-mlx/blob/v0.5.2/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
+        "[Apache-2.0](https://github.com/MedMLX/synthseg-mlx/blob/v0.6.0/LICENSE). See [third-party notices](https://github.com/MedMLX/synthseg-mlx/blob/v0.6.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
       ]
     }
   },
   "flexray-mlx": {
-    "version": "0.3.2",
+    "version": "0.4.0",
     "rows": [
       [
         "Input",
@@ -928,10 +929,10 @@ export const modelCards = {
     ],
     "limitations": [
       {
-        "text": "The standard download contains one model. Combining all five versions requires a separate download; see the repository for setup.",
+        "text": "Reading an image does not mean the model suits that kind of radiograph. The weights were trained with percentile normalization; other schemes are not validated.",
         "sources": [
-          "The [published bundle](https://huggingface.co/MedMLX/flexray-mlx/tree/722d8341570e8b9e1196cf50e57892da84974fcc) holds only `flux0375`; its `ensemble.json` still lists all five members in order (`flux0375`, `flux000`, `flux025`, `flux050`, `flux075`).",
-          "For `ensemble=True`, use the [upstream snapshot](https://huggingface.co/VictorButoi/flexray/tree/6b63ddf09cfdff99aea494e3738cf243a4e22cdb) with all five member folders."
+          "**Modality:** Accepting a file does not mean the model suits its modality.",
+          "**Normalization:** The released weights were trained with percentile normalization; other schemes are not validated."
         ]
       }
     ],
@@ -952,14 +953,14 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/flexray-mlx/blob/v0.3.2/LICENSE). Model files have their own license terms. FleXray models are for noncommercial use under CC-BY-NC-4.0.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/flexray-mlx/blob/v0.4.0/LICENSE). Model files have their own license terms. FleXray models are for noncommercial use under CC-BY-NC-4.0.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/flexray-mlx/blob/v0.3.2/LICENSE). See [third-party notices](https://github.com/MedMLX/flexray-mlx/blob/v0.3.2/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms. FleXray weights are noncommercial (CC-BY-NC-4.0)."
+        "[Apache-2.0](https://github.com/MedMLX/flexray-mlx/blob/v0.4.0/LICENSE). See [third-party notices](https://github.com/MedMLX/flexray-mlx/blob/v0.4.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms. FleXray weights are noncommercial (CC-BY-NC-4.0)."
       ]
     }
   },
   "flexible-unet-mlx": {
-    "version": "0.4.1",
+    "version": "0.4.2",
     "rows": [
       [
         "Input",
@@ -990,9 +991,9 @@ export const modelCards = {
     ],
     "measurements": [
       {
-        "table": [{"model":"Instrument segmentation model","weight":0,"peak":"0.27 GB","input":"768×576 endoscopy frame"}],
+        "table": [{"model":"Instrument segmentation model","weight":0,"peak":"0.67 GB","input":"768×576 endoscopy frame"}],
         "sources": [
-          "| `flexible-unet` | 46 MB | 0.27 GB | 768×576 endoscopy frame |"
+          "| `flexible-unet` | 46 MB | 0.67 GB | 768×576 endoscopy frame |"
         ]
       }
     ],
@@ -1005,14 +1006,14 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/flexible-unet-mlx/blob/v0.4.1/LICENSE). Model files have their own license terms.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/flexible-unet-mlx/blob/v0.4.2/LICENSE). Model files have their own license terms.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/flexible-unet-mlx/blob/v0.4.1/LICENSE). See [third-party notices](https://github.com/MedMLX/flexible-unet-mlx/blob/v0.4.1/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
+        "[Apache-2.0](https://github.com/MedMLX/flexible-unet-mlx/blob/v0.4.2/LICENSE). See [third-party notices](https://github.com/MedMLX/flexible-unet-mlx/blob/v0.4.2/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
       ]
     }
   },
   "lung-nodule-mlx": {
-    "version": "0.3.2",
+    "version": "0.4.0",
     "rows": [
       [
         "Input",
@@ -1067,14 +1068,14 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/lung-nodule-mlx/blob/v0.3.2/LICENSE). Model files have their own license terms.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/lung-nodule-mlx/blob/v0.4.0/LICENSE). Model files have their own license terms.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/lung-nodule-mlx/blob/v0.3.2/LICENSE). See [third-party notices](https://github.com/MedMLX/lung-nodule-mlx/blob/v0.3.2/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
+        "[Apache-2.0](https://github.com/MedMLX/lung-nodule-mlx/blob/v0.4.0/LICENSE). See [third-party notices](https://github.com/MedMLX/lung-nodule-mlx/blob/v0.4.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
       ]
     }
   },
   "mlx-generate-ctmr": {
-    "version": "0.8.3",
+    "version": "0.9.0",
     "rows": [
       [
         "Input",
@@ -1114,11 +1115,11 @@ export const modelCards = {
     ],
     "measurements": [
       {
-        "table": [{"model": "CT", "weight": 0, "peak": "7.6 GiB", "input": "256³ CT from a mask on an M5 Max"}, {"model": "Brain MRI", "weight": 0, "peak": "8.1 GiB", "input": "256×256×128"}, {"model": "General MRI", "weight": 0, "peak": "8.1 GiB", "input": "128×256×256"}],
+        "table": [{"model": "CT", "weight": 0, "peak": "8.1 GB", "input": "256³ CT from a mask on an M5 Max"}, {"model": "Brain MRI", "weight": 0, "peak": "7.0 GB", "input": "256×256×128"}, {"model": "General MRI", "weight": 0, "peak": "7.5 GB", "input": "128×256×256"}],
         "sources": [
-          "| `mlx-generate-ctmr-ct` | 1.9 GB | 7.6 GiB measured, 10.8 GiB declared to MedMLX | 256³ CT from a mask on an M5 Max, ControlNet and four-window decoding |",
-          "| `mlx-generate-ctmr-mr-brain` | 806 MB | 8.1 GiB | 256×256×128 MR-Brain, guided batch 2 |",
-          "| `mlx-generate-ctmr-mr` | 806 MB | 8.1 GiB | 128×256×256 general MR |"
+          "| `mlx-generate-ctmr-ct` | 1.9 GB | 8.6 GB | 256³ paired CT and labels, 8.1 GB for CT from a mask on an M5 Max |",
+          "| `mlx-generate-ctmr-mr-brain` | 806 MB | 7.0 GB | 256×256×128 MR-Brain, guided batch 2 |",
+          "| `mlx-generate-ctmr-mr` | 806 MB | 7.5 GB | 128×256×256 general MR |"
         ]
       }
     ],
@@ -1131,14 +1132,14 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/mlx-generate-ctmr/blob/v0.8.3/LICENSE). Model files have their own license terms. General MRI models have noncommercial terms. The CT license terms need clarification from the publisher.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/mlx-generate-ctmr/blob/v0.9.0/LICENSE). Model files have their own license terms. General MRI models have noncommercial terms. The CT license terms need clarification from the publisher.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/mlx-generate-ctmr/blob/v0.8.3/LICENSE). See [third-party notices](https://github.com/MedMLX/mlx-generate-ctmr/blob/v0.8.3/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms. General-MR weights have noncommercial terms; CT component terms require publisher clarification."
+        "[Apache-2.0](https://github.com/MedMLX/mlx-generate-ctmr/blob/v0.9.0/LICENSE). See [third-party notices](https://github.com/MedMLX/mlx-generate-ctmr/blob/v0.9.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms. General-MR weights have noncommercial terms; CT component terms require publisher clarification."
       ]
     }
   },
   "lesiondiffusion-mlx": {
-    "version": "0.4.1",
+    "version": "0.5.0",
     "rows": [
       [
         "Input",
@@ -1154,7 +1155,7 @@ export const modelCards = {
         {
           "text": "A CT scan with a synthetic lesion, plus masks marking the lesion and organ.",
           "sources": [
-            "**Outputs.** `synthetic_ct.nii.gz` (float32 HU), `lesion_mask.nii.gz` and\n`organ_mask.nii.gz` (uint8) on the standardized grid."
+            "**Outputs:** `synthetic_ct.nii.gz` (float32 HU), `lesion_mask.nii.gz` and `organ_mask.nii.gz` (uint8) on the standardized grid."
           ]
         }
       ]
@@ -1167,19 +1168,20 @@ export const modelCards = {
         ]
       },
       {
-        "text": "By default the whole CT is reconstructed, which shifts values away from the lesion by several HU. Set `output_region` to `lesion` to keep the rest of the scan unchanged.",
+        "text": "By default the whole CT is reconstructed with HU clipped to [-1000, 1000], and values away from the lesion shift by an amount that depends on the volume. Set `output_region` to `lesion` to keep the rest of the scan unchanged.",
         "sources": [
-          "away from the lesion it shifts attenuation by several HU, by an amount that depends on the volume.",
-          "The shift cancels, and voxels farther away are the input unchanged."
+          "The decoder reconstructs the whole CT at HU clipped to [-1000, 1000]",
+          "values elsewhere shift from the input by an amount that depends on the volume.",
+          "voxels outside that region keep the input's values, including those outside [-1000, 1000] HU."
         ]
       },
     ],
     "measurements": [
       {
-        "table": [{"model":"LesionDiffusion, default mode","weight":0,"peak":"5.19 GB","input":"160×160×128 crop at 1 mm, 200 generation steps"},{"model":"LesionDiffusion, source mode","weight":0,"peak":"3.46 GB","input":"160×160×128 crop at 1 mm, 200 generation steps"}],
+        "table": [{"model":"LesionDiffusion, default mode","weight":0,"peak":"5.36 GB","input":"160×160×128 crop at 1 mm, 200 generation steps"},{"model":"LesionDiffusion, source mode","weight":0,"peak":"3.09 GB","input":"160×160×128 crop at 1 mm, 200 generation steps"}],
         "sources": [
-          "| `lesiondiffusion`, conditioned mode (default) | 1.7 GB | 5.19 GB | M5 Max, 160×160×128, 1 mm RAS crop, 200 diffusion steps |",
-          "| `lesiondiffusion`, source mode | 1.7 GB | 3.46 GB | M5 Max, 160×160×128, 1 mm RAS crop, 200 diffusion steps |"
+          "| `lesiondiffusion`, conditioned mode (default) | 1.7 GB | 5.36 GB | M5 Max, 160×160×128, 1 mm RAS crop, 200 diffusion steps |",
+          "| `lesiondiffusion`, source mode | 1.7 GB | 3.09 GB | M5 Max, 160×160×128, 1 mm RAS crop, 200 diffusion steps |"
         ]
       },
     ],
@@ -1192,14 +1194,14 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/lesiondiffusion-mlx/blob/v0.4.1/LICENSE). Model files have their own license terms.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/lesiondiffusion-mlx/blob/v0.5.0/LICENSE). Model files have their own license terms.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/lesiondiffusion-mlx/blob/v0.4.1/LICENSE). See [third-party notices](https://github.com/MedMLX/lesiondiffusion-mlx/blob/v0.4.1/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
+        "[Apache-2.0](https://github.com/MedMLX/lesiondiffusion-mlx/blob/v0.5.0/LICENSE). See [third-party notices](https://github.com/MedMLX/lesiondiffusion-mlx/blob/v0.5.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
       ]
     }
   },
   "med-vlm-mlx": {
-    "version": "0.5.1",
+    "version": "0.6.0",
     "rows": [
       [
         "Input",
@@ -1275,7 +1277,7 @@ export const modelCards = {
     "terms": {
       "text": "Software: MIT, with Apache-2.0 adaptations. Model use is covered by the [Health AI Developer Foundations terms](https://developers.google.com/health-ai-developer-foundations/terms).",
       "sources": [
-        "MIT, with Apache-2.0 adaptations. See [LICENSE](https://github.com/MedMLX/med-vlm-mlx/blob/v0.5.1/LICENSE) and [third-party notices](https://github.com/MedMLX/med-vlm-mlx/blob/v0.5.1/THIRD_PARTY_NOTICES.md). MedGemma weights are subject to the [Health AI Developer Foundations terms](https://developers.google.com/health-ai-developer-foundations/terms)."
+        "MIT, with Apache-2.0 adaptations. See [LICENSE](https://github.com/MedMLX/med-vlm-mlx/blob/v0.6.0/LICENSE) and [third-party notices](https://github.com/MedMLX/med-vlm-mlx/blob/v0.6.0/THIRD_PARTY_NOTICES.md). MedGemma weights are subject to the [Health AI Developer Foundations terms](https://developers.google.com/health-ai-developer-foundations/terms)."
       ]
     }
   },
@@ -1349,7 +1351,7 @@ export const modelCards = {
     "terms": {
       "text": "Software: [Apache-2.0](https://github.com/MedMLX/biomedclip-mlx/blob/v0.1.0/LICENSE). Microsoft’s BiomedCLIP weights use the MIT license.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/biomedclip-mlx/blob/main/LICENSE).",
+        "[Apache-2.0](https://github.com/MedMLX/biomedclip-mlx/blob/v0.1.0/LICENSE).",
         "The BiomedCLIP weights by Microsoft Research are MIT-licensed."
       ]
     }
@@ -1428,7 +1430,7 @@ export const modelCards = {
     "terms": {
       "text": "Software and weights: [Apache-2.0](https://github.com/MedMLX/unigradicon-mlx/blob/v0.1.0/LICENSE).",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/unigradicon-mlx/blob/main/LICENSE).",
+        "[Apache-2.0](https://github.com/MedMLX/unigradicon-mlx/blob/v0.1.0/LICENSE).",
         "The uniGradICON and multiGradICON weights by the University of North Carolina at Chapel Hill are Apache-2.0."
       ]
     }
@@ -1595,7 +1597,7 @@ export const modelCards = {
     }
   },
   "radimagenet-mlx": {
-    "version": "0.4.2",
+    "version": "0.5.0",
     "rows": [
       [
         "Input",
@@ -1620,7 +1622,7 @@ export const modelCards = {
         {
           "text": "ResNet50, DenseNet121, InceptionV3 and InceptionResNetV2.",
           "sources": [
-            "ResNet50, DenseNet121, InceptionV3 and InceptionResNetV2"
+            "Each backbone has its own model ID: `radimagenet-resnet50`, `radimagenet-densenet121`, `radimagenet-inceptionv3` and `radimagenet-inceptionresnetv2`."
           ]
         }
       ]
@@ -1660,21 +1662,22 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/radimagenet-mlx/blob/v0.4.2/LICENSE). Model files have their own license terms.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/radimagenet-mlx/blob/v0.5.0/LICENSE). Model files have their own license terms.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/radimagenet-mlx/blob/v0.4.2/LICENSE). See [third-party notices](https://github.com/MedMLX/radimagenet-mlx/blob/v0.4.2/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
+        "[Apache-2.0](https://github.com/MedMLX/radimagenet-mlx/blob/v0.5.0/LICENSE). See [third-party notices](https://github.com/MedMLX/radimagenet-mlx/blob/v0.5.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
       ]
     }
   },
   "mlxradiomics": {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "rows": [
       [
         "Input",
         {
           "text": "A 2D or 3D image in NIfTI or NRRD format, with a label mask on the same grid marking the region to measure.",
           "sources": [
-            "Use a 2D or 3D NIfTI/NRRD image and an integer label mask on the same grid."
+            "| 2D or 3D image and an integer mask on the same grid | Feature values per region or lesion, or one NIfTI map per selected feature |",
+            "| Task | NumPy arrays | NIfTI or NRRD files | Result |"
           ]
         }
       ],
@@ -1683,9 +1686,9 @@ export const modelCards = {
         {
           "text": "Up to 200 intensity, texture and shape measurements as JSON and CSV, or one map per intensity or texture feature.",
           "sources": [
-            "`mlxradiomics.FEATURES` lists all 200 names, including all 116 non-deprecated",
-            "`features.json` (role `features`) and `features.csv` (role `features_table`)",
-            "float32 NIfTI maps under `maps/`, zero outside the ROI"
+            "Choose from 200 features, including shape measurements.",
+            "| Region (default) | `features.json` and `features.csv` |",
+            "| `voxel=True` | `features.json` and float32 NIfTI maps under `maps/`, zero outside the region |"
           ]
         }
       ],
@@ -1694,7 +1697,7 @@ export const modelCards = {
         {
           "text": "No model files need to be downloaded.",
           "sources": [
-            "No model weights to download."
+            "No model weights are required."
           ]
         }
       ]
@@ -1703,27 +1706,27 @@ export const modelCards = {
       {
         "text": "Shape, local intensity and moment invariants are measured over the whole region, without maps. Local intensity and moment invariants need a 3D image.",
         "sources": [
-          "Shape, local intensity and moment invariants are ROI-only; local intensity and moment invariants need 3D input."
+          "Shape, local intensity and moment invariants describe whole regions. Local intensity and moment invariants require 3D input."
         ]
       },
       {
         "text": "Undefined measurements are reported as NaN.",
         "sources": [
-          "Feature arithmetic is float32. Undefined values are NaN; overflow is infinity."
+          "Undefined values are NaN and overflow yields infinity."
         ]
       }
     ],
     "measurements": [],
     "weights": [],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/mlx-radiomics/blob/v1.3.0/LICENSE).",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/mlx-radiomics/blob/v1.4.0/LICENSE).",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/mlx-radiomics/blob/main/LICENSE). See [third-party notices](https://github.com/MedMLX/mlx-radiomics/blob/main/THIRD_PARTY_NOTICES.md), including CC BY 4.0 attribution"
+        "[Apache-2.0](https://github.com/MedMLX/mlx-radiomics/blob/v1.4.0/LICENSE). The [third-party notices](https://github.com/MedMLX/mlx-radiomics/blob/v1.4.0/THIRD_PARTY_NOTICES.md) include CC BY 4.0 attribution"
       ]
     }
   },
   "musclemap-mlx": {
-    "version": "0.4.0",
+    "version": "0.5.0",
     "rows": [
       [
         "Input",
@@ -1781,9 +1784,9 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [MIT](https://github.com/MedMLX/musclemap-mlx/blob/v0.4.0/LICENSE). Model weights: MIT (Zenodo record 21929873).",
+      "text": "Software: [MIT](https://github.com/MedMLX/musclemap-mlx/blob/v0.5.0/LICENSE). Model weights: MIT (Zenodo record 21929873).",
       "sources": [
-        "[MIT](https://github.com/MedMLX/musclemap-mlx/blob/v0.4.0/LICENSE). See [upstream license](https://github.com/MedMLX/musclemap-mlx/blob/v0.4.0/UPSTREAM_LICENSE) and [third-party notices](https://github.com/MedMLX/musclemap-mlx/blob/v0.4.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms ([Zenodo record 21929873](https://zenodo.org/records/21929873), MIT)."
+        "[MIT](https://github.com/MedMLX/musclemap-mlx/blob/v0.5.0/LICENSE). See [upstream license](https://github.com/MedMLX/musclemap-mlx/blob/v0.5.0/UPSTREAM_LICENSE) and [third-party notices](https://github.com/MedMLX/musclemap-mlx/blob/v0.5.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms ([Zenodo record 21929873](https://zenodo.org/records/21929873), MIT)."
       ]
     }
   }
