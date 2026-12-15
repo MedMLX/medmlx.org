@@ -91,10 +91,17 @@ resolution before resampling.
 
 ## Task cards and model videos
 
-The six homepage cards use stills. Segmentation, Detection, Generation and
-Quantitative imaging use the posters from `abdomen-scroll`, `nodule-scroll`,
-`generation-grid` and `radiomics-features`. Vision-language uses MedGemma’s
-`catalog-med-vlm-mlx.webp`. Feature extraction uses `merlin-features-poster.webp`.
+The homepage uses [paired CT](#paired-ct-comparison) for Segmentation,
+`vision-report` for Vision-language and `merlin-features` for Feature extraction.
+Detection and Generation use `nodule-scroll` and `generation-grid`. Each clip
+has a matching still for reduced motion and data saving. Quantitative imaging
+shows the fixed [Radiomics stack](#models-list-thumbnails).
+
+Run `uv run docs/hero/render_vision_report.py` with the saved outputs from
+`render_vision_attention.py infer`.
+`vision-report` highlights one word at a time in a sentence from
+`vision-attention`. The CT uses a −1000 to 560 HU window and the
+`nodule-scroll` body mask method to hide the scanner table.
 
 The following model page loops include an MP4, a WebP poster and a JSON run
 record with inputs, settings and display parameters. Renderers live in
@@ -239,7 +246,7 @@ palette (`docs/hero/anatomy.py`); lungs, bone and muscle are filled lightly.
 comparison outputs for the Models list. Each subject sits on black with a 4% margin. Photos and close-ups stay edge
 to edge. MedGemma's adds a bubble with words from its answer. Rerun it after
 re-rendering a source. Each renderer saves lossless WebPs at full size and up to
-432 pixels wide. TotalSegmentator, SIAM, MuscleMap and VISTA-3D also get a
+432 pixels wide. TotalSegmentator, SIAM, MuscleMap, Merlin and VISTA-3D also get a
 672-pixel version for the taller phone crop. The TotalSegmentator, SIAM and MuscleMap
 posters retain the 1920 × 1440 first frame directly from VTK.
 To regenerate just the still, use `--poster-only` with the TotalSegmentator or

@@ -545,27 +545,27 @@ function pageMedia({ slug, name }) {
   </figure>`;
 }
 
-// The homepage pairs each task with a still from an existing model example.
+// Each preview has a still. The radiomics planes stay registered to their CT.
 const homeTasks = [
-  ['Segmentation', 'abdomen-scroll-poster', 'Outline organs, bones and tumors.'],
-  ['Vision-language', 'catalog-med-vlm-mlx', 'Ask questions about scans and get written answers.'],
-  ['Feature extraction', 'merlin-features-poster', 'Turn images into numbers for research.'],
-  ['Detection', 'nodule-scroll-poster', 'Find lung nodules in chest CT.'],
-  ['Generation', 'generation-grid-poster', 'Create synthetic CT, MRI and PET scans.'],
-  ['Quantitative imaging', 'radiomics-features-poster', 'Measure brightness, texture and shape inside a region.'],
+  ['Segmentation', { loop: 'paired-spin' }, 'Outline organs, bones and tumors.'],
+  ['Vision-language', { loop: 'vision-report' }, 'Ask about a scan or generate a report.'],
+  ['Feature extraction', { loop: 'merlin-features' }, 'Map patterns in 3D CT scans with Merlin.'],
+  ['Detection', { loop: 'nodule-scroll' }, 'Find lung nodules on chest CT.'],
+  ['Generation', { loop: 'generation-grid' }, 'Create synthetic CT, MRI and PET scans.'],
+  ['Quantitative imaging', { image: 'catalog-mlxradiomics' }, 'Measure intensity, texture and shape.'],
 ];
 
 /** Render links to catalog groups, each with a plain summary of the task. */
 function taskCards() {
   return html`<ul class="task-grid">
-    ${homeTasks.map(([task, image, summary]) => html`
+    ${homeTasks.map(([task, { loop, image }, summary]) => html`
       <li class="task-item"><a class="task-card" href="/models/?task=${encodeURIComponent(task)}" data-route>
-        <img class="task-image" src="/assets/hero/${image}.webp" width="800" height="520" alt="" loading="lazy" decoding="async">
+        <span class="task-media" aria-hidden="true">
+          <img class="task-image" src="/assets/hero/${image || `${loop}-poster`}.webp" alt="" loading="lazy" decoding="async">
+          ${loop ? html`<video muted loop playsinline preload="none" disablepictureinpicture data-src="/assets/hero/${loop}.mp4"></video>` : ''}
+        </span>
         <h3>${task}</h3>
         <p>${summary}</p>
-        <span class="task-link" aria-hidden="true">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-        </span>
       </a></li>`)}
   </ul>`;
 }

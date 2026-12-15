@@ -72,60 +72,57 @@ function filterCatalog({ updateQuery = false } = {}) {
 
 // Media
 
-/**
- * Play automatic loops only while they are on screen. Reduced motion and data
- * saving keep the poster.
- */
+/** Play visible examples on the homepage and in the model guide. */
 function setupAutoplayLoops() {
-  const items = [...document.querySelectorAll('[data-autoplay-loop]')]
-    .filter(item => item.querySelector('video'));
-  if (!items.length) return () => {};
+  const videos = [...document.querySelectorAll('.task-media video, [data-autoplay-loop] video')];
+  if (!videos.length) return () => {};
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const controls = new AbortController();
+  const { signal } = controls;
   const visible = new Set();
-  let disposed = false;
+  const unload = video => {
+    if (!video.hasAttribute('src')) return;
+    video.classList.remove('playing');
+    video.removeAttribute('src');
+    video.load();
+  };
   const sync = () => {
-    if (disposed) return;
-    const still = motion.matches || navigator.connection?.saveData;
-    for (const item of items) {
-      const video = item.querySelector('video');
-      if (still) {
-        // Unloading the source shows the poster again.
-        if (video.hasAttribute('src')) {
-          video.removeAttribute('src');
-          video.load();
-        }
-      } else if (document.hidden || !visible.has(item)) {
+    if (motion.matches || navigator.connection?.saveData) {
+      videos.forEach(unload);
+      return;
+    }
+    for (const video of videos) {
+      if (document.hidden || !visible.has(video)) {
         video.pause();
-      } else {
-        if (!video.hasAttribute('src')) video.src = video.dataset.src;
-        video.muted = true;
-        // Blocked autoplay keeps the poster; a pause interrupts a pending play.
-        video.play().catch(() => {});
+        continue;
       }
+      if (!video.hasAttribute('src')) video.src = video.dataset.src;
+      if (video.paused) video.play().catch(error => {
+        // A blocked autoplay or an interrupted load leaves the still visible.
+        if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') throw error;
+      });
     }
   };
   const observer = new IntersectionObserver(entries => {
+    if (signal.aborted) return;
     for (const entry of entries) {
-      if (entry.isIntersecting) visible.add(entry.target);
+      if (entry.intersectionRatio >= 0.25) visible.add(entry.target);
       else visible.delete(entry.target);
     }
     sync();
   }, { threshold: 0.25 });
-  items.forEach(item => observer.observe(item));
-  motion.addEventListener('change', sync);
-  document.addEventListener('visibilitychange', sync);
-  sync();
+  for (const video of videos) {
+    video.muted = true;
+    video.addEventListener('playing', () => video.classList.add('playing'), { signal });
+    observer.observe(video);
+  }
+  motion.addEventListener('change', sync, { signal });
+  navigator.connection?.addEventListener('change', sync, { signal });
+  document.addEventListener('visibilitychange', sync, { signal });
   return () => {
-    disposed = true;
+    controls.abort();
     observer.disconnect();
-    motion.removeEventListener('change', sync);
-    document.removeEventListener('visibilitychange', sync);
-    for (const item of items) {
-      const video = item.querySelector('video');
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-    }
+    videos.forEach(unload);
   };
 }
 

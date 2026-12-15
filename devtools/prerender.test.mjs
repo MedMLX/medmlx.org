@@ -89,7 +89,13 @@ test('the task gallery links every scan to its catalog filter', () => {
     const link = `href="/models/?task=${encodeURIComponent(task)}"`;
     const card = home.split(link)[1]?.split('</a>')[0];
     assert.ok(card?.includes(`<h3>${task}</h3>`), task);
-    assert.match(card, /<img class="task-image" src="\/assets\/hero\/.+\.webp"/);
+    if (task === 'Quantitative imaging') {
+      assert.ok(card.includes('src="/assets/hero/catalog-mlxradiomics.webp"'));
+      continue;
+    }
+    const clip = tag(card, /<video muted loop playsinline [^>]*data-src="(\/assets\/hero\/[\w-]+)\.mp4"/);
+    assert.ok(clip, task);
+    assert.ok(card.includes(`<img class="task-image" src="${clip}-poster.webp"`), task);
   }
 });
 

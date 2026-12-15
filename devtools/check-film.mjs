@@ -47,17 +47,10 @@ try {
       else seen.push(previous);
     }
     assert.deepEqual(seen, [...heroImages.keys()], 'Match the gallery order before repeating');
+    await checkTasks(width);
   }
 
-  const cards = await driver.findElements(By.css('.task-card'));
-  assert.deepEqual(await driver.executeScript("return [...document.querySelectorAll('.task-card h3')].map(h => h.innerText)"),
-    ['Segmentation', 'Vision-language', 'Feature extraction', 'Detection', 'Generation', 'Quantitative imaging']);
-  for (const item of cards) {
-    await driver.executeScript(element => element.scrollIntoView({ block: 'center' }), item);
-    const image = await item.findElement(By.css('img.task-image'));
-    await driver.wait(() => image.getProperty('naturalWidth'), 5000, 'Task still did not load');
-  }
-  const card = cards.at(-1);
+  const card = await driver.findElement(By.css('.task-item:last-child .task-card'));
   await card.click();
   await driver.wait(() => driver.executeScript(() => {
     const thumbnail = document.querySelector('.catalog-item:not([hidden]) .catalog-thumb img');
@@ -99,9 +92,43 @@ try {
   await driver.get(credits);
   await driver.wait(() => driver.executeScript("return document.querySelector('#synthseg')?.open"), 5000,
     'The image credit link should open the SynthSeg scan sources');
-  console.log('Passed timed desktop and phone heroes, task stills, SynthSeg views and credits, gallery filters and MuscleMap pause and resume.');
+  console.log('Passed timed desktop and phone heroes, task playback, SynthSeg views and credits, gallery filters and MuscleMap pause and resume.');
 } finally {
   await driver.quit();
+}
+
+/** Scans play in place and the quantitative maps stay fixed to the CT. */
+async function checkTasks(width) {
+  const cards = await driver.findElements(By.css('.task-card'));
+  assert.deepEqual(await driver.executeScript("return [...document.querySelectorAll('.task-card h3')].map(h => h.innerText)"),
+    ['Segmentation', 'Vision-language', 'Feature extraction', 'Detection', 'Generation', 'Quantitative imaging']);
+  assert.ok(await driver.executeScript("return [...document.querySelectorAll('.task-card video')].every(v => !v.src)"),
+    'Task videos must wait until the section comes into view');
+  for (const [index, item] of cards.entries()) {
+    await driver.executeScript(element => element.scrollIntoView({ block: 'center' }), item);
+    await driver.wait(() => driver.executeScript(link => {
+      const video = link.querySelector('video');
+      const image = link.querySelector('img');
+      const rect = image.getBoundingClientRect();
+      const ready = video ? !video.paused && video.currentTime > 0.1 && getComputedStyle(video).opacity === '1'
+        : image.src.endsWith('/catalog-mlxradiomics.webp');
+      return image.naturalWidth > 0 && ready && rect.width >= link.clientWidth - 1
+        && document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)?.closest('a') === link;
+    }, item), 5000, `Task ${index + 1} did not load in its own link at ${width}px`);
+    if (index === cards.length - 1) {
+      const media = await item.findElement(By.css('.task-media'));
+      const initial = await media.takeScreenshot();
+      await delay(400);
+      assert.ok(initial === await media.takeScreenshot(), 'The radiomics planes moved');
+    }
+  }
+  await driver.sendDevToolsCommand('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+  });
+  await driver.wait(() => driver.executeScript(() =>
+    [...document.querySelectorAll('.task-card video')].every(v => v.paused && getComputedStyle(v).opacity === '0')),
+    3000, 'Reduced motion did not restore the task stills');
+  await driver.sendDevToolsCommand('Emulation.setEmulatedMedia', { features: [] });
 }
 
 /** Check rendered pixels so a moving or blank image fails even if the markup is correct. */

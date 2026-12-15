@@ -210,13 +210,10 @@ def heat_rgba(values):
     return rgb, (0.84 * strength**0.8)[..., None]
 
 
-def render(args):
-    import imageio_ffmpeg
-    from PIL import Image, ImageDraw, ImageFont
+def attention_sequence(record, data, *, window=LUNG_WINDOW, mask_body=False):
+    """Use the same token timing, slice path and decoder weights in both views."""
     from scipy import ndimage
 
-    record = json.loads((args.run_dir / 'inference.json').read_text())
-    data = np.load(args.run_dir / 'attention.npz')
     grid = tuple(record['inference']['token_grid_zyx'])
     patch = record['inference']['crop_shape'][0] // grid[0]
     attention = data['attention'].mean(axis=0)  # (tokens, visual tokens), mean of layers
@@ -260,8 +257,13 @@ def render(args):
             z += (target - z) * GLIDE
         slices.append(round(float(z)))
 
-    level, width = LUNG_WINDOW
+    level, width = window
     ct = np.clip((crop - (level - width / 2)) / width, 0, 1)
+    if mask_body:
+        from render_nodule_scroll import body_masks
+
+        slab = slice(min(slices), max(slices) + 1)
+        ct[:, :, slab] *= body_masks(crop[:, :, slab])
     # One fixed in-plane crop: the body's bounding box over the slices the loop
     # visits, padded by 3%, so the chest fills the scan area.
     visited = range(min(slices) - patch, max(slices) + patch)
@@ -270,6 +272,33 @@ def render(args):
     margin = round(0.03 * body.shape[0])
     r0, r1 = max(rows[0] - margin, 0), min(rows[-1] + 1 + margin, body.shape[0])
     c0, c1 = max(cols[0] - margin, 0), min(cols[-1] + 1 + margin, body.shape[1])
+
+    def scans():
+        heat = np.zeros((r1 - r0, c1 - c0), np.float32)
+        for z, (_, t, weight, alpha) in zip(slices, schedule, strict=True):
+            zi = min(max(z, 0), ct.shape[2] - 1)
+            gray = ct[:, :, zi].T[r0:r1, c0:c1]  # anterior at top, patient right on image left
+            rgb = np.repeat(gray[..., None], 3, axis=2) * 255
+            if t is not None:
+                heat = np.maximum(heat * TRAIL, heats[t][zi][r0:r1, c0:c1] * weight)
+            color, a = heat_rgba(heat)
+            a = a * alpha
+            yield (rgb * (1 - a) + color * a).astype(np.uint8)
+
+    return steps, peaks, schedule, scans()
+
+
+def render(args):
+    import imageio_ffmpeg
+    from PIL import Image, ImageDraw, ImageFont
+
+    record = json.loads((args.run_dir / 'inference.json').read_text())
+    data = np.load(args.run_dir / 'attention.npz')
+    steps, peaks, schedule, scans = attention_sequence(record, data)
+    pieces = record['pieces']
+    begin = ''.join(pieces).index(EXCERPT)
+    ends = np.cumsum([len(p) for p in pieces])
+    patch = record['inference']['crop_shape'][0] // record['inference']['token_grid_zyx'][0]
     sx0, sy0, sx1, sy1 = SCAN_BOX
     scan_px = (sx1 - sx0, sy1 - sy0)
     fonts = ROOT / 'site/assets/fonts'
@@ -290,22 +319,12 @@ def render(args):
                 line = trial
         return lines + [line] if line else lines
 
-    def compose(k, previous_heat):
-        shown, t, weight, alpha = schedule[k]
-        zi = min(max(slices[k], 0), ct.shape[2] - 1)
-        gray = ct[:, :, zi].T[r0:r1, c0:c1]  # rows anterior to posterior, columns patient right to left
-        rgb = np.repeat(gray[..., None], 3, axis=2) * 255
-        if t is None:
-            heat = np.zeros_like(gray)
-        else:
-            heat = np.maximum(previous_heat * TRAIL, heats[t][zi][r0:r1, c0:c1] * weight)
-        color, a = heat_rgba(heat)
-        a = a * alpha
-        rgb = rgb * (1 - a) + color * a
-        aspect = (c1 - c0) / (r1 - r0)
+    def compose(k, rgb):
+        shown, t, _, alpha = schedule[k]
+        aspect = rgb.shape[1] / rgb.shape[0]
         fit = (scan_px[0], round(scan_px[0] / aspect)) if aspect > scan_px[0] / scan_px[1] \
             else (round(scan_px[1] * aspect), scan_px[1])
-        scan = Image.fromarray(rgb.astype(np.uint8)).resize(fit, Image.LANCZOS)
+        scan = Image.fromarray(rgb).resize(fit, Image.LANCZOS)
         canvas = Image.new('RGB', SIZE)
         canvas.paste(scan, (sx0, sy0 + (scan_px[1] - fit[1]) // 2))
         panel = Image.new('RGBA', SIZE, (0, 0, 0, 0))
@@ -332,7 +351,7 @@ def render(args):
                 draw.text((x, y), line, font=font, fill=(230, 230, 235, int(255 * alpha)))
             y += LINE_PX
         canvas = Image.alpha_composite(canvas.convert('RGBA'), panel).convert('RGB')
-        return canvas, heat
+        return canvas
 
     video = ASSETS / f'{NAME}.mp4'
     poster = ASSETS / f'{NAME}-poster.webp'
@@ -347,9 +366,8 @@ def render(args):
             [ffmpeg, '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
              '-s', f'{SIZE[0]}x{SIZE[1]}', '-r', str(FPS), '-i', '-', *encode,
              str(Path(scratch) / 'out.mp4')], stdin=subprocess.PIPE)
-        previous = np.zeros((r1 - r0, c1 - c0), np.float32)
-        for k in range(len(schedule)):
-            frame, previous = compose(k, previous)
+        for k, rgb in enumerate(scans):
+            frame = compose(k, rgb)
             if k == poster_frame:
                 frame.save(poster, lossless=True, method=6)
                 frame.save(args.run_dir / 'poster.png')
