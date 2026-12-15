@@ -995,7 +995,7 @@ export const modelCards = {
     }
   },
   "mlx-generate-ctmr": {
-    "version": "0.8.2",
+    "version": "0.8.3",
     "rows": [
       [
         "Input",
@@ -1035,9 +1035,9 @@ export const modelCards = {
     ],
     "measurements": [
       {
-        "table": [{"model": "CT", "weight": 0, "peak": "7.6 GiB", "input": "M5 Max, source measurement, 256³ CT from a mask"}, {"model": "Brain MRI", "weight": 0, "peak": "8.1 GiB", "input": "256×256×128"}, {"model": "General MRI", "weight": 0, "peak": "8.1 GiB", "input": "128×256×256"}],
+        "table": [{"model": "CT", "weight": 0, "peak": "7.6 GiB", "input": "256³ CT from a mask on an M5 Max"}, {"model": "Brain MRI", "weight": 0, "peak": "8.1 GiB", "input": "256×256×128"}, {"model": "General MRI", "weight": 0, "peak": "8.1 GiB", "input": "128×256×256"}],
         "sources": [
-          "| `mlx-generate-ctmr-ct` | 1.9 GB | 7.6 GiB (M5 Max, source), 10.8 GiB (v0.8.1) | 256³ CT from a mask, ControlNet + four-window decode |",
+          "| `mlx-generate-ctmr-ct` | 1.9 GB | 7.6 GiB measured, 10.8 GiB declared to MedMLX | 256³ CT from a mask on an M5 Max, ControlNet and four-window decoding |",
           "| `mlx-generate-ctmr-mr-brain` | 806 MB | 8.1 GiB | 256×256×128 MR-Brain, guided batch 2 |",
           "| `mlx-generate-ctmr-mr` | 806 MB | 8.1 GiB | 128×256×256 general MR |"
         ]
@@ -1052,9 +1052,9 @@ export const modelCards = {
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/mlx-generate-ctmr/blob/v0.8.2/LICENSE). Model files have their own license terms. General MRI models have noncommercial terms. The CT license terms need clarification from the publisher.",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/mlx-generate-ctmr/blob/v0.8.3/LICENSE). Model files have their own license terms. General MRI models have noncommercial terms. The CT license terms need clarification from the publisher.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/mlx-generate-ctmr/blob/v0.8.2/LICENSE). See [third-party notices](https://github.com/MedMLX/mlx-generate-ctmr/blob/v0.8.2/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms. General-MR weights have noncommercial terms; CT component terms require publisher clarification."
+        "[Apache-2.0](https://github.com/MedMLX/mlx-generate-ctmr/blob/v0.8.3/LICENSE). See [third-party notices](https://github.com/MedMLX/mlx-generate-ctmr/blob/v0.8.3/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms. General-MR weights have noncommercial terms; CT component terms require publisher clarification."
       ]
     }
   },

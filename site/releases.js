@@ -22,7 +22,7 @@ export const releases = {
   'flexray-mlx': { version: '0.3.2', repository: 'MedMLX/flexray-mlx' },
   'flexible-unet-mlx': { version: '0.4.1', repository: 'MedMLX/flexible-unet-mlx' },
   'lung-nodule-mlx': { version: '0.3.2', repository: 'MedMLX/lung-nodule-mlx' },
-  'mlx-generate-ctmr': { version: '0.8.2', repository: 'MedMLX/mlx-generate-ctmr' },
+  'mlx-generate-ctmr': { version: '0.8.3', repository: 'MedMLX/mlx-generate-ctmr' },
   'lesiondiffusion-mlx': { version: '0.4.1', repository: 'MedMLX/lesiondiffusion-mlx' },
   'med-vlm-mlx': { version: '0.5.1', repository: 'MedMLX/med-vlm-mlx' },
   'merlin-mlx': { version: '0.1.0', repository: 'MedMLX/merlin-mlx' },
