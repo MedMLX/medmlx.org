@@ -18,8 +18,8 @@ from pathlib import Path
 import nibabel as nib
 import numpy as np
 from PIL import Image
-from still_frame import save_catalog_still
 from scipy import ndimage
+from still_frame import save_catalog_still
 
 OUT = Path(__file__).resolve().parents[2] / 'site/assets/hero/catalog-medsam2-mlx.webp'
 SIZE = (1296, 972)           # 432 CSS pixels at 3x pixel density

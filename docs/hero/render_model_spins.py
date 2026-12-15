@@ -15,8 +15,8 @@ import nibabel as nib
 import numpy as np
 import vtk
 from PIL import Image
-from scipy import ndimage
 from render_vista_thumb import surface, vista_scene
+from scipy import ndimage
 
 ASSETS = Path(__file__).resolve().parents[2] / 'site/assets/hero'
 FRAMES, FPS = 720, 60
