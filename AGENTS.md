@@ -10,8 +10,9 @@ Wrangler against `dist/pages/`. The Python source preview loads whole clips.
 
 - List only public runtimes; copy requirements and commands from each package's tagged docs.
 - `site/releases.js` owns reviewed package versions and shared install commands (`packageUrl()`
-  for PyPI). On a new release, review the `v<version>` tag, update the catalog and examples,
-  and run `make release-check`. Never use unreleased `main` instructions for published packages.
+  for PyPI). On a new release, run `make bump` to move the pins that pass `make release-check`,
+  update the catalog and examples for any it holds, then deploy. Never use unreleased `main`
+  instructions for published packages.
 - `site/render.js` renders every page without a DOM; `site/app.js` adds browser behavior only.
   Command builders emit shell text only; fonts and brand assets keep their own terms.
 - Record each site image's source and render command in `site/assets/hero/README.md`.
@@ -23,8 +24,7 @@ Wrangler against `dist/pages/`. The Python source preview loads whole clips.
 - `make release-check` (needs network; passes `gh` auth as `GITHUB_TOKEN` to GitHub hosts
   only) checks PyPI, tagged READMEs (plus `docs/usage.md` for older tags), CLI options, pinned
   HF weight revisions and sizes, peak memory figures, and wheel-only `uv pip compile` resolution
-  on macOS/arm64 Python 3.13 without installing or running models. `.github/workflows/release-check.yml`
-  runs it daily against `main`.
+  on macOS/arm64 Python 3.13 without installing or running models.
 - `make pages` runs the release check before replacing `dist/pages/`, prerendering routes (with
   trailing `/`), `sitemap.xml`, `robots.txt`, `llms.txt`, `llms-full.txt`, `catalog.json` and
   per-model `index.html.md`. Network failures leave the previous export intact.
