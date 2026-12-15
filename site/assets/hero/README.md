@@ -97,6 +97,16 @@ Detection and Generation use `nodule-scroll` and `generation-grid`. Each clip
 has a matching still for reduced motion and data saving. Quantitative imaging
 shows the fixed [Radiomics stack](#models-list-thumbnails).
 
+Registration spans the third row with `registration-wipe`, a 2400 × 480 strip of
+axial, coronal and sagittal planes through the liver from the uniGradICON
+[comparison](#comparison-views) run. In each plane a line sweeps from HCC_064
+before registration to HCC_064 registered to HCC_063, under the outline of
+HCC_063's liver segmentation. Phones crop the strip to the coronal plane in the
+middle. Rebuild it with
+`uv run docs/hero/render_registration_wipe.py dist/unigradicon-demo/registered/result.json`.
+The scanner table and the regions outside each scan are hidden for display only;
+`registration-wipe-run.json` records the planes, timing and display settings.
+
 Run `uv run docs/hero/render_vision_report.py` with the saved outputs from
 `render_vision_attention.py infer`.
 `vision-report` highlights one word at a time in a sentence from
@@ -166,6 +176,18 @@ axial panel of segresnet-mlx `docs/example.png` at commit `02cc3c9a535a`;
 `pet`. Figure crops carry the documentation-panel black level and saturation.
 All come from `docs/hero/render_featured.py`; the film keeps its own panels.
 
+BiomedCLIP's `featured-biomedclip.webp` and the 2:1 `biomedclip-matrix.webp` for
+its README and Hugging Face examples show the probabilities biomedclip-mlx 0.1.0
+gave six public images for six descriptions. Save the `biomedclip_mlx.run` result
+beside its inputs and run
+`uv run docs/hero/render_biomedclip.py dist/biomedclip-demo/scores/result.json`.
+`biomedclip-run.json` lists each image's source and license.
+
+nnInteractive's `nninteractive-prompts.webp` shows the click and box on axial
+slice 66 of HCC-TACE-Seg HCC_063, with the two masks nninteractive-mlx 0.1.0
+returned. Rebuild it with
+`uv run docs/hero/render_prompt_slice.py --ct hcc_063_ct.nii.gz --run liver/result.json tumor/result.json`.
+
 ## TotalSegmentator turntable
 
 `totalseg-spin.mp4` is a 12-second, 60 fps H.264 loop at 960 × 720: the
@@ -210,6 +232,9 @@ parallel projection. The run records include the SHA-256 of the original mask.
   C3N-00380. The renderer selects the left kidney of the two largest parenchyma
   components. It displays the connected structures within 20 mm of that kidney
   after excluding fragments below 0.5 mL. The mask stays unchanged.
+- `uv run docs/hero/render_model_spins.py nninteractive liver/mask.nii.gz liver/result.json tumor/mask.nii.gz tumor/result.json`
+  draws the liver from one click and the tumor from one box, two nninteractive-mlx
+  0.1.0 runs on HCC-TACE-Seg HCC_063.
 
 ## Slice stacks
 
@@ -222,6 +247,9 @@ palette (`docs/hero/anatomy.py`); lungs, bone and muscle are filled lightly.
 `<stack>-run.json`. MedSAM2 shows the 11 slices with a mask in one
 176 × 132 mm lung crop at quarter speed. Rebuild with
 `uv run docs/hero/render_slice_stacks.py medsam2-slices --ct nodule_01_25mm.nii.gz --labels medsam2_mask.nii.gz --run site/assets/hero/medsam-slice-run.json`.
+nnInteractive scrolls through the slices with the liver or tumor and opens on the
+prompt slice:
+`uv run docs/hero/render_slice_stacks.py nninteractive-slices --ct hcc_063_ct.nii.gz --labels liver/mask.nii.gz tumor/mask.nii.gz --run liver/result.json tumor/result.json`.
 
 ## Comparison views
 
@@ -239,6 +267,11 @@ palette (`docs/hero/anatomy.py`); lungs, bone and muscle are filled lightly.
   on-screen text. The yellow fill and outline both follow the predicted mask.
 - SAM 3 compares an AMOS22 abdominal CT slice against the predicted liver mask
   from `sam3-mlx/docs/showcase.png` on a shared 960 × 720 canvas.
+- uniGradICON compares HCC-TACE-Seg HCC_063 with HCC_064 after unigradicon-mlx
+  0.1.0 registered it to HCC_063, both coronal through the liver and outlined with
+  HCC_063's liver segmentation. `docs/hero/render_registration.py` renders the pair
+  and `unigradicon-moving.webp`, the unregistered HCC_064 for the README example:
+  `uv run docs/hero/render_registration.py dist/unigradicon-demo/registered/result.json`.
 
 ## Models list thumbnails
 

@@ -101,7 +101,8 @@ try {
 async function checkTasks(width) {
   const cards = await driver.findElements(By.css('.task-card'));
   assert.deepEqual(await driver.executeScript("return [...document.querySelectorAll('.task-card h3')].map(h => h.innerText)"),
-    ['Segmentation', 'Vision-language', 'Feature extraction', 'Detection', 'Generation', 'Quantitative imaging']);
+    ['Segmentation', 'Vision-language', 'Feature extraction', 'Detection', 'Generation', 'Quantitative imaging',
+      'Registration']);
   assert.ok(await driver.executeScript("return [...document.querySelectorAll('.task-card video')].every(v => !v.src)"),
     'Task videos must wait until the section comes into view');
   for (const [index, item] of cards.entries()) {
@@ -115,7 +116,7 @@ async function checkTasks(width) {
       return image.naturalWidth > 0 && ready && rect.width >= link.clientWidth - 1
         && document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)?.closest('a') === link;
     }, item), 5000, `Task ${index + 1} did not load in its own link at ${width}px`);
-    if (index === cards.length - 1) {
+    if ((await item.getText()).startsWith('Quantitative imaging')) {
       const media = await item.findElement(By.css('.task-media'));
       const initial = await media.takeScreenshot();
       await delay(400);

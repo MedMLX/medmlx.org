@@ -1,0 +1,218 @@
+{
+ "schema_version": 1,
+ "method": "nninteractive-mlx label map over its source CT, shown as axial slices",
+ "package": "nninteractive-mlx",
+ "package_version": null,
+ "source": {
+  "dataset": "HCC-TACE-Seg",
+  "case": "HCC_063",
+  "license": "CC BY 4.0",
+  "input": "source_contrast.nii.gz, the contrast-enhanced CT"
+ },
+ "segmentation": "liver from one click and tumor from one box, both on array slice 66; one mask each, AutoZoom on",
+ "runners": [
+  {
+   "module": "nninteractive_mlx.medmlx",
+   "package_version": "0.1.0",
+   "arguments": {
+    "image_path": "hcc_063_ct.nii.gz",
+    "points_voxels": [
+     [
+      199,
+      157,
+      66
+     ]
+    ],
+    "point_labels": [
+     1
+    ]
+   },
+   "result": {
+    "outputs": {
+     "mask": "liver/mask.nii.gz"
+    },
+    "artifacts": {
+     "mask": {
+      "kind": "label_map",
+      "coordinate_space": "image_physical",
+      "labels": [
+       {
+        "value": 1,
+        "name": "target"
+       }
+      ],
+      "grid_of": "image_path",
+      "units": null
+     }
+    },
+    "details": {
+     "weights_revision": null,
+     "backend": "metal",
+     "prompt_count": 1,
+     "autozoom": true,
+     "foreground_voxels": 775386,
+     "shape": [
+      512,
+      512,
+      99
+     ]
+    }
+   }
+  },
+  {
+   "module": "nninteractive_mlx.medmlx",
+   "package_version": "0.1.0",
+   "arguments": {
+    "image_path": "hcc_063_ct.nii.gz",
+    "prompts": [
+     {
+      "box": [
+       [
+        98,
+        149
+       ],
+       [
+        213,
+        263
+       ],
+       [
+        66,
+        67
+       ]
+      ],
+      "label": 1
+     }
+    ]
+   },
+   "result": {
+    "outputs": {
+     "mask": "tumor/mask.nii.gz"
+    },
+    "artifacts": {
+     "mask": {
+      "kind": "label_map",
+      "coordinate_space": "image_physical",
+      "labels": [
+       {
+        "value": 1,
+        "name": "target"
+       }
+      ],
+      "grid_of": "image_path",
+      "units": null
+     }
+    },
+    "details": {
+     "weights_revision": null,
+     "backend": "metal",
+     "prompt_count": 1,
+     "autozoom": true,
+     "foreground_voxels": 18340,
+     "shape": [
+      512,
+      512,
+      99
+     ]
+    }
+   }
+  }
+ ],
+ "display": {
+  "renderer": "docs/hero/render_slice_stacks.py",
+  "ct_window_hu": [
+   -160,
+   240
+  ],
+  "slices": [
+   7,
+   75
+  ],
+  "slice_count": 69,
+  "order": "superior to inferior, then back up",
+  "grid_spacing_mm": [
+   0.859375,
+   0.859375,
+   2.5
+  ],
+  "crop_rows_cols": [
+   73,
+   453,
+   0,
+   512
+  ],
+  "canvas_px": [
+   960,
+   720
+  ],
+  "slice_px": [
+   883,
+   656
+  ],
+  "fill_opacity": 0.42,
+  "context_fill_opacity": {
+   "lung": 0.16,
+   "bone": 0.28,
+   "muscle": 0.28
+  },
+  "outline_px": 2,
+  "labels_shown": {
+   "liver": [
+    146,
+    62,
+    46
+   ],
+   "liver tumor": [
+    64,
+    224,
+    96
+   ]
+  },
+  "mask_resampling": "bilinear indicator, thresholded at 0.5; labels not edited",
+  "poster_slice": 32,
+  "orientation": "radiological: patient right on image left, anterior at top"
+ },
+ "encode": {
+  "codec": "H.264 (libx264)",
+  "fps": 20,
+  "crf": 20,
+  "keyframe_interval": 8,
+  "frames": 136,
+  "arguments": [
+   "-c:v",
+   "libx264",
+   "-preset",
+   "veryslow",
+   "-crf",
+   "20",
+   "-pix_fmt",
+   "yuv420p",
+   "-g",
+   "8",
+   "-vf",
+   "scale=out_color_matrix=bt709:out_range=tv,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709",
+   "-colorspace",
+   "bt709",
+   "-color_primaries",
+   "bt709",
+   "-color_trc",
+   "bt709",
+   "-color_range",
+   "tv",
+   "-movflags",
+   "+faststart",
+   "-an",
+   "-map_metadata",
+   "-1"
+  ],
+  "ffmpeg": "9.0",
+  "bytes": 4558028
+ },
+ "runtime": {
+  "python_version": "3.13.17",
+  "numpy": "2.5.5"
+ },
+ "outputs": {
+  "video": "site/assets/hero/nninteractive-slices.mp4",
+  "poster": "site/assets/hero/nninteractive-slices-poster.webp"
+ }
+}

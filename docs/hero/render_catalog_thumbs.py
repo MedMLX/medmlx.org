@@ -37,6 +37,7 @@ THUMBS = {
     'swin-unetr-mlx': ('abdomen-scroll-poster.webp', None),
     'sam3-mlx': ('sam3-mlx-output.webp', None),
     'biomedparse-mlx': ('featured-prompt.webp', None),
+    'nninteractive-mlx': ('nninteractive-prompts.webp', None),
     'musclemap-mlx': ('musclemap-spin-poster.webp', None),
     'synthseg-mlx': ('synthseg-cortex.webp', None),
     'flexray-mlx': ('featured-xray.webp', None),
@@ -47,6 +48,8 @@ THUMBS = {
     'lesiondiffusion-mlx': ('lesiondiffusion-mlx-output.webp', None),
     'mlx-reason-ct': ('vision-attention-poster.webp', None),
     'med-vlm-mlx': ('featured-medgemma.webp', (84, 398, 956, 1509)),        # radiograph below its side labels
+    'biomedclip-mlx': ('featured-biomedclip.webp', (260, 0, 960, 720)),       # images and scores, without the labels
+    'unigradicon-mlx': ('unigradicon-mlx-output.webp', None),
     'merlin-mlx': ('merlin-features-poster.webp', (18, 0, 382, 520)),
     'radimagenet-mlx': ('feature-scroll-poster.webp', None),
 }

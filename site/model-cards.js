@@ -640,6 +640,85 @@ export const modelCards = {
       ]
     }
   },
+  "nninteractive-mlx": {
+    "version": "0.1.0",
+    "rows": [
+      [
+        "Input",
+        {
+          "text": "A 3D CT, MRI, PET or microscopy scan in NIfTI format.",
+          "sources": [
+            "| 3D CT, MRI, PET or microscopy · NIfTI, with point, box, scribble or lasso prompts | Binary mask on the input grid |"
+          ]
+        }
+      ],
+      [
+        "Your guidance",
+        {
+          "text": "Click inside the object, draw a box around it on one slice, or scribble or outline it. Each new prompt refines the current mask, and an existing mask can seed the result.",
+          "sources": [
+            "A scribble or lasso is a NIfTI mask with the image's shape and affine",
+            "so each new prompt refines the current mask",
+            "| `initial_mask_path` | Optional NIfTI mask with the image's shape and affine; nonzero voxels seed the segmentation |"
+          ]
+        }
+      ],
+      [
+        "Output",
+        {
+          "text": "A mask of the object on the scan's own grid.",
+          "sources": [
+            "- **Mask:** uint8, 1 for the object and 0 elsewhere, on the input grid with the input header (affine, qform, sform and units)."
+          ]
+        }
+      ]
+    ],
+    "limitations": [
+      {
+        "text": "Prompt positions count voxels in the order the file stores them, which can differ from a viewer's numbering.",
+        "sources": [
+          "- **Coordinates:** prompts index the stored array. A viewer that displays the scan in a standard orientation may number voxels differently, so convert its coordinates first."
+        ]
+      },
+      {
+        "text": "The model weights are licensed for non-commercial use only.",
+        "sources": [
+          "- **Weights license:** the nnInteractive v1.0 weights are CC BY-NC-SA 4.0, for non-commercial use only."
+        ]
+      }
+    ],
+    "measurements": [
+      {
+        "table": [
+          {
+            "model": "nnInteractive",
+            "weight": 0,
+            "peak": "6.17 GB",
+            "download": "409 MB",
+            "input": "One box prompt with 4× AutoZoom on a 512×512×99 abdominal CT"
+          }
+        ],
+        "sources": [
+          "| `nninteractive` | 409 MB | 6.17 GB | 512×512×99 abdominal CT, one box prompt with 4× AutoZoom and refinement |"
+        ]
+      }
+    ],
+    "weights": [
+      {
+        "name": "nnInteractive v1.0",
+        "url": "https://huggingface.co/MedMLX/nninteractive-mlx",
+        "revision": "e6d6188abc2d16faef94dd7ed1afc3bff1e25709",
+        "size": "0.4 GB"
+      }
+    ],
+    "terms": {
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/nninteractive-mlx/blob/v0.1.0/LICENSE). The nnInteractive weights are [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), for non-commercial use.",
+      "sources": [
+        "[Apache-2.0](https://github.com/MedMLX/nninteractive-mlx/blob/main/LICENSE).",
+        "The nnInteractive v1.0 weights by the DKFZ Division of Medical Image Computing are [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) and limited to non-commercial use."
+      ]
+    }
+  },
   "biomedparse-mlx": {
     "version": "0.3.1",
     "rows": [
@@ -1197,6 +1276,160 @@ export const modelCards = {
       "text": "Software: MIT, with Apache-2.0 adaptations. Model use is covered by the [Health AI Developer Foundations terms](https://developers.google.com/health-ai-developer-foundations/terms).",
       "sources": [
         "MIT, with Apache-2.0 adaptations. See [LICENSE](https://github.com/MedMLX/med-vlm-mlx/blob/v0.5.1/LICENSE) and [third-party notices](https://github.com/MedMLX/med-vlm-mlx/blob/v0.5.1/THIRD_PARTY_NOTICES.md). MedGemma weights are subject to the [Health AI Developer Foundations terms](https://developers.google.com/health-ai-developer-foundations/terms)."
+      ]
+    }
+  },
+  "biomedclip-mlx": {
+    "version": "0.1.0",
+    "rows": [
+      [
+        "Input",
+        {
+          "text": "One or more 2D images, such as radiographs, photographs or exported scan slices, and short text descriptions.",
+          "sources": [
+            "| 2D images · PNG, JPEG or TIFF, and text descriptions | Image and text embeddings, and each description's probability per image |"
+          ]
+        }
+      ],
+      [
+        "Output",
+        {
+          "text": "The probability of each description for each image, plus numerical image and text embeddings for search or further analysis.",
+          "sources": [
+            "| 2D images · PNG, JPEG or TIFF, and text descriptions | Image and text embeddings, and each description's probability per image |",
+            "`summary.json` and `details[\"predictions\"]` list each image's top description, its probability and the probability of every description."
+          ]
+        }
+      ]
+    ],
+    "limitations": [
+      {
+        "text": "For research use. Microsoft advises against clinical deployment.",
+        "sources": [
+          "- **Research use:** Microsoft releases BiomedCLIP for research; its model card advises against clinical deployment."
+        ]
+      },
+      {
+        "text": "Images must be 2D and 8-bit, so convert CT or MRI slices and 16-bit radiographs first.",
+        "sources": [
+          "- **Images:** 2D and 8-bit. Window CT or MRI slices and convert 16-bit radiographs to 8-bit before passing them."
+        ]
+      },
+      {
+        "text": "Probabilities compare only the descriptions you supply.",
+        "sources": [
+          "- **Scores:** probabilities are relative to the descriptions passed. An image that matches none of them still gives one a high probability."
+        ]
+      }
+    ],
+    "measurements": [
+      {
+        "table": [
+          {
+            "model": "BiomedCLIP",
+            "weight": 0,
+            "peak": "1.26 GB",
+            "download": "784 MB",
+            "input": "One 224×224 image and five text prompts"
+          }
+        ],
+        "sources": [
+          "| `biomedclip` | 784 MB | 1.26 GB | One 224×224 image and five text prompts |"
+        ]
+      }
+    ],
+    "weights": [
+      {
+        "name": "BiomedCLIP",
+        "url": "https://huggingface.co/MedMLX/biomedclip-mlx",
+        "revision": "4a7223bd9919964b92293152ffb939454bcb0fe2",
+        "size": "0.8 GB"
+      }
+    ],
+    "terms": {
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/biomedclip-mlx/blob/v0.1.0/LICENSE). Microsoft’s BiomedCLIP weights use the MIT license.",
+      "sources": [
+        "[Apache-2.0](https://github.com/MedMLX/biomedclip-mlx/blob/main/LICENSE).",
+        "The BiomedCLIP weights by Microsoft Research are MIT-licensed."
+      ]
+    }
+  },
+  "unigradicon-mlx": {
+    "version": "0.1.0",
+    "rows": [
+      [
+        "Input",
+        {
+          "text": "Two 3D CT or MRI scans in NIfTI format: one to move and one to match, plus optional labels for the first.",
+          "sources": [
+            "| Moving and fixed 3D CT or MRI · NIfTI, with an optional moving label map | Registered image, displacement field and registered labels on the fixed grid |"
+          ]
+        }
+      ],
+      [
+        "Output",
+        {
+          "text": "The first scan aligned to the second, the deformation that aligns it, and its labels carried along.",
+          "sources": [
+            "| Moving and fixed 3D CT or MRI · NIfTI, with an optional moving label map | Registered image, displacement field and registered labels on the fixed grid |"
+          ]
+        }
+      ],
+      [
+        "Models",
+        {
+          "text": "uniGradICON registers CT to CT or MRI to MRI; multiGradICON also registers CT to MRI.",
+          "sources": [
+            "For CT to MRI, use multiGradICON. `run_multigradicon` takes the same arguments:"
+          ]
+        }
+      ]
+    ],
+    "limitations": [
+      {
+        "text": "Each pair is registered in one pass of the network, without the per-pair refinement the original software runs by default.",
+        "sources": [
+          "- **Instance optimization:** upstream refines each pair with 50 iterations by default (`--io_iterations 50`). This runtime returns the network prediction, which matches upstream `unigradicon-register --io_iterations None`."
+        ]
+      }
+    ],
+    "measurements": [
+      {
+        "table": [
+          {
+            "model": "uniGradICON",
+            "weight": 0,
+            "peak": "3.95 GB",
+            "download": "283 MB",
+            "input": "512×512×109 CT to 512×512×99 CT"
+          },
+          {
+            "model": "multiGradICON",
+            "weight": 0,
+            "peak": "3.95 GB",
+            "download": "283 MB",
+            "input": "512×512×109 CT to 512×512×99 CT"
+          }
+        ],
+        "sources": [
+          "| `unigradicon` | 283 MB | 3.95 GB | 512×512×109 CT to 512×512×99 CT |",
+          "| `multigradicon` | 283 MB | 3.95 GB | 512×512×109 CT to 512×512×99 CT |"
+        ]
+      }
+    ],
+    "weights": [
+      {
+        "name": "uniGradICON and multiGradICON",
+        "url": "https://huggingface.co/MedMLX/unigradicon-mlx",
+        "revision": "d34d3c86e96ac1f2def6d3abce541fbb96f5a53a",
+        "size": "0.6 GB"
+      }
+    ],
+    "terms": {
+      "text": "Software and weights: [Apache-2.0](https://github.com/MedMLX/unigradicon-mlx/blob/v0.1.0/LICENSE).",
+      "sources": [
+        "[Apache-2.0](https://github.com/MedMLX/unigradicon-mlx/blob/main/LICENSE).",
+        "The uniGradICON and multiGradICON weights by the University of North Carolina at Chapel Hill are Apache-2.0."
       ]
     }
   },

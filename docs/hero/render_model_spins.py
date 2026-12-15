@@ -2,7 +2,7 @@
 # requires-python = ">=3.13"
 # dependencies = ["nibabel>=5", "numpy>=2", "pillow>=12", "scipy>=1.16", "vtk>=9.5", "imageio-ffmpeg>=0.6"]
 # ///
-"""Render a full turn from a saved VISTA-3D or SegResNet prediction in physical space."""
+"""Render a full turn from a saved VISTA-3D, SegResNet or nnInteractive prediction in physical space."""
 
 import argparse
 import hashlib
@@ -14,6 +14,7 @@ import imageio_ffmpeg
 import nibabel as nib
 import numpy as np
 import vtk
+from anatomy import lookup
 from PIL import Image
 from render_vista_thumb import surface, vista_scene
 from scipy import ndimage
@@ -22,6 +23,11 @@ ASSETS = Path(__file__).resolve().parents[2] / 'site/assets/hero'
 FRAMES, FPS = 720, 60
 RENAL = {'artery': (224, 74, 72), 'vein': (64, 149, 231), 'ureter': (249, 198, 69),
          'neoplasm': (219, 80, 150), 'parenchyma': (208, 161, 130)}
+SOURCES = {
+    'vista': ('AMOS22 amos_0008', 'mlx-segment-ct segment_all'),
+    'segresnet': ('CPTAC-CCRCC C3N-00380', 'segresnet-mlx 0.6.1'),
+    'nninteractive': ('HCC-TACE-Seg HCC_063', 'nninteractive-mlx 0.1.0, one click (liver) and one box (tumor)'),
+}
 
 
 def renal_scene(mask, receipt):
@@ -80,8 +86,52 @@ def renal_scene(mask, receipt):
     return renderer
 
 
-def render(kind, mask, receipt, preview):
-    renderer = (vista_scene if kind == 'vista' else renal_scene)(mask, receipt)
+def prompted_scene(masks, receipts):
+    """The liver from one click, translucent, around the tumor from one box, on the RAS grid."""
+    renderer = vtk.vtkRenderer()
+    renderer.SetBackground(0, 0, 0)
+    for mask, receipt, name in zip(masks, receipts, ('liver', 'liver tumor'), strict=True):
+        run = json.loads(receipt.read_text())
+        if run['module'] != 'nninteractive_mlx.medmlx' or Path(run['result']['outputs']['mask']).name != mask.name:
+            raise ValueError(f'{receipt} does not record {mask}')
+        image = nib.as_closest_canonical(nib.load(mask))
+        spacing = np.array(image.header.get_zooms()[:3])
+        if not np.allclose(image.affine[:3, :3], np.diag(spacing), atol=1e-4):
+            raise ValueError('Expected an axis-aligned RAS mask')
+        selected = np.asarray(image.dataobj) == 1
+        box = ndimage.find_objects(selected.astype(np.uint8))[0]
+        origin = nib.affines.apply_affine(image.affine, [axis.start for axis in box])
+        mapper = vtk.vtkPolyDataMapper()
+        mapper.SetInputData(surface(selected[box], spacing, origin))
+        mapper.ScalarVisibilityOff()
+        actor = vtk.vtkActor()
+        actor.SetMapper(mapper)
+        prop = actor.GetProperty()
+        prop.SetColor(*(np.array(lookup(name)) / 255))
+        prop.SetInterpolationToPhong()
+        prop.SetSpecular(0.32)
+        prop.SetSpecularPower(32)
+        prop.SetAmbient(0.18)
+        if name == 'liver':
+            prop.SetOpacity(0.42)
+        renderer.AddActor(actor)
+    renderer.UseFXAAOn()
+    renderer.SetUseDepthPeeling(True)
+    renderer.SetMaximumNumberOfPeels(12)
+    renderer.SetOcclusionRatio(0)
+    camera = renderer.GetActiveCamera()
+    camera.SetPosition(0.34, 1, 0.12)
+    camera.SetViewUp(0, 0, 1)
+    camera.ParallelProjectionOn()
+    renderer.ResetCamera()
+    return renderer
+
+
+def render(kind, masks, receipts, preview):
+    if kind == 'nninteractive':
+        renderer = prompted_scene(masks, receipts)
+    else:
+        renderer = (vista_scene if kind == 'vista' else renal_scene)(masks[0], receipts[0])
     camera = renderer.GetActiveCamera()
     center = np.array(camera.GetFocalPoint())
     start = np.array(camera.GetPosition()) - center
@@ -138,9 +188,10 @@ def render(kind, mask, receipt, preview):
     if encoder.wait():
         raise RuntimeError('Turntable encode failed')
     record = {
-        'source': 'AMOS22 amos_0008' if kind == 'vista' else 'CPTAC-CCRCC C3N-00380',
-        'model': 'mlx-segment-ct segment_all' if kind == 'vista' else 'segresnet-mlx 0.6.1',
-        'mask_sha256': hashlib.sha256(mask.read_bytes()).hexdigest(),
+        'source': SOURCES[kind][0], 'model': SOURCES[kind][1],
+        # nnInteractive draws two masks, so its record lists both hashes.
+        'mask_sha256': ([hashlib.sha256(mask.read_bytes()).hexdigest() for mask in masks] if len(masks) > 1
+                        else hashlib.sha256(masks[0].read_bytes()).hexdigest()),
         'renderer': 'docs/hero/render_model_spins.py', 'frames': FRAMES, 'fps': FPS,
         'step_degrees': 360 / FRAMES, 'size': [960, 720], 'bytes': video.stat().st_size,
     }
@@ -149,9 +200,11 @@ def render(kind, mask, receipt, preview):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('kind', choices=('vista', 'segresnet'))
-    parser.add_argument('mask', type=Path)
-    parser.add_argument('receipt', type=Path)
+    parser.add_argument('kind', choices=tuple(SOURCES))
+    parser.add_argument('paths', type=Path, nargs='+', metavar='MASK RECEIPT',
+                        help='a mask and its run result; nninteractive takes the liver pair, then the tumor pair')
     parser.add_argument('--preview', type=Path)
     args = parser.parse_args()
-    render(args.kind, args.mask, args.receipt, args.preview)
+    if len(args.paths) != (4 if args.kind == 'nninteractive' else 2):
+        parser.error(f'{args.kind} takes {2 if args.kind == "nninteractive" else 1} mask and receipt pairs')
+    render(args.kind, args.paths[0::2], args.paths[1::2], args.preview)

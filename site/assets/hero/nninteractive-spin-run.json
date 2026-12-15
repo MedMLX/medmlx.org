@@ -1,0 +1,17 @@
+{
+  "source": "HCC-TACE-Seg HCC_063",
+  "model": "nninteractive-mlx 0.1.0, one click (liver) and one box (tumor)",
+  "mask_sha256": [
+    "40f80c0f2bdc18de7e411b6d03dff75276022a64a755e56c57f92eeb4f7c8d7e",
+    "2eb8f421272d58a2d4f09a8549fefcbd83b4283c57fff4406a9158185bbacaef"
+  ],
+  "renderer": "docs/hero/render_model_spins.py",
+  "frames": 720,
+  "fps": 60,
+  "step_degrees": 0.5,
+  "size": [
+    960,
+    720
+  ],
+  "bytes": 1724208
+}

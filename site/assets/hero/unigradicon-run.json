@@ -1,0 +1,88 @@
+{
+ "source": {
+  "dataset": "HCC-TACE-Seg",
+  "license": "CC BY 4.0",
+  "moving": "moving_hcc_064_ct.nii.gz",
+  "target": "fixed_hcc_063_ct.nii.gz"
+ },
+ "run": {
+  "module": "unigradicon_mlx.medmlx",
+  "package_version": "0.1.0",
+  "arguments": {
+   "moving_path": "moving_hcc_064_ct.nii.gz",
+   "fixed_path": "fixed_hcc_063_ct.nii.gz",
+   "moving_modality": "ct",
+   "fixed_modality": "ct",
+   "moving_segmentation_path": "moving_hcc_064_liver.nii.gz",
+   "output_dir": "registered"
+  },
+  "result": {
+   "outputs": {
+    "warped_moving": "registered/warped_moving.nii.gz",
+    "displacement_field": "registered/displacement_field.nii.gz",
+    "warped_segmentation": "registered/warped_segmentation.nii.gz"
+   },
+   "artifacts": {
+    "warped_moving": {
+     "kind": "registered_image",
+     "coordinate_space": "image_physical",
+     "labels": null,
+     "grid_of": "fixed_path",
+     "units": null
+    },
+    "displacement_field": {
+     "kind": "transform",
+     "coordinate_space": "image_physical",
+     "labels": null,
+     "grid_of": "fixed_path",
+     "units": "mm"
+    },
+    "warped_segmentation": {
+     "kind": "label_map",
+     "coordinate_space": "image_physical",
+     "labels": [],
+     "grid_of": "fixed_path",
+     "units": null
+    }
+   },
+   "details": {
+    "weights_revision": null,
+    "backend": "metal",
+    "variant": "unigradicon",
+    "moving_modality": "ct",
+    "fixed_modality": "ct",
+    "fixed_shape": [
+     512,
+     512,
+     99
+    ],
+    "moving_shape": [
+     512,
+     512,
+     109
+    ],
+    "mean_displacement_mm": 77.669,
+    "max_displacement_mm": 99.28,
+    "warped_segmentation": true
+   }
+  }
+ },
+ "display": {
+  "renderer": "docs/hero/render_registration.py",
+  "plane": "coronal through each liver label center",
+  "canonical_y": {
+   "target": 296,
+   "moving": 277
+  },
+  "field_mm": [
+   400.0,
+   300.0
+  ],
+  "ct_window_hu": [
+   -160.0,
+   240.0
+  ],
+  "outline": "zero level of the target liver label's in-plane signed distance, holes filled, interpolated across slices for display",
+  "orientation": "radiological: patient right on image left, superior at top"
+ }
+}

@@ -339,6 +339,8 @@ main:focus { outline: none; }
 .task-media :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 .task-media video { opacity: 0; background: var(--black); }
 .task-media video.playing { opacity: 1; }
+.task-wide { grid-column: 1 / -1; }
+.task-wide .task-media { aspect-ratio: 2400 / 480; }
 
 /* Specification lists */
 
@@ -1348,6 +1350,8 @@ main:focus { outline: none; }
   .install-details pre { padding-inline: 12px; font-size: 0.75rem; }
   .task-grid { grid-template-columns: minmax(0, 1fr); gap: 44px; }
   .task-media { margin-bottom: 15px; }
+  .task-wide .task-media { aspect-ratio: 800 / 520; }
+  .task-wide .task-media :is(img, video) { object-fit: cover; }
   .explore-heading { margin-bottom: 26px; align-items: center; gap: 12px; }
   .explore-heading .section-title { font-size: 1.625rem; letter-spacing: -0.04em; }
   .explore-heading .link-row { font-size: 0.875rem; letter-spacing: -0.02em; }

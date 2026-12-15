@@ -87,6 +87,15 @@ STACKS = {
         'window': (-1100, 500), 'pad_slices': 0, 'field_mm': (176, 132),
         'maps': [{1: 'lesion'}], 'colours': {'lesion': (240, 206, 120)},
     },
+    'nninteractive-slices': {
+        'package': 'nninteractive-mlx',
+        'source': {'dataset': 'HCC-TACE-Seg', 'case': 'HCC_063', 'license': 'CC BY 4.0',
+                   'input': 'source_contrast.nii.gz, the contrast-enhanced CT'},
+        'segmentation': 'liver from one click and tumor from one box, both on array slice 66; '
+                        'one mask each, AutoZoom on',
+        'window': (-160, 240), 'pad_slices': 2, 'poster_slice': 32,  # array slice 66, the prompt slice
+        'maps': [{1: 'liver'}, {1: 'liver tumor'}], 'colours': {'liver tumor': (64, 224, 96)},
+    },
 }
 
 
@@ -239,8 +248,11 @@ def main():
 
     video = ASSETS / f'{args.stack}.mp4'
     arguments = encode(frames, video)
-    poster_index = int(np.argmax(np.count_nonzero(labels[first:last + 1], axis=(1, 2)))
-                       if 'field_mm' in spec else np.argmax(counts))
+    if 'poster_slice' in spec:
+        poster_index = spec['poster_slice'] - first
+    else:
+        poster_index = int(np.argmax(np.count_nonzero(labels[first:last + 1], axis=(1, 2)))
+                           if 'field_mm' in spec else np.argmax(counts))
     Image.fromarray(frames[poster_index]).save(ASSETS / f'{args.stack}-poster.webp', quality=88, method=6)
     runs = [json.loads(path.read_text()) for path in args.run]
     installed = {d.metadata['Name'].lower() for d in distributions()}

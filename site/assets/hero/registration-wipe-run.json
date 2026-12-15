@@ -1,0 +1,142 @@
+{
+ "source": {
+  "dataset": "HCC-TACE-Seg",
+  "license": "CC BY 4.0",
+  "moving": "moving_hcc_064_ct.nii.gz",
+  "target": "fixed_hcc_063_ct.nii.gz"
+ },
+ "run": {
+  "module": "unigradicon_mlx.medmlx",
+  "package_version": "0.1.0",
+  "arguments": {
+   "moving_path": "moving_hcc_064_ct.nii.gz",
+   "fixed_path": "fixed_hcc_063_ct.nii.gz",
+   "moving_modality": "ct",
+   "fixed_modality": "ct",
+   "moving_segmentation_path": "moving_hcc_064_liver.nii.gz",
+   "output_dir": "registered"
+  },
+  "result": {
+   "outputs": {
+    "warped_moving": "registered/warped_moving.nii.gz",
+    "displacement_field": "registered/displacement_field.nii.gz",
+    "warped_segmentation": "registered/warped_segmentation.nii.gz"
+   },
+   "artifacts": {
+    "warped_moving": {
+     "kind": "registered_image",
+     "coordinate_space": "image_physical",
+     "labels": null,
+     "grid_of": "fixed_path",
+     "units": null
+    },
+    "displacement_field": {
+     "kind": "transform",
+     "coordinate_space": "image_physical",
+     "labels": null,
+     "grid_of": "fixed_path",
+     "units": "mm"
+    },
+    "warped_segmentation": {
+     "kind": "label_map",
+     "coordinate_space": "image_physical",
+     "labels": [],
+     "grid_of": "fixed_path",
+     "units": null
+    }
+   },
+   "details": {
+    "weights_revision": null,
+    "backend": "metal",
+    "variant": "unigradicon",
+    "moving_modality": "ct",
+    "fixed_modality": "ct",
+    "fixed_shape": [
+     512,
+     512,
+     99
+    ],
+    "moving_shape": [
+     512,
+     512,
+     109
+    ],
+    "mean_displacement_mm": 77.669,
+    "max_displacement_mm": 99.28,
+    "warped_segmentation": true
+   }
+  }
+ },
+ "display": {
+  "renderer": "docs/hero/render_registration_wipe.py",
+  "planes": [
+   "axial",
+   "coronal",
+   "sagittal"
+  ],
+  "canonical_indices": {
+   "axial": {
+    "fixed": 65,
+    "moving": 67
+   },
+   "coronal": {
+    "fixed": 296,
+    "moving": 277
+   },
+   "sagittal": {
+    "fixed": 327,
+    "moving": 348
+   }
+  },
+  "plane_rule": "through the center of each scan's own liver label; the registered CT uses the fixed indices",
+  "framing": "each plane centered on the body in that plane, at one physical scale",
+  "body_mask": "display only: above -500 HU, opened by 1.5 mm; pieces under 2% of the largest (the scanner table) shown as air; scanner padding and the registered CT's out-of-view zeros fade like a scan edge",
+  "field_mm": [
+   440.0,
+   330.0
+  ],
+  "ct_window_hu": [
+   -160.0,
+   240.0
+  ],
+  "outline": "zero level of the fixed liver label's in-plane signed distance, holes filled, drawn over both sides of the wipe",
+  "wipe": {
+   "left_of_line": "registered CT",
+   "right_of_line": "moving CT",
+   "seconds": {
+    "hold_moving": 0.8,
+    "sweep": 1.8,
+    "hold_registered": 1.2,
+    "sweep_back": 1.8
+   },
+   "easing": "half cosine",
+   "line_px": 3.0
+  },
+  "layout": {
+   "size_px": [
+    2400,
+    480
+   ],
+   "panel_px": [
+    640,
+    480
+   ],
+   "gap_px": 187,
+   "margin_px": 53
+  },
+  "orientation": "radiological: patient right on image left; sagittal anterior on image left"
+ },
+ "encode": {
+  "codec": "H.264 (libx264)",
+  "preset": "veryslow",
+  "crf": 22,
+  "pix_fmt": "yuv420p",
+  "fps": 30,
+  "frames": 168,
+  "bytes": 376756
+ },
+ "outputs": {
+  "video": "site/assets/hero/registration-wipe.mp4",
+  "poster": "site/assets/hero/registration-wipe-poster.webp"
+ }
+}

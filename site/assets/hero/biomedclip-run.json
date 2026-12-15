@@ -1,0 +1,181 @@
+{
+ "source": [
+  {
+   "image": "chest_xray.png",
+   "origin": "https://commons.wikimedia.org/wiki/File:Normal_posteroanterior_(PA)_chest_radiograph_(X-ray).jpg",
+   "author": "Mikael H\u00e4ggstr\u00f6m",
+   "license": "CC0 1.0"
+  },
+  {
+   "image": "dermoscopy.png",
+   "origin": "https://api.isic-archive.com/api/v2/images/ISIC_0000000/",
+   "author": "ISIC Archive",
+   "license": "CC0 1.0"
+  },
+  {
+   "image": "ct_abdomen.png",
+   "origin": "https://doi.org/10.7937/TCIA.5FNA-0924",
+   "author": "HCC-TACE-Seg, case HCC_063",
+   "license": "CC BY 4.0",
+   "display": "axial slice 52 of the canonical volume, -160 to 240 HU, black outside the body"
+  },
+  {
+   "image": "mri_brain.png",
+   "origin": "https://openneuro.org/datasets/ds000001",
+   "author": "OpenNeuro ds000001, sub-01 T1w",
+   "license": "CC0 1.0",
+   "display": "axial slice 105 of the canonical volume, black outside the head"
+  },
+  {
+   "image": "ultrasound.png",
+   "origin": "https://commons.wikimedia.org/wiki/File:Ultrasonography_of_sludge_and_gallstones.jpg",
+   "author": "Mikael H\u00e4ggstr\u00f6m",
+   "license": "CC0 1.0"
+  },
+  {
+   "image": "microscopy.png",
+   "origin": "https://github.com/CellProfiler/examples/tree/ab40cbdb6068b04a7e02a0a3e08042b37433a97c/ExampleHuman",
+   "author": "CellProfiler ExampleHuman, AS_09125_050116030001_D03f00d0.tif",
+   "license": "CC0 1.0",
+   "display": "TIFF converted to 8-bit PNG"
+  }
+ ],
+ "run": {
+  "module": "biomedclip_mlx.medmlx",
+  "package_version": "0.1.0",
+  "arguments": {
+   "image_paths": [
+    "images/chest_xray.png",
+    "images/dermoscopy.png",
+    "images/ct_abdomen.png",
+    "images/mri_brain.png",
+    "images/ultrasound.png",
+    "images/microscopy.png"
+   ],
+   "texts": [
+    "chest X-ray",
+    "dermoscopy",
+    "abdominal CT",
+    "brain MRI",
+    "ultrasound",
+    "fluorescence microscopy"
+   ],
+   "output_dir": "scores"
+  },
+  "result": {
+   "outputs": {
+    "embeddings": "scores/embeddings.npz",
+    "summary": "scores/summary.json"
+   },
+   "artifacts": {
+    "embeddings": {
+     "kind": "feature_tensor",
+     "coordinate_space": "not_applicable",
+     "labels": null,
+     "grid_of": null,
+     "units": null
+    },
+    "summary": {
+     "kind": "report",
+     "coordinate_space": "not_applicable",
+     "labels": null,
+     "grid_of": null,
+     "units": null
+    }
+   },
+   "details": {
+    "weights_revision": null,
+    "backend": "metal",
+    "precision": "source-fp32",
+    "embed_dim": 512,
+    "image_count": 6,
+    "text_count": 6,
+    "logit_scale": 85.23227791659075,
+    "predictions": [
+     {
+      "image": "chest_xray.png",
+      "top_text": "chest X-ray",
+      "probability": 0.9999994039535522,
+      "scores": {
+       "chest X-ray": 0.9999994039535522,
+       "dermoscopy": 2.3165662443869195e-10,
+       "abdominal CT": 5.0328814893418894e-08,
+       "brain MRI": 1.2395827297950746e-07,
+       "ultrasound": 3.134964288165065e-07,
+       "fluorescence microscopy": 1.266466256311105e-07
+      }
+     },
+     {
+      "image": "dermoscopy.png",
+      "top_text": "dermoscopy",
+      "probability": 0.999985933303833,
+      "scores": {
+       "chest X-ray": 9.080481504497584e-06,
+       "dermoscopy": 0.999985933303833,
+       "abdominal CT": 1.0441682434247923e-06,
+       "brain MRI": 3.9831515863397726e-08,
+       "ultrasound": 8.30561191378365e-07,
+       "fluorescence microscopy": 3.0616552066931035e-06
+      }
+     },
+     {
+      "image": "ct_abdomen.png",
+      "top_text": "abdominal CT",
+      "probability": 0.9999924898147583,
+      "scores": {
+       "chest X-ray": 5.889521048629831e-07,
+       "dermoscopy": 1.0687259077712952e-08,
+       "abdominal CT": 0.9999924898147583,
+       "brain MRI": 6.72564965498168e-06,
+       "ultrasound": 2.319347913726233e-07,
+       "fluorescence microscopy": 7.237470067700258e-10
+      }
+     },
+     {
+      "image": "mri_brain.png",
+      "top_text": "brain MRI",
+      "probability": 0.9971626400947571,
+      "scores": {
+       "chest X-ray": 1.9081593563896604e-05,
+       "dermoscopy": 7.636998634552583e-05,
+       "abdominal CT": 0.00107689353171736,
+       "brain MRI": 0.9971626400947571,
+       "ultrasound": 0.0016579183284193277,
+       "fluorescence microscopy": 7.1360936999553815e-06
+      }
+     },
+     {
+      "image": "ultrasound.png",
+      "top_text": "ultrasound",
+      "probability": 0.9963425993919373,
+      "scores": {
+       "chest X-ray": 0.0002842004469130188,
+       "dermoscopy": 8.910324145183779e-10,
+       "abdominal CT": 0.002635338343679905,
+       "brain MRI": 0.000711367349140346,
+       "ultrasound": 0.9963425993919373,
+       "fluorescence microscopy": 2.6469828299013898e-05
+      }
+     },
+     {
+      "image": "microscopy.png",
+      "top_text": "fluorescence microscopy",
+      "probability": 0.9749082922935486,
+      "scores": {
+       "chest X-ray": 0.000941463396884501,
+       "dermoscopy": 5.471380859489727e-08,
+       "abdominal CT": 0.00010500173812033609,
+       "brain MRI": 0.00020496286742854863,
+       "ultrasound": 0.023840295150876045,
+       "fluorescence microscopy": 0.9749082922935486
+      }
+     }
+    ]
+   }
+  }
+ },
+ "display": {
+  "renderer": "docs/hero/render_biomedclip.py",
+  "cell_colour": "magma of the per-image probability over the six descriptions, offset by 0.1 so zero stays above black"
+ }
+}

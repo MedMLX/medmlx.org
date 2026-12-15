@@ -288,7 +288,7 @@ export const catalog = additionalRuntimes.map(item => {
 });
 
 // New task names still appear in the catalog even before they are ordered here.
-const taskOrder = ['Segmentation', 'Detection', 'Generation', 'Vision-language', 'Quantitative imaging', 'Feature extraction'];
+const taskOrder = ['Segmentation', 'Detection', 'Registration', 'Generation', 'Vision-language', 'Quantitative imaging', 'Feature extraction'];
 export const tasks = [...new Set(catalog.map(item => item.task))].sort((a, b) => {
   const rank = task => taskOrder.indexOf(task) < 0 ? taskOrder.length : taskOrder.indexOf(task);
   return rank(a) - rank(b) || a.localeCompare(b);
@@ -321,6 +321,11 @@ export const modelMedia = {
     gallery: 'Lesions and organs',
     previewTask: 'Prompted lesion segmentation',
     slices: 'medsam2-slices', rate: 0.25, caption: 'Lung nodule mask on LUNA16 CT',
+  },
+  'nninteractive-mlx': {
+    gallery: 'Clicks and boxes in 3D',
+    previewTask: 'Prompted 3D segmentation',
+    spin: 'nninteractive-spin', dataset: 'HCC-TACE-Seg CT', slices: 'nninteractive-slices',
   },
   'biomedparse-mlx': {
     gallery: '3D masks from text',
@@ -406,6 +411,21 @@ export const modelMedia = {
     previewTask: 'Questions about medical images',
     image: 'medgemma-chest', alt: 'Posteroanterior chest radiograph',
     answer: 'Overall, this is a normal chest radiograph.', model: 'MedGemma 1.5 4B',
+  },
+  'biomedclip-mlx': {
+    gallery: 'Images matched to text',
+    previewTask: 'Zero-shot image classification',
+    image: 'featured-biomedclip', caption: 'BiomedCLIP probabilities for six images and six descriptions',
+  },
+  'unigradicon-mlx': {
+    gallery: 'CT and MRI registration',
+    previewTask: 'Deformable 3D registration',
+    comparison: {
+      original: 'Fixed CT',
+      output: 'Registered CT',
+      originalAlt: 'Coronal abdominal CT of one patient with the liver outlined',
+      outputAlt: 'A second patient’s CT registered to the first, with the same liver outline',
+    },
   },
   'merlin-mlx': {
     previewTask: '3D CT feature extraction', portrait: true,
@@ -553,13 +573,15 @@ const homeTasks = [
   ['Detection', { loop: 'nodule-scroll' }, 'Find lung nodules on chest CT.'],
   ['Generation', { loop: 'generation-grid' }, 'Create synthetic CT, MRI and PET scans.'],
   ['Quantitative imaging', { image: 'catalog-mlxradiomics' }, 'Measure intensity, texture and shape.'],
+  // Registration spans the third row on desktop; phones crop its strip to the coronal plane.
+  ['Registration', { loop: 'registration-wipe', wide: true }, 'Align two CT or MRI scans voxel by voxel.'],
 ];
 
 /** Render links to catalog groups, each with a plain summary of the task. */
 function taskCards() {
   return html`<ul class="task-grid">
-    ${homeTasks.map(([task, { loop, image }, summary]) => html`
-      <li class="task-item"><a class="task-card" href="/models/?task=${encodeURIComponent(task)}" data-route>
+    ${homeTasks.map(([task, { loop, image, wide }, summary]) => html`
+      <li class="task-item${wide ? ' task-wide' : ''}"><a class="task-card" href="/models/?task=${encodeURIComponent(task)}" data-route>
         <span class="task-media" aria-hidden="true">
           <img class="task-image" src="/assets/hero/${image || `${loop}-poster`}.webp" alt="" loading="lazy" decoding="async">
           ${loop ? html`<video muted loop playsinline preload="none" disablepictureinpicture data-src="/assets/hero/${loop}.mp4"></video>` : ''}
@@ -663,6 +685,9 @@ const searchAliases = {
   'nnunet-mlx': 'nnunet-pancreas nnunet-autopet nnunet-brats2021',
   'synthseg-mlx': 'MRI T1',
   'medsam2-mlx': 'MedSAM 2 CT lung nodule',
+  'nninteractive-mlx': 'interactive prompt click box point MRI PET microscopy liver tumor',
+  'biomedclip-mlx': 'CLIP zero-shot classification embeddings retrieval chest xray x-ray radiograph',
+  'unigradicon-mlx': 'multigradicon deformable alignment MRI displacement field',
   'biomedparse-mlx': 'CT abdominal organs',
   'swin-unetr-mlx': 'swinunetr',
   'unest-mlx': 'renal',

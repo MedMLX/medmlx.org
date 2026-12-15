@@ -215,6 +215,36 @@
             <p>The organ labels are SwinUNETR predictions from swin-unetr-mlx 0.2.5. The collection’s reference segmentations are not shown. The case has hepatocellular carcinoma. The labels have not been reviewed and are not a clinical result. The <a href="/assets/hero/abdomen-scroll-run.json">run record</a> lists the series, slice range and settings.</p>
           </div>
         </details>
+        <details data-models="nnInteractive">
+          <summary>
+            <img src="/assets/hero/catalog-nninteractive-mlx-compact.webp" alt="" loading="lazy" decoding="async">
+            <span><strong>nnInteractive</strong><small>HCC-TACE-Seg</small></span>
+          </summary>
+          <div class="prose">
+            <p>The nnInteractive page uses the contrast-enhanced CT of case HCC_063 from <a href="https://doi.org/10.7937/TCIA.5FNA-0924">HCC-TACE-Seg</a> (Moawad et al., 2021), under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. nninteractive-mlx 0.1.0 segmented the liver from one click and the tumor from one box, both placed on axial slice 66, in two separate runs. The prompt image shows the click and box in cyan on that slice.</p>
+            <p>The rotating view draws the two masks as surfaces from 720 angles, and the slice view scrolls through them over the CT. The collection’s reference segmentations are not shown. The run records list the prompts and display settings for the <a href="/assets/hero/nninteractive-prompts-run.json">prompt image</a>, <a href="/assets/hero/nninteractive-spin-run.json">rotating view</a> and <a href="/assets/hero/nninteractive-slices-run.json">slices</a>.</p>
+          </div>
+        </details>
+        <details data-models="uniGradICON multiGradICON Registration">
+          <summary>
+            <img src="/assets/hero/catalog-unigradicon-mlx-compact.webp" alt="" loading="lazy" decoding="async">
+            <span><strong>uniGradICON</strong><small>HCC-TACE-Seg</small></span>
+          </summary>
+          <div class="prose">
+            <p>unigradicon-mlx 0.1.0 registered the contrast-enhanced CT of case HCC_064 to that of case HCC_063, both from <a href="https://doi.org/10.7937/TCIA.5FNA-0924">HCC-TACE-Seg</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Each view is a coronal plane through the liver on HCC_063’s grid: the fixed CT, and HCC_064 after registration. The outline on both is the collection’s liver segmentation of HCC_063. The <a href="/assets/hero/unigradicon-run.json">run record</a> lists the inputs and display settings.</p>
+            <p>The homepage Registration card shows the same run in axial, coronal and sagittal planes through the liver, wiping between HCC_064 before registration and after, under the same outline. Its <a href="/assets/hero/registration-wipe-run.json">run record</a> lists the planes and display settings.</p>
+          </div>
+        </details>
+        <details data-models="BiomedCLIP Vision-language">
+          <summary>
+            <img src="/assets/hero/catalog-biomedclip-mlx-compact.webp" alt="" loading="lazy" decoding="async">
+            <span><strong>BiomedCLIP</strong><small>Wikimedia Commons, ISIC, HCC-TACE-Seg, OpenNeuro and CellProfiler</small></span>
+          </summary>
+          <div class="prose">
+            <p>The BiomedCLIP image shows the probabilities biomedclip-mlx 0.1.0 gave six images for six text descriptions. Each image’s six probabilities sum to one.</p>
+            <p>The images are Mikael Häggström’s <a href="https://commons.wikimedia.org/wiki/File:Normal_posteroanterior_(PA)_chest_radiograph_(X-ray).jpg">chest radiograph</a> and <a href="https://commons.wikimedia.org/wiki/File:Ultrasonography_of_sludge_and_gallstones.jpg">gallbladder ultrasound</a> (Wikimedia Commons, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>); dermoscopy image <a href="https://api.isic-archive.com/api/v2/images/ISIC_0000000/">ISIC_0000000</a> from the ISIC Archive (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>); an axial slice of case HCC_063 from <a href="https://doi.org/10.7937/TCIA.5FNA-0924">HCC-TACE-Seg</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>); an axial T1 MRI slice of subject sub-01 in <a href="https://openneuro.org/datasets/ds000001">OpenNeuro ds000001</a> (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>); and a fluorescence microscopy image from the <a href="https://github.com/CellProfiler/examples/tree/ab40cbdb6068b04a7e02a0a3e08042b37433a97c/ExampleHuman">CellProfiler ExampleHuman</a> set (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>). The <a href="/assets/hero/biomedclip-run.json">run record</a> lists each image and every probability.</p>
+          </div>
+        </details>
         <details data-models="RetinaNet">
           <summary>
             <img src="/assets/hero/nodule-scroll-poster.webp" alt="" loading="lazy" decoding="async">
@@ -276,7 +306,7 @@
         <summary>How the images were made</summary>
         <div class="prose">
           <p>The homepage shows a single 3D view from SynthSeg, TotalSegmentator, SIAM, MuscleMap or SegResNet. The <a href="/assets/hero/sources.json">source manifest</a> lists the documentation figures and crops used for the other panels.</p>
-          <p>The Segmentation preview pairs TotalSegmentator and MuscleMap on the same CT. The other previews show MLX-Reason-CT, Merlin, RetinaNet, MLX-Generate-CTMR and Radiomics. The CT images use windowing, cropping and resizing for display.</p>
+          <p>The Segmentation preview pairs TotalSegmentator and MuscleMap on the same CT. The other previews show MLX-Reason-CT, Merlin, RetinaNet, MLX-Generate-CTMR, Radiomics and uniGradICON. The CT images use windowing, cropping and resizing for display.</p>
           <p>Source images, model weights and derived media retain their respective terms. The website’s Apache-2.0 code license does not relicense them. <a href="/">Return to MedMLX</a>.</p>
         </div>
       </details>
@@ -314,6 +344,7 @@
               <ul>
                 <li><a href="/models/?task=Segmentation">Segmentation</a></li>
                 <li><a href="/models/?task=Detection">Detection</a></li>
+                <li><a href="/models/?task=Registration">Registration</a></li>
                 <li><a href="/models/?task=Generation">Generation</a></li>
                 <li><a href="/models/?task=Vision-language">Vision-language</a></li>
                 <li><a href="/models/?task=Quantitative%20imaging">Quantitative imaging</a></li>

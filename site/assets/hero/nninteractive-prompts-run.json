@@ -1,0 +1,156 @@
+{
+ "method": "nninteractive-mlx: one click for the liver and one box for the tumor, each its own run, shown on the slice that holds both prompts",
+ "source": {
+  "dataset": "HCC-TACE-Seg",
+  "case": "HCC_063",
+  "license": "CC BY 4.0",
+  "input": "source_contrast.nii.gz, the contrast-enhanced CT"
+ },
+ "runs": [
+  {
+   "module": "nninteractive_mlx.medmlx",
+   "package_version": "0.1.0",
+   "arguments": {
+    "image_path": "hcc_063_ct.nii.gz",
+    "points_voxels": [
+     [
+      199,
+      157,
+      66
+     ]
+    ],
+    "point_labels": [
+     1
+    ]
+   },
+   "result": {
+    "outputs": {
+     "mask": "liver/mask.nii.gz"
+    },
+    "artifacts": {
+     "mask": {
+      "kind": "label_map",
+      "coordinate_space": "image_physical",
+      "labels": [
+       {
+        "value": 1,
+        "name": "target"
+       }
+      ],
+      "grid_of": "image_path",
+      "units": null
+     }
+    },
+    "details": {
+     "weights_revision": null,
+     "backend": "metal",
+     "prompt_count": 1,
+     "autozoom": true,
+     "foreground_voxels": 775386,
+     "shape": [
+      512,
+      512,
+      99
+     ]
+    }
+   }
+  },
+  {
+   "module": "nninteractive_mlx.medmlx",
+   "package_version": "0.1.0",
+   "arguments": {
+    "image_path": "hcc_063_ct.nii.gz",
+    "prompts": [
+     {
+      "box": [
+       [
+        98,
+        149
+       ],
+       [
+        213,
+        263
+       ],
+       [
+        66,
+        67
+       ]
+      ],
+      "label": 1
+     }
+    ]
+   },
+   "result": {
+    "outputs": {
+     "mask": "tumor/mask.nii.gz"
+    },
+    "artifacts": {
+     "mask": {
+      "kind": "label_map",
+      "coordinate_space": "image_physical",
+      "labels": [
+       {
+        "value": 1,
+        "name": "target"
+       }
+      ],
+      "grid_of": "image_path",
+      "units": null
+     }
+    },
+    "details": {
+     "weights_revision": null,
+     "backend": "metal",
+     "prompt_count": 1,
+     "autozoom": true,
+     "foreground_voxels": 18340,
+     "shape": [
+      512,
+      512,
+      99
+     ]
+    }
+   }
+  }
+ ],
+ "display": {
+  "renderer": "docs/hero/render_prompt_slice.py",
+  "slice": 32,
+  "native_slice": 66,
+  "ct_window_hu": [
+   -160,
+   240
+  ],
+  "crop_rows_cols": [
+   73,
+   449,
+   25,
+   463
+  ],
+  "canvas_px": [
+   960,
+   720
+  ],
+  "fill_opacity": 0.42,
+  "outline_px": 2,
+  "colours": {
+   "liver": [
+    146,
+    62,
+    46
+   ],
+   "liver tumor": [
+    64,
+    224,
+    96
+   ]
+  },
+  "prompt_rgb": [
+   86,
+   196,
+   214
+  ],
+  "mask_resampling": "bilinear indicator, thresholded at 0.5; masks not edited",
+  "orientation": "radiological: patient right on image left, anterior at top"
+ }
+}
