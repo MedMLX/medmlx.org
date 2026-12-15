@@ -38,3 +38,4 @@ htmlcov/
 !tests/fixtures/**/*.npz
 # Repository
 node_modules/
+tmp/

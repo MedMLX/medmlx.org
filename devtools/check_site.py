@@ -43,9 +43,9 @@ for name, pattern in SOURCES.items():
         # Template placeholders and client-side page routes are not files.
         # Routes are written with a trailing slash and may carry a query string.
         path = ref.split("#")[0].split("?")[0].rstrip("/") or "/"
-        if "${" in ref or path in ROUTES or ref in GENERATED:
+        if "${" in ref or path in ROUTES or path in GENERATED:
             continue
-        if not (SITE / ref.lstrip("/")).is_file():
+        if not (SITE / path.lstrip("/")).is_file():
             missing.append(f"{name}: {ref}")
 
 if missing:

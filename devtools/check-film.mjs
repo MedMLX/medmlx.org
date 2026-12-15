@@ -1,54 +1,63 @@
-// Exercise the deployed film through WebDriver. Screenshots cover the visible
-// composition, including its poster, so playback behind a frozen poster fails.
+// Check the homepage and gallery in Chrome at desktop and phone sizes.
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 import { PNG } from 'pngjs';
 import { Builder, By } from 'selenium-webdriver';
 import chrome from 'selenium-webdriver/chrome.js';
 
-// Headless Chrome's hardware compositor can screenshot a stale video frame.
+const heroImages = new Map([
+  ['/models/synthseg-mlx/', 'synthseg-cortex'],
+  ['/models/totalsegmentator-mlx/', 'totalseg-spin-poster'],
+  ['/models/siam/', 'siam-spin-poster'],
+  ['/models/musclemap-mlx/', 'musclemap-spin-poster'],
+  ['/models/segresnet-mlx/', 'segresnet-spin-poster'],
+]);
+
 const driver = await new Builder().disableEnvironmentOverrides().forBrowser('chrome')
   .setChromeOptions(new chrome.Options().addArguments('--headless=new', '--disable-gpu')).build();
 try {
   const url = process.env.FILM_URL || 'https://medmlx.org/';
   console.log('Headless Chrome', (await driver.getCapabilities()).get('browserVersion'), url);
-  await driver.manage().window().setRect({ width: 1440, height: 900 });
-  await driver.get(url);
-  const state = () => driver.executeScript(() => {
-    const film = document.querySelector('.hero-video');
-    return film && { src: film.currentSrc, time: film.currentTime, paused: film.paused, visible: getComputedStyle(film).opacity === '1' };
-  });
-  const waitFor = (condition, message) => driver.wait(async () => {
-    const film = await state();
-    return film && condition(film) && film;
-  }, 15000, message);
-  const scroll = top => driver.executeScript(top => window.scrollTo(0, top ? 0 : document.body.scrollHeight), top);
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    await driver.sendDevToolsCommand('Emulation.setDeviceMetricsOverride', {
+      width, height, deviceScaleFactor: 1, mobile: width === 390,
+    });
+    await driver.get('about:blank');
+    await driver.get(url);
+    let changedAt = Date.now();
+    const first = await checkHero();
+    assert.equal(first, '/models/synthseg-mlx/', 'Start each visit with the SynthSeg brain');
+    const seen = [first];
+    let previous = first;
+    for (let i = 1; i <= heroImages.size; i++) {
+      await driver.wait(() => driver.executeScript(() => {
+        const links = [...document.querySelectorAll('.hero-media a')];
+        return links.length === 2 && links.filter(link => !link.inert).length === 1
+          && links.every(link => {
+            const opacity = Number(getComputedStyle(link).opacity);
+            return opacity > 0.02 && opacity < 0.98;
+          });
+      }), 8000, 'Hero did not fade between models with one active link', 60);
+      const elapsed = Date.now() - changedAt;
+      changedAt = Date.now();
+      console.log(`${width}px ${previous} displayed for ${elapsed} ms`);
+      assert.ok(elapsed >= 4200 && elapsed <= 6200, 'Show each still for five seconds');
+      previous = await checkHero();
+      if (i === heroImages.size) assert.equal(previous, first, 'Loop back to SynthSeg');
+      else seen.push(previous);
+    }
+    assert.deepEqual(seen, [...heroImages.keys()], 'Match the gallery order before repeating');
+  }
 
-  const playing = await waitFor(film => !film.paused && film.visible && film.src.endsWith('/paired-spin.mp4'),
-    'Desktop comparison did not start');
-  await waitFor(film => film.time > playing.time + 0.2, 'Playback did not advance');
-  const picture = await driver.findElement(By.css('.hero-frame'));
-  const capture = async () => PNG.sync.read(Buffer.from(await picture.takeScreenshot(), 'base64'));
-  const first = await capture();
-  await driver.wait(async () => difference(first, await capture()).every(value => value > 1), 10000,
-    'Playback advanced but one or both models stayed frozen');
-
-  const card = await driver.findElement(By.css('.task-item:last-child .task-card'));
-  const preview = await card.findElement(By.css('video'));
-  assert.equal(await preview.getDomAttribute('poster'), null, 'Distant card loaded its poster on arrival');
-  await scroll(false);
-  const away = await waitFor(film => film.paused, 'Film kept playing out of view');
-  await delay(350);
-  assert.equal((await state()).time, away.time, 'Film advanced out of view');
-  await scroll(true);
-  await waitFor(film => !film.paused && film.time > away.time + 0.2, 'Film did not resume in view');
-
-  // Cross the observer boundary, then follow the link into a filtered gallery.
-  await driver.manage().window().setRect({ width: 390, height: 844 });
-  await waitFor(film => !film.paused && film.visible && film.src.endsWith('/outputs.mp4') && film.time > 0.2,
-    'Resizing to a phone did not switch to the six-scene film');
-  await driver.executeScript(element => element.scrollIntoView({ block: 'center' }), card);
-  await driver.wait(() => preview.getAttribute('poster'), 5000, 'Visible task has no poster');
+  const cards = await driver.findElements(By.css('.task-card'));
+  assert.deepEqual(await driver.executeScript("return [...document.querySelectorAll('.task-card h3')].map(h => h.innerText)"),
+    ['Segmentation', 'Vision-language', 'Feature extraction', 'Detection', 'Generation', 'Quantitative imaging']);
+  for (const item of cards) {
+    await driver.executeScript(element => element.scrollIntoView({ block: 'center' }), item);
+    const image = await item.findElement(By.css('img.task-image'));
+    await driver.wait(() => image.getProperty('naturalWidth'), 5000, 'Task still did not load');
+  }
+  const card = cards.at(-1);
   await card.click();
   await driver.wait(() => driver.executeScript(() => {
     const thumbnail = document.querySelector('.catalog-item:not([hidden]) .catalog-thumb img');
@@ -60,6 +69,22 @@ try {
     const first = groups[0]?.querySelector('.catalog-thumb img');
     return groups.length > 1 && first?.offsetWidth > 0 && first.naturalWidth > 0;
   }), 5000, 'All tasks did not restore the gallery and its previews');
+  const featured = await driver.executeScript(() =>
+    [...document.querySelectorAll('.catalog-body h3 a')].slice(0, 5).map(a => a.pathname));
+  assert.deepEqual(featured, [...heroImages.keys()]);
+  await driver.findElement(By.css('.catalog-body h3 a')).click();
+  for (const [view, source] of [['surface', 'synthseg-cortex'], ['slice', 'featured-brain'], ['surface', 'synthseg-cortex']]) {
+    const tab = await driver.findElement(By.css(`[data-view="${view}"]`));
+    if (await tab.getDomAttribute('aria-pressed') !== 'true') await tab.click();
+    const image = await driver.findElement(By.css('.page-media [data-still-view]:not([hidden]) img'));
+    await driver.wait(() => image.getProperty('naturalWidth'), 5000, 'SynthSeg view did not load');
+    assert.equal(await image.getDomAttribute('src'), `/assets/hero/${source}.webp`);
+    const credit = await driver.findElement(By.css('.image-source a:not([hidden])'));
+    assert.equal(await credit.getDomAttribute('data-still-view'), view);
+  }
+  const credits = await driver.findElement(By.css('.image-source a:not([hidden])')).getAttribute('href');
+  await driver.navigate().back();
+  await driver.wait(() => driver.executeScript("return !!document.querySelector('.catalog-list')"), 5000);
 
   // MuscleMap resumes after a drag, but a tap must still hold the frame.
   await driver.findElement(By.css('.catalog-body h3 a[href="/models/musclemap-mlx/"]')).click();
@@ -70,22 +95,40 @@ try {
   assert.equal(await video.getProperty('paused'), true, 'Tap did not pause MuscleMap');
   await turn.click();
   await driver.wait(async () => !await video.getProperty('paused'), 5000, 'Second tap did not resume MuscleMap');
-  console.log('Passed film playback, deferred posters, gallery filters and MuscleMap pause and resume.');
+
+  await driver.get(credits);
+  await driver.wait(() => driver.executeScript("return document.querySelector('#synthseg')?.open"), 5000,
+    'The image credit link should open the SynthSeg scan sources');
+  console.log('Passed timed desktop and phone heroes, task stills, SynthSeg views and credits, gallery filters and MuscleMap pause and resume.');
 } finally {
   await driver.quit();
 }
 
-/** Measure each half of the comparison independently in 8-bit RGB levels. */
-function difference(a, b) {
-  assert.equal(a.width, b.width);
-  assert.equal(a.height, b.height);
-  const total = [0, 0];
-  for (let i = 0; i < a.data.length; i += 4) {
-    const side = (i / 4) % a.width < a.width / 2 ? 0 : 1;
-    for (let channel = 0; channel < 3; channel++) {
-      total[side] += Math.abs(a.data[i + channel] - b.data[i + channel]);
-    }
-  }
-  const left = Math.ceil(a.width / 2);
-  return total.map((sum, side) => sum / ((side ? a.width - left : left) * a.height * 3));
+/** Check rendered pixels so a moving or blank image fails even if the markup is correct. */
+async function checkHero() {
+  await driver.wait(() => driver.executeScript(() => {
+    const image = document.querySelector('.hero-media img');
+    return image?.naturalWidth > 0 && document.fonts.status === 'loaded'
+      && image.closest('a').getAnimations().length === 0;
+  }), 5000, 'Hero image did not load');
+  const images = await driver.findElements(By.css('.hero img'));
+  assert.equal(images.length, 1, 'Show one model in the hero');
+  const [image] = images;
+  const link = await driver.findElement(By.css('.hero-media a'));
+  const href = await link.getDomAttribute('href');
+  assert.equal(await image.getDomAttribute('src'), `/assets/hero/${heroImages.get(href)}.webp`);
+  assert.equal(await link.getText(), '', 'Keep the model name in the image alt text only');
+  const fits = await driver.executeScript(element => {
+    const rect = element.getBoundingClientRect();
+    const link = element.closest('a').getBoundingClientRect();
+    return rect.top >= 0 && rect.left >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight
+      && Math.abs(rect.left + rect.right - link.left - link.right) < 2;
+  }, image);
+  assert.ok(fits, 'Hero image must fit the viewport and stay centered within its link');
+  const capture = async () => PNG.sync.read(Buffer.from(await image.takeScreenshot(), 'base64')).data;
+  const first = await capture();
+  assert.ok(first.some((value, i) => i % 4 !== 3 && value > 64), 'Hero image is blank');
+  await delay(750);
+  assert.ok(first.equals(await capture()), 'Hero image moved between changes');
+  return href;
 }

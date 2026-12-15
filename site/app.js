@@ -1,18 +1,18 @@
 // Browser behavior: routing, page metadata, media and interactive controls.
 // render.js builds the markup; the exporter prerenders the same markup.
-import { matchesModel, portraitSizes, route, siteUrl, tasks } from './render.js';
 import { observePreviews } from './previews.js';
 import { closeMenu } from './navigation.js';
 
 const main = document.querySelector('#main');
 const announcer = document.querySelector('#announcer');
 const copyResets = new WeakMap();
-let disposeHeroFilm = () => {};
-let disposeTaskLoops = () => {};
+let disposeHero = () => {};
+let disposeAutoplayLoops = () => {};
 let disposeScrubs = () => {};
 let renderedLocation = '';
+let renderer;
+let navigation = 0;
 let announcerReset;
-
 
 // Catalog filtering and report command builder
 
@@ -29,7 +29,7 @@ function filterCatalog({ updateQuery = false } = {}) {
     const groupPackages = new Set();
     let groupModels = 0;
     for (const item of group.querySelectorAll('.catalog-item')) {
-      const visible = (!task || group.dataset.task === task) && matchesModel(item.dataset.search, query);
+      const visible = (!task || group.dataset.task === task) && renderer.matchesModel(item.dataset.search, query);
       item.hidden = !visible;
       if (visible) {
         groupPackages.add(item.dataset.package);
@@ -76,8 +76,8 @@ function filterCatalog({ updateQuery = false } = {}) {
  * Play automatic loops only while they are on screen. Reduced motion and data
  * saving keep the poster.
  */
-function setupTaskLoops() {
-  const items = [...document.querySelectorAll('.task-item, [data-autoplay-loop]')]
+function setupAutoplayLoops() {
+  const items = [...document.querySelectorAll('[data-autoplay-loop]')]
     .filter(item => item.querySelector('video'));
   if (!items.length) return () => {};
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -198,7 +198,7 @@ function setupSeekableVideo(video, stream, onReady) {
  */
 function setupScrubs() {
   const views = [...document.querySelectorAll('[data-scrub]')];
-  if (!views.length) return () => {};
+  if (!views.length && !document.querySelector('.page-media [data-view]')) return () => {};
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const cleanups = [];
   const syncs = new Map();
@@ -407,8 +407,7 @@ function setupScrubs() {
       view.hidden = view.dataset.scrub !== button.dataset.view;
       syncs.get(view)();
     }
-    const still = figure.querySelector('[data-still-view]');
-    if (still) {
+    for (const still of figure.closest('.showcase').querySelectorAll('[data-still-view]')) {
       still.hidden = still.dataset.stillView !== button.dataset.view;
     }
   };
@@ -419,64 +418,10 @@ function setupScrubs() {
   };
 }
 
-/** Play the decorative film only when visible, with a still for reduced motion. */
-function setupHeroFilm() {
-  const hero = document.querySelector('.hero');
-  if (!hero) return () => {};
-  const video = hero.querySelector('video');
-  const phone = matchMedia('(max-width: 720px)');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const connection = navigator.connection;
-  let inView = false;
-  let disposed = false;
-
-  const sync = () => {
-    const still = motion.matches || connection?.saveData;
-    if (disposed || still || !inView || document.hidden) {
-      video.pause();
-      if (still) hero.classList.remove('film-playing');
-      return;
-    }
-    // Keep the matching CSS still visible until the new film starts.
-    const src = phone.matches ? video.dataset.phoneSrc : video.dataset.src;
-    if (video.getAttribute('src') !== src) {
-      hero.classList.remove('film-playing');
-      video.src = src;
-    }
-    video.muted = true;
-    video.play().catch(error => {
-      // A later pause() or source reset aborts a pending play(); blocked autoplay keeps the poster.
-      if (error?.name !== 'AbortError' && error?.name !== 'NotAllowedError') throw error;
-    });
-  };
-  const onPlaying = () => hero.classList.add('film-playing');
-  const observer = new IntersectionObserver(entries => {
-    inView = entries.at(-1).isIntersecting;
-    sync();
-  }, { threshold: 0 });
-  observer.observe(hero);
-  video.addEventListener('playing', onPlaying);
-  phone.addEventListener('change', sync);
-  motion.addEventListener('change', sync);
-  document.addEventListener('visibilitychange', sync);
-  sync();
-  return () => {
-    disposed = true;
-    observer.disconnect();
-    phone.removeEventListener('change', sync);
-    motion.removeEventListener('change', sync);
-    document.removeEventListener('visibilitychange', sync);
-    video.removeEventListener('playing', onPlaying);
-    video.pause();
-    video.removeAttribute('src');
-    video.load();
-  };
-}
-
 /** Point the title, description, canonical URL, social tags and structured data at a page. */
 function updateHead(page) {
   const set = (selector, attribute, value) => document.head.querySelector(selector)?.setAttribute(attribute, value);
-  const url = page.canonical ? `${siteUrl}${page.canonical}` : `${siteUrl}/`;
+  const url = renderer.siteUrl + (page.canonical || '/');
   document.title = page.fullTitle;
   set('meta[name="description"]', 'content', page.description);
   set('meta[property="og:title"]', 'content', page.fullTitle);
@@ -490,33 +435,112 @@ function updateHead(page) {
   if (data) data.textContent = JSON.stringify(page.data);
 }
 
+/** Keep one active model link while the two stills dissolve in place. */
+function crossfadeHero(previous, next) {
+  previous.inert = true;
+  previous.after(next);
+  const timing = { duration: 660, easing: 'ease-in-out' };
+  const fade = previous.animate({ opacity: [1, 0] }, { ...timing, fill: 'forwards' });
+  next.animate({ opacity: [0, 1] }, { ...timing, delay: 240, fill: 'backwards' });
+  fade.onfinish = () => {
+    previous.remove();
+    fade.cancel();
+    previous.inert = false;
+  };
+}
+
+/** Swap whole links so each still retains its crop, description and destination. */
+function setupHero() {
+  const template = document.querySelector('#hero-views');
+  if (!template) return () => {};
+  const hero = template.parentElement;
+  const views = [...template.content.children];
+  let current = views[0];
+  const firstImage = current.querySelector('img');
+  template.replaceWith(current);
+
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const controls = new AbortController();
+  const { signal } = controls;
+  let visible = false;
+  let index = 0;
+  let timer;
+  const sync = () => {
+    clearTimeout(timer);
+    if (signal.aborted || !visible || !firstImage.complete || document.hidden || motion.matches ||
+        navigator.connection?.saveData || hero.matches(':focus-within')) return;
+
+    // Load only one view ahead. Keep the current still until the next is ready.
+    const nextIndex = (index + 1) % views.length;
+    const next = views[nextIndex];
+    if (next.ownerDocument !== document) document.adoptNode(next);
+    const image = next.querySelector('img');
+    timer = setTimeout(() => {
+      if (image.complete) {
+        index = nextIndex;
+        if (image.naturalWidth && next !== current) {
+          crossfadeHero(current, next);
+          current = next;
+        }
+      }
+      sync();
+    }, 5000);
+  };
+  const observer = new IntersectionObserver(entries => {
+    visible = entries.at(-1).isIntersecting;
+    sync();
+  });
+  // Start the five seconds after the opening image loads, even on slow connections.
+  firstImage.addEventListener('load', sync, { once: true, signal });
+  firstImage.addEventListener('error', sync, { once: true, signal });
+  observer.observe(hero);
+  document.addEventListener('visibilitychange', sync, { signal });
+  motion.addEventListener('change', sync, { signal });
+  hero.addEventListener('focusin', sync, { signal });
+  hero.addEventListener('focusout', sync, { signal });
+  return () => {
+    clearTimeout(timer);
+    observer.disconnect();
+    controls.abort();
+  };
+}
+
 /** Render the current route, refresh controls, and optionally move keyboard focus. */
-function renderPage({ moveFocus = false } = {}) {
+async function renderPage({ moveFocus = false } = {}) {
   // Route on pathname alone; query strings and fragments do not select pages.
   const path = location.pathname.replace(/\/index\.html$/, '/').replace(/\/+$/, '') || '/';
   // Keep the exported DOM and its in-flight media. A filtered catalog needs
   // fresh markup, as do client-side navigations and the local preview shell.
   const reuse = !renderedLocation && main.dataset.path === path && !(path === '/models' && location.search);
+  // Prerendered pages only need the catalog and its renderer on navigation.
+  // The catalog itself uses the search helpers even on an unfiltered visit.
+  const request = ++navigation;
+  if (!renderer && (!reuse || path === '/models')) {
+    const destination = location.pathname + location.search;
+    renderer = await import('./render.js');
+    // A second click or Back can supersede the first module request.
+    if (navigation !== request || destination !== location.pathname + location.search) return;
+  }
   const query = new URLSearchParams(location.search);
-  if (path === '/models' && query.has('task') && !tasks.includes(query.get('task'))) {
+  if (path === '/models' && query.has('task') && !renderer.tasks.includes(query.get('task'))) {
     query.delete('task');
     history.replaceState({}, '', `${location.pathname}${query.size ? `?${query}` : ''}${location.hash}`);
   }
   renderedLocation = location.pathname + location.search;
-  disposeHeroFilm();
-  disposeTaskLoops();
+  disposeHero();
+  disposeAutoplayLoops();
   disposeScrubs();
-  const page = reuse ? null : route(path, location.search);
+  const page = reuse ? null : renderer.route(path, location.search);
   if (page) {
     main.innerHTML = page.body;
     updateHead(page);
   }
+  disposeHero = setupHero();
   const sections = document.querySelector('.mcp-sections');
   if (sections) sections.open = !matchMedia('(max-width: 1068px)').matches;
-  disposeHeroFilm = setupHeroFilm();
   filterCatalog();
   if (!reuse || location.search) observePreviews();
-  disposeTaskLoops = setupTaskLoops();
+  disposeAutoplayLoops = setupAutoplayLoops();
   disposeScrubs = setupScrubs();
   for (const link of document.querySelectorAll('.site-header a[data-route]:not(.brand)')) {
     const linkPath = link.pathname.replace(/\/+$/, '') || '/';
@@ -589,6 +613,8 @@ function selectStep(tab) {
   panel.querySelector('code').textContent = tab.dataset.command;
 }
 
+await renderPage();
+
 document.addEventListener('click', event => {
   if (event.target.closest('a[href="#downloads"]')) selectDownloads();
   const link = event.target.closest('a[data-route]');
@@ -650,7 +676,7 @@ document.addEventListener('change', event => {
   } else if (control.name === 'task') {
     document.querySelector('#catalog-task').value = control.value;
   } else if (control.name === 'view') {
-    const sizes = portraitSizes(control.value === 'list');
+    const sizes = renderer.portraitSizes(control.value === 'list');
     for (const source of document.querySelectorAll('.catalog-thumb source[sizes]')) source.sizes = sizes;
   } else {
     return;
@@ -668,5 +694,3 @@ window.addEventListener('hashchange', () => {
 window.addEventListener('popstate', () => {
   if (location.pathname + location.search !== renderedLocation) renderPage({ moveFocus: true });
 });
-
-renderPage();

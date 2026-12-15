@@ -48,8 +48,8 @@ import imageio_ffmpeg
 import nibabel as nib
 import numpy as np
 from PIL import Image
-from spin_poster import save_spin_poster
 from scipy import ndimage
+from spin_poster import save_spin_poster
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / 'site/assets/hero'

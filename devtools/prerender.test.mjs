@@ -6,8 +6,8 @@ import test from 'node:test';
 import { catalogJson, llmsFullText, llmsText, markdownUrl, modelMarkdown, prerender, robots, sitemap } from './prerender.mjs';
 import { bibtex, catalog, matchesModel, route, routes, siteUrl } from '../site/render.js';
 import {
-  claudeConnectCommand, codexConnectCommand, jsonConnectConfig, medmlxInstallCommand, medmlxRunCommand,
-  medmlxSetupCommand, releases, sampleCtCommand, uvInstallCommand,
+  claudeConnectCommand, codexConnectCommand, jsonConnectConfig, medmlxInstallCommand,
+  medmlxSetupCommand, releases, sampleCtCommand, sampleCtRunCommand, uvInstallCommand,
 } from '../site/releases.js';
 import { modelCards } from '../site/model-cards.js';
 import { runCommand, runExamples } from '../site/models.js';
@@ -27,7 +27,8 @@ test('every route prerenders with its own title, description, canonical URL and 
     assert.equal(tag(html, /<meta property="og:url" content="([^"]*)">/), `${siteUrl}${path}`);
     assert.ok(tag(html, /<meta name="description" content="([^"]{40,160})">/), `description length on ${path}`);
     assert.equal(tag(html, /<meta name="robots" content="([^"]*)">/), 'index, follow');
-    assert.equal(tag(html, /<main id="main" tabindex="-1" data-path="([^"]+)">\s*<(section|div) /), path.replace(/\/$/, '') || '/');
+    assert.equal(tag(html, /<main id="main" tabindex="-1" data-path="([^"]+)">/), path.replace(/\/+$/, '') || '/');
+    assert.match(html, /<main id="main" tabindex="-1" data-path="[^"]+">\s*<(section|div) /, `main content on ${path}`);
     const data = tag(html, /<script type="application\/ld\+json" id="structured-data">([^<]*)<\/script>/);
     assert.equal(JSON.parse(data)['@context'], 'https://schema.org');
   }
@@ -57,7 +58,7 @@ test('the catalog pairs each gallery caption with its list description in displa
     assert.ok(tag(row, /class="list-description">([^<]+)<\/p>/)?.trim(), row);
   }
   assert.deepEqual(rows.slice(0, 8).map(([, row]) => tag(row, /<h3><a [^>]+>([^<]+)<\/a>/)), [
-    'TotalSegmentator', 'SIAM', 'MuscleMap', 'MLX-Segment-CT', 'SegResNet', 'UNesT', 'SwinUNETR', 'nnU-Net',
+    'SynthSeg', 'TotalSegmentator', 'SIAM', 'MuscleMap', 'SegResNet', 'UNesT', 'MLX-Segment-CT', 'SwinUNETR',
   ]);
 });
 
@@ -88,7 +89,7 @@ test('the task gallery links every scan to its catalog filter', () => {
     const link = `href="/models/?task=${encodeURIComponent(task)}"`;
     const card = home.split(link)[1]?.split('</a>')[0];
     assert.ok(card?.includes(`<h3>${task}</h3>`), task);
-    assert.match(card, /class="task-image"/);
+    assert.match(card, /<img class="task-image" src="\/assets\/hero\/.+\.webp"/);
   }
 });
 
@@ -157,7 +158,12 @@ test('every runtime card exposes its reviewed source, limits and resource eviden
     assert.ok(body.includes(item.source), item.distribution);
     const card = modelCards[item.slug];
     assert.equal(card.version, item.version);
-    if (card.limitations.length) assert.match(body, /Before you run/);
+    if (card.limitations.length) {
+      assert.match(body, /Before you run[\s\S]+id="run-terminal"/, item.slug);
+    }
+    if (card.measurements.some(fact => fact.table)) {
+      assert.match(body, /href="#downloads"[\s\S]+id="run-terminal"[\s\S]+id="downloads"/, item.slug);
+    }
     assert.match(body, /License and terms/);
     for (const weight of card.weights) assert.ok(body.includes(weight.url));
     for (const row of card.measurements.flatMap(fact => fact.table ?? [])) assert.ok(body.includes(row.peak), `${item.slug} ${row.model}`);
@@ -249,7 +255,7 @@ test('the setup guide preserves every reviewed shell command and client configur
     .map(([, id, content]) => [id, text(content)]));
   for (const [id, expected] of [
     ['uv-install-command', uvInstallCommand], ['medmlx-install-command', medmlxInstallCommand],
-    ['sample-ct-command', sampleCtCommand], ['medmlx-run-command', medmlxRunCommand],
+    ['sample-ct-command', sampleCtCommand], ['medmlx-run-command', sampleCtRunCommand],
     ['medmlx-setup-command', medmlxSetupCommand], ['claude-connect-command', claudeConnectCommand],
     ['codex-connect-command', codexConnectCommand], ['json-connect-config', jsonConnectConfig],
   ]) {
@@ -271,6 +277,8 @@ test('all MCP guide navigation links have a destination on the page', () => {
   const html = prerender(shell, '/mcp/');
   const sections = tag(html, /<details class="mcp-sections"[^>]*>([\s\S]*?)<\/details>/);
   assert.ok(sections.includes('On this page'));
+  assert.match(sections, /href="#connect"[\s\S]+href="#run"[\s\S]+href="#tools"/);
+  assert.match(html, /id="connect"[\s\S]+id="run"[\s\S]+id="tools"/);
   const links = [...html.matchAll(/href="#([^"]+)"/g)];
   assert.ok(links.length);
   for (const [, id] of links) assert.ok(html.includes(`id="${id}"`), id);
@@ -301,6 +309,7 @@ test('related previews link distinct models from the same task and use their own
 test('About links the SIAM image and keeps the full citation available for copying', () => {
   const body = prerender(shell, '/about/');
   assert.match(body, /href="\/models\/siam\/" data-route>\s*<img src="\/assets\/hero\/siam-spin-poster.webp"/);
+  assert.match(body, /class="lab-credit"[\s\S]+id="article-title"/);
   assert.match(body, /data-copy="article-bibtex">Copy BibTeX/);
   assert.equal(tag(body, /<pre id="article-bibtex">([\s\S]+?)<\/pre>/), bibtex);
 });

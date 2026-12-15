@@ -3,9 +3,9 @@
 import { additionalRuntimes, runCommand, runExamples } from './models.js';
 import { modelCards } from './model-cards.js';
 import {
-  medmlxInstallCommand, medmlxProjectCommand, medmlxRunCommand, medmlxServeCommand, medmlxSetupCommand,
+  medmlxInstallCommand, medmlxProjectCommand, medmlxServeCommand, medmlxSetupCommand,
   macosVersion, platformRequirement, pythonVersion, releases, uvInstallCommand,
-  claudeConnectCommand, codexConnectCommand, jsonConnectConfig, sampleCtCommand,
+  claudeConnectCommand, codexConnectCommand, jsonConnectConfig, sampleCtCommand, sampleCtPath, sampleCtRunCommand,
 } from './releases.js';
 import { mcpCalls, mcpCommands, mcpGuideSource, mcpTools, medmlxDoc } from './mcp.js';
 import { cliCommands, cliExamples, pythonExamples, pythonFunctions, readmeSource, setupSource } from './developer.js';
@@ -130,8 +130,6 @@ function runtimeCard(item) {
         ${specList([...card.rows.map(([label, fact]) => [label, cardText(fact.text)]), ['Runs on', platformRequirement]])}
       </section>
       <section class="detail-section">
-        ${card.limitations.length ? html`<h2>Before you run</h2>
-          ${card.limitations.map(fact => html`<p>${cardText(fact.text)}</p>`)}` : ''}
         ${item.upstream ? html`<h2>Cite the original work</h2>
           <p>${item.upstream.citation} <a href="${item.upstream.paper}">Paper</a> · <a href="${item.upstream.repository}">Original repository</a></p>` : ''}
         <h2>License and terms</h2>
@@ -274,7 +272,7 @@ function installAll(id) {
     </div>`;
 }
 
-// Keep recognizable entry points first in both the homepage and catalog.
+// The setup guide features a short list across several tasks.
 const featuredNames = ['TotalSegmentator', 'Radiomics', 'SIAM', 'MLX-Reason-CT'];
 export const catalog = additionalRuntimes.map(item => {
   const { repository, version } = releases[item.distribution];
@@ -296,8 +294,6 @@ export const tasks = [...new Set(catalog.map(item => item.task))].sort((a, b) =>
   return rank(a) - rank(b) || a.localeCompare(b);
 });
 
-// Task cards that loop a saved model run; each has <name>.mp4, <name>-poster.webp and <name>-run.json.
-const taskLoops = { Segmentation: 'abdomen-scroll', Detection: 'nodule-scroll', Generation: 'generation-grid', 'Vision-language': 'vision-attention', 'Quantitative imaging': 'radiomics-features', 'Feature extraction': 'feature-scroll' };
 // Model pages lead with saved outputs or panels from their documentation.
 // Sources are on the credits page.
 export const modelMedia = {
@@ -359,7 +355,8 @@ export const modelMedia = {
   'synthseg-mlx': {
     gallery: 'Brain regions on MRI',
     previewTask: 'Brain segmentation on MRI',
-    image: 'featured-brain', caption: 'Brain regions on synthetic T1 MRI', square: true,
+    image: 'synthseg-cortex', caption: 'Cortical regions on T1 MRI',
+    slice: 'featured-brain', sliceCaption: 'Brain regions on synthetic T1 MRI',
   },
   'flexray-mlx': {
     gallery: 'Chest X-rays',
@@ -434,6 +431,22 @@ export const modelMedia = {
 function pageMedia({ slug, name }) {
   const media = modelMedia[slug];
   if (!media) return '';
+  if (media.slice) {
+    return html`<figure class="page-media">
+      <div data-still-view="surface">
+        <img class="page-media-visual" src="/assets/hero/${media.image}.webp" width="1499" height="1357" alt="${media.caption}">
+      </div>
+      <div data-still-view="slice" hidden>
+        <img class="page-media-visual" src="/assets/hero/${media.slice}.webp" width="960" height="720" alt="${media.sliceCaption}" loading="lazy">
+      </div>
+      <figcaption>
+        <span class="view-switch" role="group" aria-label="View">
+          <button type="button" data-view="surface" aria-pressed="true">3D</button>
+          <button type="button" data-view="slice" aria-pressed="false">MRI slice</button>
+        </span>
+      </figcaption>
+    </figure>`;
+  }
   if (media.answer) {
     return html`<figure class="page-media model-answer">
       <img src="/assets/hero/${media.image}.webp" alt="${media.alt}" width="844" height="966" decoding="async">
@@ -527,41 +540,33 @@ function pageMedia({ slug, name }) {
         <video muted loop playsinline preload="metadata" width="800" height="520"
           poster="/assets/hero/${media.loop}-poster.webp" data-src="/assets/hero/${media.loop}.mp4"></video>
       </div>` : html`
-      <img class="page-media-visual${media.square ? ' square' : ''}" src="/assets/hero/${media.image}.webp" alt="${media.alt ?? media.caption}" width="960" height="720" decoding="async">`}
+      <img class="page-media-visual" src="/assets/hero/${media.image}.webp" alt="${media.alt ?? media.caption}" width="960" height="720" decoding="async">`}
     ${media.loop ? html`<figcaption>Drag to scrub</figcaption>` : ''}
   </figure>`;
 }
 
-// One plain line per task for the homepage cards.
-const taskSummaries = {
-  Segmentation: 'Outline organs, bones and tumors.',
-  Detection: 'Find lung nodules in chest CT.',
-  Generation: 'Create synthetic CT, MRI and PET scans.',
-  'Vision-language': 'Ask questions about scans and get written answers.',
-  'Quantitative imaging': 'Measure brightness, texture and shape inside a region.',
-  'Feature extraction': 'Turn images into numbers for research.',
-};
+// The homepage pairs each task with a still from an existing model example.
+const homeTasks = [
+  ['Segmentation', 'abdomen-scroll-poster', 'Outline organs, bones and tumors.'],
+  ['Vision-language', 'catalog-med-vlm-mlx', 'Ask questions about scans and get written answers.'],
+  ['Feature extraction', 'merlin-features-poster', 'Turn images into numbers for research.'],
+  ['Detection', 'nodule-scroll-poster', 'Find lung nodules in chest CT.'],
+  ['Generation', 'generation-grid-poster', 'Create synthetic CT, MRI and PET scans.'],
+  ['Quantitative imaging', 'radiomics-features-poster', 'Measure brightness, texture and shape inside a region.'],
+];
 
 /** Render links to catalog groups, each with a plain summary of the task. */
 function taskCards() {
   return html`<ul class="task-grid">
-    ${tasks.map(task => {
-      const summary = taskSummaries[task];
-      if (!summary) throw new Error(`No homepage summary for task: ${task}`);
-      const loop = taskLoops[task];
-      return html`<li class="task-item"><a class="task-card" href="/models/?task=${encodeURIComponent(task)}" data-route>
-        ${loop ? html`
-          <video class="task-image" muted loop playsinline preload="none" width="800" height="520" aria-hidden="true"
-            data-poster="/assets/hero/${loop}-poster.webp" data-src="/assets/hero/${loop}.mp4"></video>
-          <noscript><img class="task-image" src="/assets/hero/${loop}-poster.webp" width="800" height="520" alt="" loading="lazy"></noscript>` : html`
-          <img class="task-image" src="/assets/hero/total-ct.webp" width="640" height="420" alt="" loading="lazy" decoding="async">`}
+    ${homeTasks.map(([task, image, summary]) => html`
+      <li class="task-item"><a class="task-card" href="/models/?task=${encodeURIComponent(task)}" data-route>
+        <img class="task-image" src="/assets/hero/${image}.webp" width="800" height="520" alt="" loading="lazy" decoding="async">
         <h3>${task}</h3>
         <p>${summary}</p>
         <span class="task-link" aria-hidden="true">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
         </span>
-      </a></li>`;
-    })}
+      </a></li>`)}
   </ul>`;
 }
 
@@ -582,11 +587,33 @@ function tabbedTerminal(id, label, steps) {
     </div>`;
 }
 
+// Keep the opening gallery rows in the same order as the homepage stills.
+const heroViews = [
+  ['synthseg-mlx', 'cortex', 1499, 1357, '3D view of cortical regions from T1 MRI'],
+  ['totalsegmentator-mlx', 'torso', 1920, 1440, 'Rib cage, heart and abdominal organs in 3D from CT'],
+  ['siam', 'head', 1920, 1440, '3D cutaway of brain structures on T1 MRI'],
+  ['musclemap-mlx', 'torso', 1920, 1440, 'Back and hip muscles in 3D from CT'],
+  ['segresnet-mlx', 'kidney', 1440, 1080, 'Left kidney and vessels in 3D from three-phase CT'],
+];
+const galleryOrder = [...heroViews.map(([slug]) => slug), 'unest-mlx'];
+const galleryRank = item => {
+  const index = galleryOrder.indexOf(item.slug);
+  return index < 0 ? galleryOrder.length : index;
+};
+
 // Pages
 
 /** Render the landing page and its task links. */
 function homePage() {
-  const pair = ['totalsegmentator-mlx', 'musclemap-mlx'].map(slug => catalog.find(item => item.slug === slug));
+  const views = heroViews.map(([slug, view, width, height, description]) => {
+    const model = catalog.find(item => item.slug === slug);
+    const { image, spin } = modelMedia[slug];
+    const still = image ?? `${spin}-poster`;
+    return html`<a class="hero-${view}" href="${model.href}" data-route>
+      <img src="/assets/hero/${still}.webp" width="${width}" height="${height}" fetchpriority="high"
+        alt="${model.name} — ${description}">
+    </a>`;
+  });
   return html`
     <section class="hero" aria-labelledby="hero-title">
       <div class="container hero-layout">
@@ -600,15 +627,10 @@ function homePage() {
           </div>
           <div class="install-all">${commandLine('hero-install', medmlxInstallCommand, 'MedMLX install command')}</div>
         </div>
-        <figure class="hero-media">
-          <div class="hero-frame" aria-hidden="true">
-            <video class="hero-video" muted loop playsinline preload="none" width="960" height="720"
-              data-src="/assets/hero/paired-spin.mp4" data-phone-src="/assets/hero/outputs.mp4" tabindex="-1"></video>
-          </div>
-          <figcaption>
-            ${pair.map(item => html`<a href="${item.href}" data-route>${item.name}</a>`)}
-          </figcaption>
-        </figure>
+        <div class="hero-media">
+          <template id="hero-views">${views}</template>
+          <noscript>${views[0]}</noscript>
+        </div>
       </div>
     </section>
 
@@ -731,7 +753,7 @@ function modelsPage(search = '') {
         ${tasks.map((task, index) => html`<section class="catalog-group" data-task="${task}">
           <h2><span class="catalog-task-name">${task}${index === 0 && picker}</span><span class="catalog-count"></span></h2>
           <ul class="catalog-list">
-            ${catalog.filter(item => item.task === task).map(item => html`
+            ${catalog.filter(item => item.task === task).sort((a, b) => galleryRank(a) - galleryRank(b)).map(item => html`
               <li class="catalog-item" data-package="${item.distribution}" data-search="${searchIndex(item)}">
                 ${modelMedia[item.slug] ? html`<a class="catalog-thumb${modelMedia[item.slug].portrait ? ' portrait' : ''}" href="${item.href}" ${item.internal ? html`data-route` : ''} tabindex="-1" aria-hidden="true">
                   ${catalogThumbnail(item.slug, modelMedia[item.slug].portrait, list)}
@@ -869,6 +891,7 @@ function gettingStartedPage() {
     <section class="container page-head guide-head setup-head">
       <h1>Get started</h1>
       <p class="lead">macOS ${macosVersion}+ on Apple Silicon</p>
+      <a class="choose-link" href="#choose-model">Choose a model <span aria-hidden="true">↓</span></a>
     </section>
 
     <div class="container page-body">
@@ -886,12 +909,12 @@ function gettingStartedPage() {
       </ol>
       <section class="detail-section setup-run" id="connect-agent" tabindex="-1">
         <h2>Run a model</h2>
+        <p>Download a small sample abdominal CT to <code>${sampleCtPath}</code> in your MedMLX work folder.</p>
+        ${terminal('sample-ct-command', 'Sample CT', sampleCtCommand)}
         ${runModes}
         <div id="run-terminal">
-          <p>No scan yet? This downloads a small sample abdominal CT from the TotalSegmentator repository into a work folder:</p>
-          ${terminal('sample-ct-command', 'Sample CT', sampleCtCommand)}
           <p>From that folder, <code>describe</code> lists the arguments a model takes, <code>check</code> checks a run without downloading anything, and <code>run</code> downloads the weights the first time, then runs it:</p>
-          ${terminal('medmlx-run-command', 'Run', medmlxRunCommand)}
+          ${terminal('medmlx-run-command', 'Run', sampleCtRunCommand)}
           <p>To download weights ahead of time for offline use:</p>
           ${terminal('medmlx-setup-command', 'Download weights', medmlxSetupCommand)}
           <p class="link-row"><a href="/cli/" data-route>Command line</a><a href="/python/" data-route>Python API</a></p>
@@ -904,13 +927,13 @@ function gettingStartedPage() {
           ${commandLine('codex-connect-command', codexConnectCommand, 'Codex command')}
           <p>Claude Desktop, Cursor and other clients take JSON. <code>uv tool dir --bin</code> prints the folder that holds <code>medmlx</code>:</p>
           ${terminal('json-connect-config', 'Other clients', jsonConnectConfig, 'client configuration')}
-          <p>Then ask your agent something like <em>“List the MedMLX models, then segment ct.nii.gz in my work folder with TotalSegmentator.”</em></p>
+          <p>Then ask your agent something like <em>“List the MedMLX models, then segment ${sampleCtPath} in my work folder with TotalSegmentator.”</em></p>
           <p class="link-row"><a href="/mcp/" data-route>MCP guide</a></p>
         </div>
       </section>
 
       <section class="detail-section guide-single">
-        <h2>Choose a model</h2>
+        <h2 id="choose-model">Choose a model</h2>
         <p>Each model card explains its inputs, outputs, downloads and practical requirements.</p>
         <ul class="guide-models">
           ${catalog.filter(item => featuredNames.includes(item.name)).map(item => html`
@@ -930,7 +953,7 @@ function inlineCode(text) {
 function mcpPage() {
   const totalSegmentator = catalog.find(item => item.slug === 'totalsegmentator-mlx');
   const sections = [
-    ['connect', 'Connect a client'], ['tools', 'Tools'], ['run', 'Run a model'],
+    ['connect', 'Connect a client'], ['run', 'Run a model'], ['tools', 'Tools'],
     ['jobs', 'Readiness and jobs'], ['source', 'Install from source'], ['files', 'Files and permissions'],
   ];
   const example = tabbedTerminal('mcp-example', 'TotalSegmentator example', mcpCalls.map(([tool, json]) => [tool.replace(/_/g, '-'), tool, json]));
@@ -993,16 +1016,6 @@ function mcpPage() {
           <p>When the client disconnects, its running jobs stop. Installing MedMLX doesn't add it to your client. You register it in the client's settings.</p>
         </section>
 
-        <section class="guide-section" id="tools" aria-labelledby="tools-title">
-          <h2 id="tools-title">Tools</h2>
-          <p>Your client may show these tools to you, or let the agent call them for you.</p>
-          <ul class="tool-grid">
-            ${mcpTools.map(([tool, args, purpose]) => html`
-              <li><code class="tool-name">${tool}</code><span class="tool-args">${args === 'None' ? 'No arguments' : inlineCode(args)}</span><p>${inlineCode(purpose)}</p></li>`)}
-          </ul>
-          <p>If a model is missing, check that its family is installed and look at <code>discovery_errors</code>. If a run is blocked, check <code>runtime_info</code>, the reason and hint from <code>check_run</code>, and the job's error and log. <code>list_checkpoints</code> shows where checkpoints come from. It doesn't mean they're installed or tested.</p>
-        </section>
-
         <section class="guide-section" id="run" aria-labelledby="run-title">
           <h2 id="run-title">Run a model</h2>
           <p>A run usually goes like this:</p>
@@ -1017,6 +1030,16 @@ function mcpPage() {
           ${example}
           <p>Call <code>get_job</code> again while the state is <code>running</code>. A short job may already be done the first time you check. TotalSegmentator writes <code>mask.nii.gz</code> to the output folder and doesn't overwrite an existing mask by default. When the run succeeds, the job result lists the output files.</p>
           <p>To try a full MCP session without model weights, follow the <a href="${medmlxDoc('mcp-smoke.md')}">FDG smoke walkthrough</a>. It creates its own test inputs.</p>
+        </section>
+
+        <section class="guide-section" id="tools" aria-labelledby="tools-title">
+          <h2 id="tools-title">Tools</h2>
+          <p>Your client may show these tools to you, or let the agent call them for you.</p>
+          <ul class="tool-grid">
+            ${mcpTools.map(([tool, args, purpose]) => html`
+              <li><code class="tool-name">${tool}</code><span class="tool-args">${args === 'None' ? 'No arguments' : inlineCode(args)}</span><p>${inlineCode(purpose)}</p></li>`)}
+          </ul>
+          <p>If a model is missing, check that its family is installed and look at <code>discovery_errors</code>. If a run is blocked, check <code>runtime_info</code>, the reason and hint from <code>check_run</code>, and the job's error and log. <code>list_checkpoints</code> shows where checkpoints come from. It doesn't mean they're installed or tested.</p>
         </section>
 
         <section class="guide-section" id="jobs" aria-labelledby="jobs-title">
@@ -1165,6 +1188,8 @@ function aboutPage() {
       <div>
         <h1>About MedMLX</h1>
         <p class="lead">MedMLX runs published medical imaging models on Apple Silicon. <span>Inference uses MLX without PyTorch or CUDA.</span></p>
+        <p class="lab-credit">Maintained by <a href="https://josephsandoval.org/">Joseph Sandoval</a> (<a href="https://github.com/sandovaljoseph">GitHub</a>) and <a href="https://alfredo-sandoval.com/">Alfredo Sandoval Jr.</a> (<a href="https://github.com/Alfredo-Sandoval">GitHub</a>)
+          in the <a href="${labUrl}">AI-IR lab</a> at the University of Texas Medical Branch.</p>
         <div class="actions">
           <a class="button" href="${articleUrl}">Read the article</a>
           <a class="hero-guide" href="https://github.com/MedMLX">Source on GitHub <span aria-hidden="true">›</span></a>
@@ -1198,13 +1223,6 @@ function aboutPage() {
           <p>Sources and licenses for the homepage images and videos are on the <a href="/assets/hero/credits.html">image credits</a> page.</p>
         </section>
       </div>
-      <section class="detail-section lab-credit" aria-label="Maintainers">
-        <a class="lab-logo" href="${labUrl}" tabindex="-1" aria-hidden="true">
-          <img src="/assets/lab/ai-ir-logo.svg" alt="" width="252" height="112">
-        </a>
-        <p>Maintained by <a href="https://josephsandoval.org/">Joseph Sandoval</a> (<a href="https://github.com/sandovaljoseph">GitHub</a>) and <a href="https://alfredo-sandoval.com/">Alfredo Sandoval Jr.</a> (<a href="https://github.com/Alfredo-Sandoval">GitHub</a>)
-          in the <a href="${labUrl}">AI-IR lab</a> at the University of Texas Medical Branch.</p>
-      </section>
     </div>`;
 }
 
@@ -1226,11 +1244,13 @@ function shellLines(command) {
   });
 }
 
+const radiomicsMaskNote = html`<p>Use an image and mask on the same grid. This example uses a binary mask with the target labeled 1. For a multi-label mask, look up the target label in the segmentation’s label map and use that number instead.</p>`;
+
 /** Each Radiomics action can be copied independently after the one-time install. */
 function radiomicsSteps(run) {
   const [install, describe, measure] = runCommand(run).split('\n');
   return html`
-    <p>Use an image and a label mask on the same grid. Radiomics needs no model weights.</p>
+    ${radiomicsMaskNote}
     <h3>Install once</h3>
     ${commandLine('model-install-command', install, 'Radiomics install command')}
     <h3>Inspect the arguments</h3>
@@ -1240,6 +1260,16 @@ function radiomicsSteps(run) {
     <p class="measurement-output"><span>Output</span> Region measurements in JSON and CSV</p>`;
 }
 
+/** Place the reviewed constraints before either run method. */
+function runRequirements({ limitations, measurements }) {
+  const downloads = measurements.some(fact => fact.table);
+  if (!limitations.length && !downloads) return '';
+  return html`<div class="run-requirements">
+    ${limitations.length ? html`<p><strong>Before you run</strong> ${cardText(limitations.map(fact => fact.text).join(' '))}</p>` : ''}
+    ${downloads ? html`<a href="#downloads">Downloads and memory <span aria-hidden="true">↓</span></a>` : ''}
+  </div>`;
+}
+
 /** Keep both methods available in the static page, with Terminal selected first. */
 function runSection(item) {
   const run = runExamples[item.slug];
@@ -1247,6 +1277,7 @@ function runSection(item) {
   return html`
     <section class="detail-section run-it${radiomics ? ' run-steps' : ''}" id="run-it">
       <h2>Run it</h2>
+      ${runRequirements(modelCards[item.slug])}
       ${runModes}
       <div id="run-terminal">
         ${radiomics ? radiomicsSteps(run) : html`
@@ -1256,6 +1287,7 @@ function runSection(item) {
       </div>
       <div id="run-agent">
         <p><a href="/get-started/#connect-agent" data-route>Connect your agent</a>, then send this prompt.</p>
+        ${radiomics ? radiomicsMaskNote : ''}
         ${commandLine('agent-prompt', run.prompt, 'agent prompt', 'prompt')}
       </div>
     </section>`;
@@ -1322,7 +1354,10 @@ function runtimePage(item) {
           ${weights.length ? html`<a class="button secondary" href="${weightLink}">Weights</a>` : ''}
         </div>
         ${version}
-        ${media && !media.answer ? html`<p class="image-source"><a href="/assets/hero/credits.html">${source ? `${source} · ` : ''}Image credits</a></p>` : ''}
+        ${media?.slice ? html`<p class="image-source">
+          <a data-still-view="surface" href="/assets/hero/credits.html#synthseg">${media.caption} · Image credits</a>
+          <a data-still-view="slice" href="/assets/hero/credits.html#synthseg" hidden>${media.sliceCaption} · Image credits</a>
+        </p>` : media && !media.answer ? html`<p class="image-source"><a href="/assets/hero/credits.html">${source ? `${source} · ` : ''}Image credits</a></p>` : ''}
       </div>
       ${pageMedia(item)}
     </section>

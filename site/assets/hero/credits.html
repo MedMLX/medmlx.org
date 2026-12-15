@@ -149,19 +149,20 @@
         <details>
           <summary>
             <img src="/assets/hero/catalog-med-vlm-mlx-compact.webp" alt="" loading="lazy" decoding="async">
-            <span><strong>MedGemma</strong><small>Wikimedia Commons</small></span>
+            <span><strong>MedGemma and the Vision-language card</strong><small>Wikimedia Commons</small></span>
           </summary>
           <div class="prose">
             <p>Mikael Häggström’s <a href="https://commons.wikimedia.org/wiki/File:Normal_posteroanterior_(PA)_chest_radiograph_(X-ray).jpg">normal posteroanterior chest radiograph</a> (Wikimedia Commons, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>) appears with an excerpt from the description MedGemma 1.5 4B generated in med-vlm-mlx.</p>
           </div>
         </details>
-        <details>
+        <details id="synthseg">
           <summary>
             <img src="/assets/hero/catalog-synthseg-mlx-compact.webp" alt="" loading="lazy" decoding="async">
-            <span><strong>Brain MRI</strong><small>Synthetic T1 MRI</small></span>
+            <span><strong>SynthSeg</strong><small>OpenNeuro ds000001 and synthetic T1 MRI</small></span>
           </summary>
           <div class="prose">
-            <p>mlx-generate-ctmr generated the synthetic T1 image with the MR-Brain configuration of NVIDIA NV-Generate. The SynthSeg parcellations are of that image.</p>
+            <p>The homepage, catalog and 3D view show SynthSeg cortical regions on the T1 MRI of subject sub-01 from <a href="https://openneuro.org/datasets/ds000001">OpenNeuro ds000001</a> (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>). The surfaces are smoothed for display. Corresponding regions in the two hemispheres share a color.</p>
+            <p>The MRI slice view shows SynthSeg labels on a synthetic T1 slice that mlx-generate-ctmr generated with the MR-Brain configuration of NVIDIA NV-Generate.</p>
           </div>
         </details>
         <details id="chest">
@@ -190,7 +191,7 @@
             <span><strong>Radiomics image</strong><small>AMOS22</small></span>
           </summary>
           <div class="prose">
-            <p>The film’s radiomics panel is a local entropy map that mlxradiomics 0.1.0.dev5 computed through MedMLX on the Apple Silicon GPU. Its input is an AMOS22 axial CT slice (amos_0008, slice 80) and the SwinUNETR liver prediction. The ROI is the largest of the prediction’s three connected components; the other two were excluded before extraction. The <a href="/assets/hero/radiomics-run.json">run record</a> lists the selection, inputs, extraction settings and display mapping.</p>
+            <p>The radiomics panel is a local entropy map that mlxradiomics 0.1.0.dev5 computed through MedMLX on the Apple Silicon GPU. Its input is an AMOS22 axial CT slice (amos_0008, slice 80) and the SwinUNETR liver prediction. The ROI is the largest of the prediction’s three connected components; the other two were excluded before extraction. The <a href="/assets/hero/radiomics-run.json">run record</a> lists the selection, inputs, extraction settings and display mapping.</p>
             <p>The map uses 10-HU bins and an 11 × 11 in-plane neighborhood. Color shows entropy in bits, scaled to the ROI’s 2nd–98th percentiles. The map is not smoothed. It is a single-slice demonstration with no clinical interpretation.</p>
           </div>
         </details>
@@ -200,7 +201,7 @@
             <span><strong>MedSAM2</strong><small>LUNA16</small></span>
           </summary>
           <div class="prose">
-            <p>The MedSAM2 image on the homepage shows one LUNA16 subset0 chest CT (series 1.3.6.1.4.1.14519.5.2.1.6279.6001.511347030803753100045216493273), under the <a href="#chest">LUNA16 and LIDC-IDRI terms</a>. medsam2-mlx 0.2.8 was given one box around the 25 mm LUNA16 annotated nodule and propagated it through the volume; the image shows the prompted slice with the predicted mask and the box. The mask has not been reviewed and is not a clinical result. The <a href="/assets/hero/medsam-slice-run.json">run record</a> lists the prompt and settings.</p>
+            <p>The MedSAM2 image shows one LUNA16 subset0 chest CT (series 1.3.6.1.4.1.14519.5.2.1.6279.6001.511347030803753100045216493273), under the <a href="#chest">LUNA16 and LIDC-IDRI terms</a>. medsam2-mlx 0.2.8 was given one box around the 25 mm LUNA16 annotated nodule and propagated it through the volume; the image shows the prompted slice with the predicted mask and the box. The mask has not been reviewed and is not a clinical result. The <a href="/assets/hero/medsam-slice-run.json">run record</a> lists the prompt and settings.</p>
             <p>The MedSAM2 page shows a fixed lung crop across all 11 slices with a predicted mask. The <a href="/assets/hero/medsam2-slices-run.json">run record</a> lists them.</p>
           </div>
         </details>
@@ -210,7 +211,7 @@
             <span><strong>Segmentation card</strong><small>HCC-TACE-Seg</small></span>
           </summary>
           <div class="prose">
-            <p>The Segmentation card scrolls through 35 axial slices of case HCC_063 from the HCC-TACE-Seg collection: Moawad, A. W., Fuentes, D., Morshid, A., Khalaf, A. M., Elmohr, M. M., Abusaif, A., Hazle, J. D., Kaseb, A. O., Hassan, M., Mahvash, A., Szklaruk, J., Qayyom, A., &amp; Elsayes, K. (2021). <em>Multimodality annotated HCC cases with and without advanced imaging segmentation</em> [Data set]. The Cancer Imaging Archive. <a href="https://doi.org/10.7937/TCIA.5FNA-0924">doi:10.7937/TCIA.5FNA-0924</a>, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+            <p>The Segmentation card shows one of the 35 axial slices in the SwinUNETR video for case HCC_063 from the HCC-TACE-Seg collection: Moawad, A. W., Fuentes, D., Morshid, A., Khalaf, A. M., Elmohr, M. M., Abusaif, A., Hazle, J. D., Kaseb, A. O., Hassan, M., Mahvash, A., Szklaruk, J., Qayyom, A., &amp; Elsayes, K. (2021). <em>Multimodality annotated HCC cases with and without advanced imaging segmentation</em> [Data set]. The Cancer Imaging Archive. <a href="https://doi.org/10.7937/TCIA.5FNA-0924">doi:10.7937/TCIA.5FNA-0924</a>, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
             <p>The organ labels are SwinUNETR predictions from swin-unetr-mlx 0.2.5. The collection’s reference segmentations are not shown. The case has hepatocellular carcinoma. The labels have not been reviewed and are not a clinical result. The <a href="/assets/hero/abdomen-scroll-run.json">run record</a> lists the series, slice range and settings.</p>
           </div>
         </details>
@@ -220,7 +221,7 @@
             <span><strong>Detection card</strong><small>LUNA16</small></span>
           </summary>
           <div class="prose">
-            <p>The Detection card shows eight slices of a LUNA16 subset0 chest CT (series 1.3.6.1.4.1.14519.5.2.1.6279.6001.752756872840730509471096155114) with the top box that lung-nodule-mlx 0.2.5 predicted, reproduced exactly with 0.2.7 (score 0.999, center 4.7 mm from the annotated nodule center). The model’s only other box (score 0.03) lies outside the shown slices. The series is on the bundle’s fold-0 validation list, which is held out from training. It was chosen from three large-nodule subset0 cases as the one whose top box was closest to its annotation. The LUNA16 annotation is not drawn. The <a href="/assets/hero/nodule-scroll-run.json">run record</a> lists the detections and slices.</p>
+            <p>The Detection card shows the center slice of the predicted box. The RetinaNet video shows eight slices of a LUNA16 subset0 chest CT (series 1.3.6.1.4.1.14519.5.2.1.6279.6001.752756872840730509471096155114) with the top box that lung-nodule-mlx 0.2.5 predicted, reproduced exactly with 0.2.7 (score 0.999, center 4.7 mm from the annotated nodule center). The model’s only other box (score 0.03) lies outside the shown slices. The series is on the bundle’s fold-0 validation list, which is held out from training. It was chosen from three large-nodule subset0 cases as the one whose top box was closest to its annotation. The LUNA16 annotation is not drawn. The <a href="/assets/hero/nodule-scroll-run.json">run record</a> lists the detections and slices.</p>
           </div>
         </details>
         <details>
@@ -238,16 +239,25 @@
             <span><strong>Generation card</strong><small>Synthetic CT and MRI</small></span>
           </summary>
           <div class="prose">
-            <p>The Generation card shows synthetic images only: one CT volume and one brain MR volume that mlx-generate-ctmr 0.5.2.post2 generated from noise with NVIDIA NV-Generate weights, under the model terms in its weights repository. No patient image is used. The <a href="/assets/hero/generation-grid-run.json">run record</a> lists the settings, seeds and slice ranges.</p>
+            <p>The Generation card shows one slice each from the CT and brain MRI volumes that mlx-generate-ctmr 0.5.2.post2 generated from noise with NVIDIA NV-Generate weights, under the model terms in its weights repository. No patient image is used. The <a href="/assets/hero/generation-grid-run.json">run record</a> lists the settings, seeds and slice ranges.</p>
           </div>
         </details>
         <details>
           <summary>
             <img src="/assets/hero/vision-attention-poster.webp" alt="" loading="lazy" decoding="async">
-            <span><strong>Vision-language card</strong><small>LUNA16</small></span>
+            <span><strong>MLX-Reason-CT</strong><small>LUNA16</small></span>
           </summary>
           <div class="prose">
-            <p>The Vision-language card shows one LUNA16 subset0 chest CT (series 1.3.6.1.4.1.14519.5.2.1.6279.6001.511347030803753100045216493273), under the <a href="#chest">LUNA16 and LIDC-IDRI terms</a>, with an excerpt of the structured report that mlx-reason-ct 0.3.6 wrote for it. The heat shows the decoder attention of each token as it is written, averaged over the full-attention layers; it shows where the model weighted the scan, not why it wrote a word. The report and attention have not been reviewed and are not a clinical result. The <a href="/assets/hero/vision-attention-run.json">run record</a> lists the report, per-token attention peaks, and the annotated nodule's position.</p>
+            <p>The MLX-Reason-CT page shows one LUNA16 subset0 chest CT (series 1.3.6.1.4.1.14519.5.2.1.6279.6001.511347030803753100045216493273), under the <a href="#chest">LUNA16 and LIDC-IDRI terms</a>, with an excerpt of the structured report that mlx-reason-ct 0.3.6 wrote for it. The heat shows the decoder attention of each token as it is written, averaged over the full-attention layers; it shows where the model weighted the scan, not why it wrote a word. The report and attention have not been reviewed and are not a clinical result. The <a href="/assets/hero/vision-attention-run.json">run record</a> lists the report, per-token attention peaks, and the annotated nodule's position.</p>
+          </div>
+        </details>
+        <details data-models="Merlin merlin-mlx">
+          <summary>
+            <img src="/assets/hero/merlin-features-poster.webp" alt="" loading="lazy" decoding="async">
+            <span><strong>Merlin and the Feature extraction card</strong><small>TotalSegmentator</small></span>
+          </summary>
+          <div class="prose">
+            <p>Merlin feature channels 89 and 47 from <a href="https://doi.org/10.5281/zenodo.10047263">TotalSegmentator v2.0.1</a> CT s1366 by Jakob Wasserthal (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). The two views show maximum projections of the first feature grid over a 120 mm slab. Each channel has its own color scale.</p>
           </div>
         </details>
         <details data-models="Merlin merlin-mlx">
@@ -262,10 +272,10 @@
         <details>
           <summary>
             <img src="/assets/hero/feature-scroll-poster.webp" alt="" loading="lazy" decoding="async">
-            <span><strong>Feature extraction card</strong><small>LUNA16</small></span>
+            <span><strong>RadImageNet</strong><small>LUNA16</small></span>
           </summary>
           <div class="prose">
-            <p>The Feature extraction card scrolls down through 148 of the 152 axial slices of one LUNA16 subset0 chest CT (series 1.3.6.1.4.1.14519.5.2.1.6279.6001.905371958588660410240398317235), under the <a href="#chest">LUNA16 and LIDC-IDRI terms</a>. radimagenet-mlx 0.3.3 extracted RadImageNet ResNet50 features from each slice on the Apple Silicon GPU. The cursor marks the displayed slice. Each row shows one of the 96 most variable features out of 2,048. Brighter colors indicate higher values relative to that feature’s mean across the scan. The features carry no diagnostic labels. The <a href="/assets/hero/feature-scroll-run.json">run record</a> lists the inputs, settings and display mapping.</p>
+            <p>The RadImageNet page scrolls through 148 of the 152 axial slices of one LUNA16 subset0 chest CT (series 1.3.6.1.4.1.14519.5.2.1.6279.6001.905371958588660410240398317235), under the <a href="#chest">LUNA16 and LIDC-IDRI terms</a>. radimagenet-mlx 0.3.3 extracted RadImageNet ResNet50 features from each slice on the Apple Silicon GPU. The cursor marks the displayed slice. Each row shows one of the 96 most variable features out of 2,048. Brighter colors indicate higher values relative to that feature’s mean across the scan. The features carry no diagnostic labels. The <a href="/assets/hero/feature-scroll-run.json">run record</a> lists the inputs, settings and display mapping.</p>
           </div>
         </details>
       </div>
@@ -273,8 +283,8 @@
       <details class="credit-notes">
         <summary>How the images were made</summary>
         <div class="prose">
-          <p>The homepage film and model images are crops of figures from each package’s documentation at a release tag or pinned commit, listed in the <a href="/assets/hero/sources.json">source manifest</a>. The crops are placed on black, slightly desaturated and animated with slow camera movement and dissolves. Their predictions are unedited.</p>
-          <p>The radiomics image and the Segmentation, Detection and Quantitative imaging card videos were computed for this site, and each has a run record. In those videos the CT is windowed, cropped and resized, pixels outside the body are set to black, and model outputs are unedited.</p>
+          <p>The homepage shows a single 3D view from SynthSeg, TotalSegmentator, SIAM, MuscleMap or SegResNet. The <a href="/assets/hero/sources.json">source manifest</a> lists the documentation figures and crops used for the other panels.</p>
+          <p>The six task cards show stills from SwinUNETR, MedGemma, Merlin, RetinaNet, MLX-Generate-CTMR and Radiomics. The CT images use windowing, cropping and resizing for display.</p>
           <p>Source images, model weights and derived media retain their respective terms. The website’s Apache-2.0 code license does not relicense them. <a href="/">Return to MedMLX</a>.</p>
         </div>
       </details>

@@ -1,6 +1,34 @@
-# Homepage films
+# Homepage and model images
 
-## Desktop comparison
+## Homepage
+
+The homepage opens with the SynthSeg cortical surface and shows each still
+for five seconds. Reduced motion or data saving keeps the first image in place.
+The other views use the original [MuscleMap](#musclemap-views) and
+[TotalSegmentator](#totalsegmentator-turntable) posters from autoPET-III-Lite,
+the [SIAM](#siam-views) cutaway from OpenNeuro ds000001 and the
+[SegResNet](#kidney-and-abdominal-turntables) kidney from CPTAC-CCRCC.
+
+`synthseg-cortex.webp` uses the original 1499 × 1357 PNG embedded in the
+SynthSeg social preview SVG as `medical-image`. SynthSeg 0.3.4 parcellated
+the T1 MRI of sub-01 from [OpenNeuro ds000001](https://openneuro.org/datasets/ds000001)
+(CC0). The renderer colors each smoothed hemisphere by the nearest cortical
+parcel, using the same colors on both sides. The camera uses −60° azimuth,
+28° elevation and 10° roll. The SHA-256 of the source PNG (`parc-2.png`) is
+`bbbe0950ab28be6133862c587ae27b67e8fa87268e1dadfde3e4cb4fedfb9f9f`.
+
+Rebuild the four posters from the saved label maps and run records, and
+encode the social preview artwork losslessly from the repository root.
+
+```sh
+uv run docs/hero/render_musclemap_views.py spin --labels MUSCLE_LABELS.nii.gz --poster-only
+uv run docs/hero/render_totalseg_spin.py TOTAL_LABELS.nii.gz --poster-only
+uv run docs/hero/render_siam_views.py poster --labels SIAM_LABELS.nii.gz --run SIAM_RESULT.json
+uv run docs/hero/render_model_spins.py segresnet KIDNEY_LABELS.nii.gz KIDNEY_RESULT.json
+cwebp -lossless -m 6 parc-2.png -o site/assets/hero/synthseg-cortex.webp
+```
+
+## Paired CT comparison
 
 `paired-spin.mp4` shows TotalSegmentator and MuscleMap on autoPET-III-Lite
 case `fdg_0117d7f11f` ([image credits](credits.html)). The two cameras start
@@ -15,7 +43,7 @@ MuscleMap label maps for the 1.5 mm CT to rebuild the loop and poster.
 uv run docs/hero/render_paired_spin.py TOTAL_LABELS.nii.gz MUSCLE_LABELS.nii.gz
 ```
 
-## Phone film
+## Six-scene film
 
 `outputs.mp4` is a silent, 36-second H.264 loop at 1600 × 1000 and 60 fps.
 It is encoded with libx264, CRF 25, yuv420p, tagged BT.709, and faststart for
@@ -24,6 +52,17 @@ rebuilds both from `sources.json` and the panel WebPs. Most other WebP files
 are cropped documentation panels, also used for the model-page and task
 images. The exceptions are the computed radiomics image, the SIAM panel and
 the Vision-language crop, described below.
+
+After a scene or panel changes, run `uv run docs/hero/render_readme_hero.py`
+to rebuild the GitHub animation in `docs/homepage.webp`. It uses the same six
+scenes, the site wordmark and IBM Plex Sans. Add `--check` to compare the
+render with the saved animation without replacing it.
+
+The GitHub and Hugging Face gallery uses 12 catalog panels from this directory.
+Run `node docs/social/render_social_card.mjs "$CHROME" gallery ../medmlx/docs/gallery.jpg`
+from the website checkout. Use that JPEG for `showcase/medmlx.jpg` in the
+Hugging Face profile. Keep the panel names in the package’s third-party
+notices in sync with `docs/social/gallery.html`.
 
 `sources.json` records documentation source commits and crops, the computed
 radiomics asset, the cropped SIAM render, and the six three-panel scenes.
@@ -50,17 +89,16 @@ animation that returns to its starting position at the loop seam. The renderer
 removes figure headings, matches backgrounds and composites at twice the film's
 resolution before resampling.
 
-The browser starts the film only with the hero visible. It pauses when the
-hero leaves the viewport or the tab is hidden. The film has no controls.
-Reduced-motion and data-saving preferences use the poster without loading
-the video. Routing away disposes the observer, listeners, and media source.
+## Task cards and model videos
 
-## Task card loops
+The six homepage cards use stills. Segmentation, Detection, Generation and
+Quantitative imaging use the posters from `abdomen-scroll`, `nodule-scroll`,
+`generation-grid` and `radiomics-features`. Vision-language uses MedGemma’s
+`catalog-med-vlm-mlx.webp`. Feature extraction uses `merlin-features-poster.webp`.
 
-Six task cards loop real model output, computed from 2026-10-31 to 2026-12-09. Each has
-`<name>.mp4`, `<name>-poster.webp` (frame 0, shown for reduced motion and data
-saving; the nodule loop starts on its box-center slice), `<name>-run.json` (inputs, runtime, settings and display) and a renderer
-in `docs/hero/`. Raw outputs stay in `dist/<name>-demo/`.
+The following model page loops include an MP4, a WebP poster and a JSON run
+record with inputs, settings and display parameters. Renderers live in
+`docs/hero/`. Raw outputs stay in `dist/<name>-demo/`.
 
 - `abdomen-scroll`: swin-unetr-mlx 0.4.1 organ labels on HCC-TACE-Seg case
   HCC_063, 35 axial slices, soft-tissue window, in the slice stacks' anatomy
@@ -88,11 +126,11 @@ in `docs/hero/`. Raw outputs stay in `dist/<name>-demo/`.
   CT down the stack and back. Rebuild from the saved feature vectors and input
   slices with `uv run docs/hero/render_feature_scroll.py render`.
 
-
-The cards play these only while visible, pause off-screen or in a hidden tab,
-and each has its own pause button.
-
 ## Model page images
+
+SynthSeg opens with the [cortical surface](#homepage) and offers the synthetic
+T1 slice in `featured-brain.webp` as a second view. The catalog uses the
+cortical surface rendered through `uv run docs/hero/render_catalog_thumbs.py`.
 
 Merlin uses the rotating projections of channels 89 and 47 from the first
 feature grid of TotalSegmentator CT s1366 (Jakob Wasserthal, CC BY 4.0).
@@ -110,7 +148,7 @@ Most model pages with a single still use
 `featured-<card>.webp`: each subject centered at native resolution on a black 4:3 canvas at
 86% fill, so wide slices and 3D renders appear at a consistent size. Their
 sources are `liver.webp`; `medsam-slice.webp`, a medsam2-mlx 0.2.8 box-prompted
-mask on the LUNA16 CT used by the Vision-language card, recorded in
+mask on the LUNA16 CT used by MLX-Reason-CT, recorded in
 `medsam-slice-run.json`; `biomedparse-panel.webp`, the text-prompt panel of
 biomedparse-mlx v0.1.5 `docs/example-abdomen.png`, flipped vertically because
 that figure shows posterior at the top (the film's `prompt.webp` is flipped the

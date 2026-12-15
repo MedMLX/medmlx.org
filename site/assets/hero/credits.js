@@ -22,8 +22,9 @@ function filterCredits() {
 
 // A linked collection's terms may be collapsed or filtered out.
 function revealTerms() {
-  const entry = document.querySelector('.credit-list details:target');
-  if (!entry) return;
+  // On first load, the module can run before the browser assigns :target.
+  const entry = document.getElementById(location.hash.slice(1));
+  if (!entry?.matches('.credit-list details')) return;
   if (entry.hidden) {
     search.value = '';
     filterCredits();

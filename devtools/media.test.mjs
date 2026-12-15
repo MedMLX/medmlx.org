@@ -30,6 +30,7 @@ test('model views retry downloads, release clips on navigation and buffer stream
   const window = new EventTarget();
   window.scrollTo = () => {};
   const main = new Element();
+  main.dataset.path = '/models/lung-nodule-mlx';
   const menu = new Element();
   const label = new Element();
   menu.querySelector = () => label;
@@ -89,6 +90,15 @@ test('model views retry downloads, release clips on navigation and buffer stream
     requests[2].resolve(new Response('film'));
     await settle();
     assert.equal(video.attributes.get('src'), 'blob:test-1');
+    // Back before the renderer finishes loading keeps the prerendered view alive.
+    location.pathname = '/about/';
+    window.dispatchEvent(new Event('popstate'));
+    location.pathname = '/models/lung-nodule-mlx/';
+    window.dispatchEvent(new Event('popstate'));
+    await import('../site/render.js');
+    await settle();
+    assert.equal(video.attributes.get('src'), 'blob:test-1');
+    assert.deepEqual(revoked, []);
     // Navigate to a route without media, then return with a fresh view lifecycle.
     views = [];
     location.pathname = '/about/';

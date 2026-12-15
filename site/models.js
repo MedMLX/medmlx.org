@@ -167,8 +167,8 @@ export const runExamples = {
   },
   mlxradiomics: {
     id: 'mlxradiomics', extras: 'vision,mcp',
-    args: 'image_path=ct.nii.gz mask_path=mask.nii.gz output_dir=radiomics',
-    prompt: 'Use MedMLX to measure radiomics features in ct.nii.gz within mask.nii.gz in my work folder.',
+    args: 'image_path=ct.nii.gz mask_path=mask.nii.gz label=1 output_dir=radiomics',
+    prompt: 'Use MedMLX to measure radiomics features in ct.nii.gz for label 1 in mask.nii.gz in my work folder.',
   },
   'merlin-mlx': {
     id: 'merlin', install: 'uv tool install --python 3.13 --with "merlin-mlx>=0.1.0" "medmlx[mcp]>=0.13.1"',
