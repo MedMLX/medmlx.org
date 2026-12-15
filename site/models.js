@@ -175,7 +175,7 @@ export const runExamples = {
     args: 'input_path=ct.nii.gz metadata_path=ct.json output_dir=features',
     prompt: 'Use MedMLX to extract Merlin features from ct.nii.gz using ct.json in my work folder.',
     output: 'Merlin writes `features.npz`, `phenotypes.csv` and `features.json` in the output directory.',
-    also: 'Use `output_selection=pooled` to save only the vector. For a CT documented in HU and millimeters, save `{"Modality": "CT", "IntensityUnits": "HU", "SpatialUnits": "mm"}` in `ct.json`.',
+    also: 'With `output_selection=pooled`, Merlin keeps the vector and phenotype scores and skips the four feature grids. For a CT documented in HU and millimeters, save `{"Modality": "CT", "IntensityUnits": "HU", "SpatialUnits": "mm"}` in `ct.json`.',
   },
   'radimagenet-mlx': {
     id: 'radimagenet-resnet50', extras: 'vision,mcp',

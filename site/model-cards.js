@@ -1206,44 +1206,79 @@ export const modelCards = {
       [
         "Input",
         {
-          "text": "One 3D CT in NIfTI with a JSON file documenting Hounsfield units, or a prepared NumPy tensor. The text encoder also takes report text.",
+          "text": "A 3D CT in NIfTI with a JSON file documenting Hounsfield units, or a prepared NumPy tensor. The text encoder accepts reports or prompts.",
           "sources": [
             "| 3D CT in NIfTI with CT and HU metadata, or a prepared NumPy tensor | `merlin`: a 2,048-value vector per scan, four optional spatial feature grids and a probability for each of 1,692 phenotypes. `merlin-five-year`: the probability that each of six chronic diseases is diagnosed within five years. `merlin-report`: a findings section for each of 13 organ systems. |",
+            "| Report text, findings or prompts, with optional `merlin` features | `merlin-text`: a 512-value embedding per text and, given features, the cosine similarity of each scan and text |",
+            "| `metadata_path` | Required for NIfTI only. Supply a JSON file with `Modality` set to `CT` and `IntensityUnits` set to `HU`. Include `SpatialUnits` set to `mm` if the header omits units. |"
+          ]
+        }
+      ],
+      [
+        "CT features",
+        {
+          "text": "`merlin` returns a 2,048-value vector, four optional feature grids and 1,692 phenotype probabilities per scan.",
+          "sources": [
+            "| 3D CT in NIfTI with CT and HU metadata, or a prepared NumPy tensor | `merlin`: a 2,048-value vector per scan, four optional spatial feature grids and a probability for each of 1,692 phenotypes. `merlin-five-year`: the probability that each of six chronic diseases is diagnosed within five years. `merlin-report`: a findings section for each of 13 organ systems. |"
+          ]
+        }
+      ],
+      [
+        "Five-year risk",
+        {
+          "text": "`merlin-five-year` estimates the probability of a diagnosis within five years for each of six chronic diseases.",
+          "sources": [
+            "| 3D CT in NIfTI with CT and HU metadata, or a prepared NumPy tensor | `merlin`: a 2,048-value vector per scan, four optional spatial feature grids and a probability for each of 1,692 phenotypes. `merlin-five-year`: the probability that each of six chronic diseases is diagnosed within five years. `merlin-report`: a findings section for each of 13 organ systems. |"
+          ]
+        }
+      ],
+      [
+        "Text",
+        {
+          "text": "`merlin-text` returns a 512-value vector per text. With CT features, it also scores the similarity between each scan and text.",
+          "sources": [
             "| Report text, findings or prompts, with optional `merlin` features | `merlin-text`: a 512-value embedding per text and, given features, the cosine similarity of each scan and text |"
           ]
         }
       ],
       [
-        "Output",
+        "Reports",
         {
-          "text": "For each scan, a 2,048-value vector, four optional feature grids and 1,692 phenotype probabilities, the five-year risk of six chronic diseases, or draft findings for 13 organ systems. Report text embeddings can be scored against the scan.",
+          "text": "`merlin-report` drafts findings for up to 13 organ systems on abdominal CT.",
           "sources": [
             "| 3D CT in NIfTI with CT and HU metadata, or a prepared NumPy tensor | `merlin`: a 2,048-value vector per scan, four optional spatial feature grids and a probability for each of 1,692 phenotypes. `merlin-five-year`: the probability that each of six chronic diseases is diagnosed within five years. `merlin-report`: a findings section for each of 13 organ systems. |",
-            "| Report text, findings or prompts, with optional `merlin` features | `merlin-text`: a 512-value embedding per text and, given features, the cosine similarity of each scan and text |"
+            "`merlin-report` drafts the findings of an abdominal CT report. Merlin's image encoder turns the scan into image tokens, and RadLLaMA, a 7-billion-parameter radiology language model fine-tuned with Merlin, writes one section per organ system. [Its weights](https://huggingface.co/MedMLX/merlin-report) download on first use.",
+            "`organ_systems` picks sections, in order, from lower thorax, liver, gallbladder, spleen, pancreas, adrenal glands, kidneys, bowel, peritoneum, pelvic, circulatory, lymph nodes and musculoskeletal; all 13 by default. `report.txt` holds one line per section. `report.json` adds each section's token count and why it stopped. Decoding follows Stanford's demo: greedy, with repetition penalty 1.2 and at most 128 new tokens per section. `merlin_mlx.report.load_model()` keeps the generator loaded across calls."
           ]
         }
       ],
       [
         "Cohorts",
         {
-          "text": "Reuse the encoder across scans and save only the vectors to reduce storage.",
+          "text": "Reuse the encoder across scans. The pooled vector takes about 8 KB per scan and the phenotype CSV about 90 KB.",
           "sources": [
-            "Use one encoder for sequential scans. Give each scan its own output directory. For a standard volume, `\"pooled\"` writes about 8 KB of features per case. The full archive takes 341 MB."
+            "Use one encoder for sequential scans. Give each scan its own output directory. For a standard volume, `\"pooled\"` writes about 8 KB of features per case. The full archive takes 341 MB. Each `phenotypes.csv` takes about 90 KB."
           ]
         }
       ]
     ],
     "limitations": [
       {
-        "text": "Report sections are drafts in the style of Merlin's training reports. Their image references do not point into the scan.",
+        "text": "Draft findings may cite image numbers that do not correspond to your scan.",
         "sources": [
           "- **Draft text** — Sections follow the style of Merlin's lowercase training reports, including image references such as \"(3/90)\" that do not point into your scan."
         ]
       },
       {
-        "text": "Five-year probabilities apply to patients not yet diagnosed with that disease.",
+        "text": "Each five-year estimate applies to patients without that diagnosis at the time of the scan.",
         "sources": [
           "- **Intended patients** — Merlin learned each disease from patients without that diagnosis when the scan was acquired. A probability applies to a patient not yet diagnosed with that disease."
+        ]
+      },
+      {
+        "text": "For a given scan, higher similarity scores indicate a closer match to the text.",
+        "sources": [
+          "- **Similarity** — Higher values mean closer agreement in Merlin's learned space. Compare the texts scored against one scan; a single value is not a probability."
         ]
       },
       {
