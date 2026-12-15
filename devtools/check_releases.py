@@ -4,7 +4,7 @@ the pinned Hugging Face weights.
 This is a network check, separate from the hermetic command tests. It never
 imports a runtime, installs a model, downloads weights, or executes examples.
 With ``--readmes FILE`` a passing check also writes each package's verified
-tagged README to FILE as JSON, which the site export publishes for agents.
+tagged README and linked MedMLX guides to FILE as JSON for the agent export.
 """
 
 import ast
@@ -20,7 +20,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from typing import cast
+from typing import TypedDict, cast
 from urllib.error import URLError
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
@@ -35,6 +35,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class ReleaseError(ValueError):
     """A published package and the site's reviewed instructions disagree."""
+
+
+class ReleaseDocs(TypedDict):
+    """Unmodified PyPI README and companion documents from the same Git tag."""
+
+    path: str
+    text: str
+    guides: dict[str, str]
 
 
 @dataclass(frozen=True)
@@ -379,7 +387,7 @@ def project_version(
 ) -> str:
     if "version" in project:
         return string(project["version"])
-    # MedVLM declares a literal version attribute through setuptools. Read its
+    # med-vlm-mlx declares a literal version attribute through setuptools. Read its
     # assignment as data; never import or execute third-party package code.
     tools = mapping(config["tool"])
     setuptools = mapping(tools["setuptools"])
@@ -840,8 +848,8 @@ def verify_release(
     models: tuple[Model, ...] = (),
     references: tuple[Reference, ...] = (),
     runs: tuple[RunExample, ...] = (),
-) -> tuple[str, str]:
-    """Check one release and return its README path and text at the tag."""
+) -> ReleaseDocs:
+    """Check one release and collect the tagged documents used by the site."""
     data = mapping(json.loads(fetch(f"https://pypi.org/pypi/{release.name}/json")))
     info = mapping(data["info"])
     if canonicalize_name(string(info["name"])) != canonicalize_name(release.name):
@@ -894,7 +902,13 @@ def verify_release(
             if " ".join(excerpt.split()) not in normalized:
                 raise ReleaseError(f"model-card excerpt is absent from the tagged README: {excerpt}")
 
-    documents = {readme_path: readme}
+    # Earlier releases kept these tables and examples in the README itself.
+    guides: dict[str, str] = {}
+    if release.name == "medmlx":
+        for path in ("docs/models.md", "docs/workflows.md"):
+            if path in readme:
+                guides[path] = source(path)
+    documents = {readme_path: readme, **guides}
 
     def document(path: str) -> str | None:
         """Fetch an optional docs page once; None when the tag doesn't have it."""
@@ -908,8 +922,7 @@ def verify_release(
     for example in examples:
         if example.distribution != release.name:
             continue
-        # The README is the user documentation. Older tags kept detailed
-        # commands in a docs page, so that page is the fallback.
+        # Commands can move between the README and a guide across releases.
         found = next(
             (
                 path
@@ -964,7 +977,7 @@ def verify_release(
         if run.distribution == release.name:
             extra = [source(path) for path in run.docs]
             verify_run(run, "\n".join([readme, *extra]))
-    return readme_path, readme
+    return {"path": readme_path, "text": readme, "guides": guides}
 
 
 def resolve_installation(requirement: str, python: str, macos: str) -> None:
@@ -1076,7 +1089,7 @@ def main() -> int:
             print("Usage: python devtools/check_releases.py [--readmes FILE]", file=sys.stderr)
             return 2
     python, macos, releases, examples, models, references, runs, pins = load_catalog()
-    readmes: dict[str, dict[str, str]] = {}
+    readmes: dict[str, ReleaseDocs] = {}
     failures: list[str] = []
     for url, revision, size in pins:
         try:
@@ -1102,24 +1115,38 @@ def main() -> int:
         ]
         for release, check in checks:
             try:
-                readme_path, readme = check.result()
-                readmes[release.name] = {"path": readme_path, "text": readme}
+                readmes[release.name] = check.result()
             except (ValueError, KeyError, SyntaxError) as error:
                 failures.append(f"{release.name}: {error}")
     if failures:
         print("Release check failed:\n  " + "\n  ".join(failures), file=sys.stderr)
         return 1
     requirements = installation_requirements(releases, examples)
+    resolution_list = sorted(requirements)
     with ThreadPoolExecutor(max_workers=6) as pool:
         resolutions = [
-            pool.submit(resolve_installation, requirement, python, macos)
-            for requirement in sorted(requirements)
+            (requirement, pool.submit(resolve_installation, requirement, python, macos))
+            for requirement in resolution_list
         ]
-        for resolution in resolutions:
-            resolution.result()
+        for requirement, resolution in resolutions:
+            try:
+                resolution.result()
+            except ValueError as error:
+                failures.append(f"{requirement}: {error}")
+    if failures:
+        print("Release check failed:\n  " + "\n  ".join(failures), file=sys.stderr)
+        return 1
     # Written only after every check passes, so the export never publishes an unverified README.
     if readmes_file:
-        readmes_file.write_text(json.dumps(readmes), encoding="utf-8")
+        readmes_file.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp_name = tempfile.mkstemp(prefix=f".{readmes_file.name}.", dir=readmes_file.parent)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                handle.write(json.dumps(readmes))
+            Path(tmp_name).replace(readmes_file)
+        except BaseException:
+            Path(tmp_name).unlink(missing_ok=True)
+            raise
     print(
         f"Verified {len(releases)} releases, {len(examples)} examples, "
         f"{sum(release.card is not None for release in releases)} model cards, {len(runs)} run commands "

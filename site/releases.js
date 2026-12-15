@@ -70,8 +70,8 @@ export function runtimeInstallCommand(name, { exact = false, also = [] } = {}) {
 }
 
 // Agent setup for Get started. The Claude Code and Codex lines are the "Use with MedMLX"
-// block every runtime README shares, checked against TotalSegmentator's; the JSON is the
-// medmlx README's. make release-check finds each in its tagged release.
+// block every runtime README shares, checked against TotalSegmentator's. The JSON
+// comes from the MedMLX MCP guide. make release-check checks each tagged release.
 export const claudeConnectCommand = [
   'MEDMLX="$(uv tool dir --bin --color never)/medmlx"',
   'mkdir -p "$HOME/medmlx-work"',
@@ -89,7 +89,7 @@ export const jsonConnectConfig = `{
 export const connectExamples = [
   { distribution: 'totalsegmentator-mlx', path: 'README.md', command: claudeConnectCommand },
   { distribution: 'totalsegmentator-mlx', path: 'README.md', command: codexConnectCommand },
-  { distribution: 'medmlx', path: 'README.md', command: jsonConnectConfig },
+  { distribution: 'medmlx', path: 'docs/mcp.md', command: jsonConnectConfig },
 ];
 
 // A small abdominal CT (122x101x30) from TotalSegmentator's Apache-2.0 test files, pinned to

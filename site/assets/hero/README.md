@@ -184,7 +184,7 @@ to the head (pixels brighter than 10) by `docs/hero/render_featured.py film-pane
 
 The two 12-second loops use 720 half-degree camera steps at 60 fps. The
 renderers read NIfTI spacing in canonical RAS orientation and use a fixed
-parallel projection. The run records include the SHA-256 of the original mask.
+parallel projection.
 
 - `uv run docs/hero/render_model_spins.py vista MASK.nii.gz run_result.json`
   uses the AMOS22 `amos_0008` prediction and scene from the VISTA-3D catalog

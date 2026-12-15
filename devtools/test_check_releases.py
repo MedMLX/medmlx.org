@@ -82,6 +82,25 @@ class ReleaseChecks(unittest.TestCase):
         ):
             self.verify()
 
+    def test_medmlx_guides_follow_the_tag_and_preserve_the_pypi_readme(self) -> None:
+        release = Release("medmlx", "1.2.3", "MedMLX/medmlx")
+        self.info["name"] = "medmlx"
+        self.sources["pyproject.toml"] = PROJECT.replace('"example"', '"medmlx"')
+
+        def fetch(url: str) -> str:
+            return self.fetch(url.replace("/medmlx/", "/example/"))
+
+        self.assertEqual(verify_release(release, "3.13", [], fetch)["guides"], {})
+        readme = "[Models](https://github.com/MedMLX/medmlx/blob/dev/docs/models.md)\n[Workflows](docs/workflows.md)"
+        self.info["description"] = self.sources["README.md"] = readme
+        self.sources["docs/models.md"] = "# Models"
+        with self.assertRaisesRegex(ReleaseError, "docs/workflows.md"):
+            verify_release(release, "3.13", [], fetch)
+        self.sources["docs/workflows.md"] = "# Workflows"
+        docs = verify_release(release, "3.13", [], fetch)
+        self.assertEqual(docs["text"], readme)
+        self.assertEqual(docs["guides"], {"docs/models.md": "# Models", "docs/workflows.md": "# Workflows"})
+
     def test_model_card_checks_context_and_release_not_just_a_memory_number(self) -> None:
         excerpt = 'Peak MLX memory is 4 GB for a 128³ crop, excluding preprocessing.'
         readme = README + '\nPeak MLX memory is 4 GB for a 128³ crop,\nexcluding preprocessing.\n'

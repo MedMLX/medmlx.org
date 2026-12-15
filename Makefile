@@ -23,12 +23,12 @@ serve:
 	$(SITE_PYTHON) server.py --port $(PORT)
 
 lint: check-env
-	$(PYTHON) -m ruff check devtools server.py
+	$(PYTHON) -m ruff check devtools server.py docs/hero checks
 
 typecheck: check-env
 	@command -v node >/dev/null || { echo "Maintained host Node is required for Pyright" >&2; exit 1; }
 	PYRIGHT_PYTHON_NODEJS_WHEEL=0 PYRIGHT_PYTHON_GLOBAL_NODE=1 $(PYTHON) -m pyright --project . --pythonpath "$(PYTHON)" --warnings
-	bash -o pipefail -c 'rg --files --hidden --no-ignore --glob "*.py" --glob "*.pyi" --null devtools server.py | xargs -0 $(PYTHON) -m ruff check --config pyproject.toml --select TID251,ANN401 --ignore-noqa --no-force-exclude --'
+	bash -o pipefail -c 'rg --files --hidden --no-ignore --glob "*.py" --glob "*.pyi" --null devtools server.py docs/hero checks | xargs -0 $(PYTHON) -m ruff check --config pyproject.toml --select TID251,ANN401 --ignore-noqa --no-force-exclude --'
 
 site-check: build
 	$(SITE_PYTHON) devtools/check_site.py

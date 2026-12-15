@@ -154,16 +154,16 @@ def to_panel(i, j, crop, panel):
 
 def draw_box(rgb, edges, stroke, region):
     """A pixel-aligned, unsmoothed stroke centered on the predicted box edges."""
-    l, t, r, b = (int(np.floor(v - stroke / 2 + 0.5)) for v in edges)
+    left, top, right, bottom = (int(np.floor(v - stroke / 2 + 0.5)) for v in edges)
     x0, y0, x1, y1 = region
-    if l < x0 or t < y0 or r + stroke > x1 or b + stroke > y1:
+    if left < x0 or top < y0 or right + stroke > x1 or bottom + stroke > y1:
         raise ValueError('The predicted box must lie inside its panel')
     color = np.array(BOX_RGB, dtype=np.uint8)
-    rgb[t:t + stroke, l:r + stroke] = color
-    rgb[b:b + stroke, l:r + stroke] = color
-    rgb[t:b + stroke, l:l + stroke] = color
-    rgb[t:b + stroke, r:r + stroke] = color
-    return [l, t, r + stroke, b + stroke]
+    rgb[top:top + stroke, left:right + stroke] = color
+    rgb[bottom:bottom + stroke, left:right + stroke] = color
+    rgb[top:bottom + stroke, left:left + stroke] = color
+    rgb[top:bottom + stroke, right:right + stroke] = color
+    return [left, top, right + stroke, bottom + stroke]
 
 
 def encode(ffmpeg, frames, output):

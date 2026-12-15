@@ -21,7 +21,6 @@ const developerLinks = [
   ['Hugging Face', 'https://huggingface.co/MedMLX'],
   ['MCP guide', '/mcp/'],
 ];
-const labUrl = 'https://ai-ir.org/';
 export const articleUrl = 'https://www.medrxiv.org/content/10.64898/2026.10.28.26366762v1';
 export const article = {
   title: 'MedMLX: On-Device Medical Imaging AI for Apple Silicon',
@@ -1174,9 +1173,8 @@ function aboutPage() {
     <section class="container page-head about-head">
       <div>
         <h1>About MedMLX</h1>
-        <p class="lead">MedMLX runs published medical imaging models on Apple Silicon. <span>Inference uses MLX without PyTorch or CUDA.</span></p>
-        <p class="lab-credit">Maintained by <a href="https://josephsandoval.org/">Joseph Sandoval</a> (<a href="https://github.com/sandovaljoseph">GitHub</a>) and <a href="https://alfredo-sandoval.com/">Alfredo Sandoval Jr.</a> (<a href="https://github.com/Alfredo-Sandoval">GitHub</a>)
-          in the <a href="${labUrl}">AI-IR lab</a> at the University of Texas Medical Branch.</p>
+        <p class="lead">MedMLX runs published medical imaging models on Apple Silicon.</p>
+        <p class="maintainer-credit">Maintained by <a href="https://josephsandoval.org/">Joseph Sandoval</a> and <a href="https://alfredo-sandoval.com/">Alfredo Sandoval</a>.</p>
         <div class="actions">
           <a class="button" href="${articleUrl}">Read the article</a>
           <a class="hero-guide" href="https://github.com/MedMLX">Source on GitHub <span aria-hidden="true">›</span></a>

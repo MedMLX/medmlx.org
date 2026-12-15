@@ -146,7 +146,7 @@ An MCP client can list, check and run models. Configure this as its stdio comman
 
 ${indent(medmlxServeCommand)}
 
-- [Full documentation](${siteUrl}/llms-full.txt): the README of medmlx and of every runtime at its release tag, in one file
+- [Full documentation](${siteUrl}/llms-full.txt) includes the MedMLX guides and runtime READMEs from each release tag
 - [MCP guide](${siteUrl}/mcp/): install, client setup, job workflow and tool reference
 - [Command line](${siteUrl}/cli/): the medmlx command, its subcommands and weight downloads
 - [Python API](${siteUrl}/python/): run, describe_model, model_readiness and the other public functions
@@ -208,27 +208,31 @@ export function modelMarkdown(item, readmes) {
   })}${readme.text}\n`;
 }
 
-/** Every package README the site relies on, medmlx first, in one file (llmstxt.org). */
+/** Package READMEs and the MedMLX guides from their reviewed tags (llmstxt.org). */
 export function llmsFullText(readmes) {
   const packages = ['medmlx', ...new Set(catalog.map(item => item.distribution))];
   // medmlx has no model page; its README backs the getting-started and developer guides.
   const pages = distribution => distribution === 'medmlx'
     ? ['/get-started/', '/cli/', '/python/', '/mcp/']
     : catalog.filter(item => item.distribution === distribution).map(item => item.href);
-  const documents = packages.map(distribution => {
+  const documents = packages.flatMap(distribution => {
     const readme = verifiedReadme(distribution, readmes);
-    return `${frontMatter({
+    const sources = [
+      [readme.url, readme.text],
+      ...Object.entries(readmes[distribution].guides).map(([path, body]) => [new URL(path, readme.url).href, body.trim()]),
+    ];
+    return sources.map(([source, body]) => `${frontMatter({
       package: distribution,
       version: readme.version,
-      source: readme.url,
+      source,
       pages: pages(distribution).map(path => `${siteUrl}${path}`),
-    })}${readme.text}`;
+    })}${body}`);
   });
   return `# MedMLX documentation
 
 > ${siteDescription}
 
-The README of medmlx and of every runtime on ${siteUrl}, as published at each package's reviewed release tag. A front-matter block before each README gives its package, version, source and site pages. [llms.txt](${siteUrl}/llms.txt) is the short index.
+Each document comes from a reviewed release tag. Its header lists the package, version, source and pages on ${siteUrl}. See [llms.txt](${siteUrl}/llms.txt) for the short index.
 
 ${documents.join('\n\n')}
 `;

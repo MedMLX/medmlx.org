@@ -5,7 +5,6 @@
 """Render a full turn from a saved VISTA-3D or SegResNet prediction in physical space."""
 
 import argparse
-import hashlib
 import json
 import subprocess
 from pathlib import Path
@@ -140,7 +139,6 @@ def render(kind, mask, receipt, preview):
     record = {
         'source': 'AMOS22 amos_0008' if kind == 'vista' else 'CPTAC-CCRCC C3N-00380',
         'model': 'mlx-segment-ct segment_all' if kind == 'vista' else 'segresnet-mlx 0.6.1',
-        'mask_sha256': hashlib.sha256(mask.read_bytes()).hexdigest(),
         'renderer': 'docs/hero/render_model_spins.py', 'frames': FRAMES, 'fps': FPS,
         'step_degrees': 360 / FRAMES, 'size': [960, 720], 'bytes': video.stat().st_size,
     }

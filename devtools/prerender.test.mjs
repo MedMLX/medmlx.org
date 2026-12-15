@@ -308,7 +308,11 @@ test('related previews link distinct models from the same task and use their own
 test('About links the SIAM image and keeps the full citation available for copying', () => {
   const body = prerender(shell, '/about/');
   assert.match(body, /href="\/models\/siam\/" data-route>\s*<img src="\/assets\/hero\/siam-spin-poster.webp"/);
-  assert.match(body, /class="lab-credit"[\s\S]+id="article-title"/);
+  const intro = tag(body, /<h1>About MedMLX<\/h1>([\s\S]+?)<div class="actions">/);
+  assert.equal(intro.replace(/<[^>]+>/g, '').trim().replace(/\s+/g, ' '),
+    'MedMLX runs published medical imaging models on Apple Silicon. Maintained by Joseph Sandoval and Alfredo Sandoval.');
+  assert.match(intro, /href="https:\/\/josephsandoval\.org\/">Joseph Sandoval<\/a>/);
+  assert.match(intro, /href="https:\/\/alfredo-sandoval\.com\/">Alfredo Sandoval<\/a>/);
   assert.match(body, /data-copy="article-bibtex">Copy BibTeX/);
   assert.equal(tag(body, /<pre id="article-bibtex">([\s\S]+?)<\/pre>/), bibtex);
 });
@@ -339,13 +343,18 @@ test('llms.txt and catalog.json carry every runtime with its verified install co
 });
 
 test('Markdown model pages and llms-full.txt carry each package README from its release tag', () => {
-  const readmes = Object.fromEntries(Object.keys(releases).map(name => [name, { path: 'README.md', text: `# ${name} release README\n` }]));
+  const readmes = Object.fromEntries(Object.keys(releases).map(name => [name, { path: 'README.md', text: `# ${name} release README\n`, guides: {} }]));
+  readmes.medmlx.guides = { 'docs/models.md': '# Model catalog', 'docs/workflows.md': '# Cohort workflows' };
   for (const item of catalog) {
     const text = modelMarkdown(item, readmes);
     assert.ok(text.includes(`# ${item.distribution} release README`), item.slug);
     assert.ok(text.includes(`source: "${item.source.replace('/tree/', '/blob/')}/README.md"`), item.slug);
   }
   const full = llmsFullText(readmes);
+  for (const [path, body] of Object.entries(readmes.medmlx.guides)) {
+    assert.ok(full.includes(`source: "https://github.com/MedMLX/medmlx/blob/v${releases.medmlx.version}/${path}"`));
+    assert.equal(full.split(body).length, 2);
+  }
   for (const name of new Set(['medmlx', ...catalog.map(item => item.distribution)])) {
     assert.equal(full.split(`# ${name} release README`).length, 2, name);
   }
