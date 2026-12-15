@@ -1201,23 +1201,25 @@ export const modelCards = {
     }
   },
   "merlin-mlx": {
-    "version": "0.1.0",
+    "version": "0.2.0",
     "rows": [
       [
         "Input",
         {
-          "text": "One 3D CT in NIfTI with a JSON file documenting Hounsfield units, or a prepared NumPy tensor.",
+          "text": "One 3D CT in NIfTI with a JSON file documenting Hounsfield units, or a prepared NumPy tensor. The text encoder also takes report text.",
           "sources": [
-            "| 3D CT in NIfTI with CT and HU metadata, or a prepared NumPy tensor | A 2,048-value vector per scan and four optional spatial feature grids |"
+            "| 3D CT in NIfTI with CT and HU metadata, or a prepared NumPy tensor | `merlin`: a 2,048-value vector per scan, four optional spatial feature grids and a probability for each of 1,692 phenotypes. `merlin-five-year`: the probability that each of six chronic diseases is diagnosed within five years. `merlin-report`: a findings section for each of 13 organ systems. |",
+            "| Report text, findings or prompts, with optional `merlin` features | `merlin-text`: a 512-value embedding per text and, given features, the cosine similarity of each scan and text |"
           ]
         }
       ],
       [
         "Output",
         {
-          "text": "A 2,048-value vector for the scan and four optional grids of local features.",
+          "text": "For each scan, a 2,048-value vector, four optional feature grids and 1,692 phenotype probabilities, the five-year risk of six chronic diseases, or draft findings for 13 organ systems. Report text embeddings can be scored against the scan.",
           "sources": [
-            "| 3D CT in NIfTI with CT and HU metadata, or a prepared NumPy tensor | A 2,048-value vector per scan and four optional spatial feature grids |"
+            "| 3D CT in NIfTI with CT and HU metadata, or a prepared NumPy tensor | `merlin`: a 2,048-value vector per scan, four optional spatial feature grids and a probability for each of 1,692 phenotypes. `merlin-five-year`: the probability that each of six chronic diseases is diagnosed within five years. `merlin-report`: a findings section for each of 13 organ systems. |",
+            "| Report text, findings or prompts, with optional `merlin` features | `merlin-text`: a 512-value embedding per text and, given features, the cosine similarity of each scan and text |"
           ]
         }
       ],
@@ -1233,9 +1235,15 @@ export const modelCards = {
     ],
     "limitations": [
       {
-        "text": "The image encoder extracts features. It does not generate reports or assign diagnostic labels.",
+        "text": "Report sections are drafts in the style of Merlin's training reports. Their image references do not point into the scan.",
         "sources": [
-          "- The image encoder returns the unnormalized mean of its final grid. It provides no text encoder, report generator or diagnostic predictions."
+          "- **Draft text** — Sections follow the style of Merlin's lowercase training reports, including image references such as \"(3/90)\" that do not point into your scan."
+        ]
+      },
+      {
+        "text": "Five-year probabilities apply to patients not yet diagnosed with that disease.",
+        "sources": [
+          "- **Intended patients** — Merlin learned each disease from patients without that diagnosis when the scan was acquired. A probability applies to a patient not yet diagnosed with that disease."
         ]
       },
       {
@@ -1252,12 +1260,36 @@ export const modelCards = {
             "model": "Merlin",
             "weight": 0,
             "peak": "1.9 GB",
+            "download": "484 MB",
+            "input": "One 224×224×160 CT per case with a shared encoder on an M5 Max"
+          },
+          {
+            "model": "Merlin five-year risk",
+            "weight": 1,
+            "peak": "1.9 GB",
             "download": "470 MB",
             "input": "One 224×224×160 CT per case with a shared encoder on an M5 Max"
+          },
+          {
+            "model": "Merlin text encoder",
+            "weight": 2,
+            "peak": "0.7 GB",
+            "download": "514 MB",
+            "input": "Eight reports and prompts of up to 1,024 tokens scored against one CT on an M5 Max"
+          },
+          {
+            "model": "Merlin report generation",
+            "weight": 3,
+            "peak": "16.0 GB",
+            "download": "14.2 GB",
+            "input": "All 13 sections for one 224×224×160 CT on an M5 Max"
           }
         ],
         "sources": [
-          "| `merlin` | 470 MB | 1.9 GB | One 224×224×160 CT per case with a shared encoder on an M5 Max |"
+          "| `merlin` | 484 MB | 1.9 GB | One 224×224×160 CT per case with a shared encoder on an M5 Max |",
+          "| `merlin-five-year` | 470 MB | 1.9 GB | One 224×224×160 CT per case with a shared encoder on an M5 Max |",
+          "| `merlin-text` | 514 MB | 0.7 GB | Eight reports and prompts of up to 1,024 tokens scored against one CT on an M5 Max |",
+          "| `merlin-report` | 14.3 GB | 16.0 GB | All 13 sections for one 224×224×160 CT on an M5 Max |"
         ]
       }
     ],
@@ -1265,14 +1297,32 @@ export const modelCards = {
       {
         "name": "Merlin image encoder",
         "url": "https://huggingface.co/MedMLX/merlin",
-        "revision": "e3db5660217e22b176b709ac611e9afb2f3686d1",
+        "revision": "d2fbc0daf032abf4bfabeef974ddf0459b67a029",
         "size": "0.5 GB"
+      },
+      {
+        "name": "Merlin five-year risk",
+        "url": "https://huggingface.co/MedMLX/merlin-five-year",
+        "revision": "bc898552d15624941ee85c9d974ae724cde58b3a",
+        "size": "0.5 GB"
+      },
+      {
+        "name": "Merlin text encoder",
+        "url": "https://huggingface.co/MedMLX/merlin-text",
+        "revision": "421b4b200da009eb65ae9bb0a9cf63d953fdc253",
+        "size": "0.5 GB"
+      },
+      {
+        "name": "Merlin report generation",
+        "url": "https://huggingface.co/MedMLX/merlin-report",
+        "revision": "d3573de2bdb1f566b04b78d2c9c73d61a5e892dc",
+        "size": "14.2 GB"
       }
     ],
     "terms": {
-      "text": "New code uses the [Apache License 2.0](https://github.com/MedMLX/merlin-mlx/blob/v0.1.0/LICENSE). Stanford’s encoder and weights use the [MIT license](https://github.com/MedMLX/merlin-mlx/blob/v0.1.0/UPSTREAM_LICENSE).",
+      "text": "New code uses the [Apache License 2.0](https://github.com/MedMLX/merlin-mlx/blob/v0.2.0/LICENSE). Stanford’s encoders and weights use the [MIT license](https://github.com/MedMLX/merlin-mlx/blob/v0.2.0/UPSTREAM_LICENSE). The report decoder follows the [Llama 2 Community License](https://ai.meta.com/llama/license/).",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/merlin-mlx/blob/main/LICENSE) for new code. Stanford’s image encoder and weights retain their [MIT license](https://github.com/MedMLX/merlin-mlx/blob/main/UPSTREAM_LICENSE). See [third-party notices](https://github.com/MedMLX/merlin-mlx/blob/main/THIRD_PARTY_NOTICES.md)."
+        "[Apache-2.0](https://github.com/MedMLX/merlin-mlx/blob/main/LICENSE) for new code. Stanford’s encoders and weights retain their [MIT license](https://github.com/MedMLX/merlin-mlx/blob/main/UPSTREAM_LICENSE). The `merlin-report` decoder derives from Llama 2 and follows the [Llama 2 Community License](https://ai.meta.com/llama/license/). See [third-party notices](https://github.com/MedMLX/merlin-mlx/blob/main/THIRD_PARTY_NOTICES.md)."
       ]
     }
   },
