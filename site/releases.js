@@ -28,7 +28,7 @@ export const releases = {
   'med-vlm-mlx': { version: '0.6.0', repository: 'MedMLX/med-vlm-mlx' },
   'biomedclip-mlx': { version: '0.1.0', repository: 'MedMLX/biomedclip-mlx' },
   'unigradicon-mlx': { version: '0.1.0', repository: 'MedMLX/unigradicon-mlx' },
-  'merlin-mlx': { version: '0.2.0', repository: 'MedMLX/merlin-mlx' },
+  'merlin-mlx': { version: '0.2.1', repository: 'MedMLX/merlin-mlx' },
   'radimagenet-mlx': { version: '0.5.0', repository: 'MedMLX/radimagenet-mlx' },
   mlxradiomics: { version: '1.4.0', repository: 'MedMLX/mlx-radiomics' },
 };

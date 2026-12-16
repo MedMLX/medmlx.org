@@ -193,7 +193,7 @@ export const runExamples = {
     prompt: 'Use MedMLX to measure radiomics features in ct.nii.gz for label 1 in mask.nii.gz in my work folder.',
   },
   'merlin-mlx': {
-    id: 'merlin', install: 'uv tool install --python 3.13 --with "merlin-mlx>=0.2.0" "medmlx[mcp]>=0.13.1"',
+    id: 'merlin', install: 'uv tool install --python 3.13 --with "merlin-mlx>=0.2.1" "medmlx[mcp]>=0.13.1"',
     args: 'input_path=ct.nii.gz metadata_path=ct.json output_dir=features',
     prompt: 'Use MedMLX to extract Merlin features from ct.nii.gz using ct.json in my work folder.',
     output: 'Merlin writes `features.npz`, `phenotypes.csv` and `features.json` in the output directory.',
