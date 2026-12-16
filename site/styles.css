@@ -545,8 +545,15 @@ main:focus { outline: none; }
 /* Slice stacks take vertical drags, so touches on them scroll slices, not the page. */
 .scrub[data-scrub="slices"] { touch-action: none; cursor: ns-resize; }
 .scrub.dragging { cursor: grabbing; }
-.scrub:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-radius: 8px; }
+.scrub:focus-visible, .cortex:has(canvas:focus-visible:not(.rotated)) { outline: 2px solid var(--link); outline-offset: 4px; border-radius: 8px; }
 .scrub video { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.cortex { position: relative; }
+/* The 3D view keeps one scale that fits the brain at any angle (framing() in cortex.js). */
+.cortex img { scale: 0.819; }
+.cortex canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pinch-zoom; }
+.cortex canvas:not(.rotated) { opacity: 0; }
+.cortex-guidance { display: none; }
+.page-media:has(.cortex:not([hidden]) canvas:not([hidden])) .cortex-guidance { display: inline; }
 .view-switch { display: inline-flex; padding: 3px; border-radius: var(--pill); background: #1b1b1e; }
 .view-switch button, .metric-switch label { min-width: 60px; min-height: 38px; padding: 0 15px; border: 0; border-radius: var(--pill); background: transparent; color: var(--secondary); font: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
 .view-switch button[aria-pressed="true"], .metric-switch label:has(:checked) { background: var(--foreground); color: var(--black); }
@@ -1447,6 +1454,9 @@ html:has(.page-media[aria-modal]) { overflow: hidden; }
 @media (max-width: 380px) {
   .page-media:not([aria-modal]) .turn-guidance svg { display: none; }
   .showcase .page-media:not([aria-modal]) figcaption:has(.view-switch) { gap: 3px; font-size: 0.8125rem; }
+}
+@media (max-width: 359px) {
+  .showcase .page-media:has(.cortex) figcaption:has(.view-switch) { flex-direction: column; }
 }
 @media (max-height: 530px) {
   .showcase .page-media[aria-modal] { padding-block: 6px; }

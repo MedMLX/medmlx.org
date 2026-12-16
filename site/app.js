@@ -198,6 +198,17 @@ function setupScrubs() {
   if (!views.length && !document.querySelector('.page-media [data-view]')) return () => {};
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const cleanups = [];
+  const cortex = document.querySelector('.cortex canvas');
+  if (cortex) {
+    const controller = new AbortController();
+    const { signal } = controller;
+    cleanups.push(() => controller.abort());
+    import('./cortex.js').then(({ setupCortex }) => {
+      if (!signal.aborted) return setupCortex(cortex, signal);
+    }).catch(error => {
+      if (!signal.aborted) console.error('Could not load the SynthSeg surface', error);
+    });
+  }
   const syncs = new Map();
   for (const view of views) {
     const video = view.querySelector('video');

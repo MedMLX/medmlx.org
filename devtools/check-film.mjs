@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 import { PNG } from 'pngjs';
-import { Builder, By } from 'selenium-webdriver';
+import { Builder, By, Key } from 'selenium-webdriver';
 import chrome from 'selenium-webdriver/chrome.js';
 
 const heroImages = new Map([
@@ -14,7 +14,7 @@ const heroImages = new Map([
 ]);
 
 const driver = await new Builder().disableEnvironmentOverrides().forBrowser('chrome')
-  .setChromeOptions(new chrome.Options().addArguments('--headless=new', '--disable-gpu')).build();
+  .setChromeOptions(new chrome.Options().addArguments('--headless=new', '--disable-gpu-compositing', '--use-angle=swiftshader')).build();
 try {
   const url = process.env.FILM_URL || 'https://medmlx.org/';
   console.log('Headless Chrome', (await driver.getCapabilities()).get('browserVersion'), url);
@@ -75,6 +75,7 @@ try {
     const credit = await driver.findElement(By.css('.image-source a:not([hidden])'));
     assert.equal(await credit.getDomAttribute('data-still-view'), view);
   }
+  await checkCortex();
   const credits = await driver.findElement(By.css('.image-source a:not([hidden])')).getAttribute('href');
   await driver.navigate().back();
   await driver.wait(() => driver.executeScript("return !!document.querySelector('.catalog-list')"), 5000);
@@ -92,7 +93,7 @@ try {
   await driver.get(credits);
   await driver.wait(() => driver.executeScript("return document.querySelector('#synthseg')?.open"), 5000,
     'The image credit link should open the SynthSeg scan sources');
-  console.log('Passed timed desktop and phone heroes, task playback, SynthSeg views and credits, gallery filters and MuscleMap pause and resume.');
+  console.log('Passed timed desktop and phone heroes, task playback, SynthSeg views, rotation and credits, gallery filters and MuscleMap pause and resume.');
 } finally {
   await driver.quit();
 }
@@ -159,4 +160,41 @@ async function checkHero() {
   await delay(750);
   assert.ok(first.equals(await capture()), 'Hero image moved between changes');
   return href;
+}
+
+/** Verify actual projected pixels after both axes of rotation, a flick, a catch and a reset. */
+async function checkCortex() {
+  const surface = await driver.findElement(By.css('.cortex'));
+  const canvas = await surface.findElement(By.css('canvas'));
+  await driver.wait(async () => !(await canvas.getDomAttribute('hidden')), 10000, 'Brain viewer did not load');
+  const capture = async () => {
+    const pixels = PNG.sync.read(Buffer.from(await surface.takeScreenshot(), 'base64')).data;
+    assert.ok(pixels.some((value, i) => i % 4 !== 3 && value > 64), 'Blank brain surface');
+    return pixels;
+  };
+  const initial = await capture();
+  // Holding still before release places the brain. ChromeDriver sends a timed move
+  // as one jump followed by a wait, so a flick is a run of short moves.
+  const drag = (x, y) => driver.actions().move({ origin: canvas }).press()
+    .move({ origin: canvas, x, y, duration: 200 }).pause(200).release().perform();
+  await drag(90, 0);
+  const turned = await capture();
+  assert.ok(!initial.equals(turned), 'Dragging sideways should rotate the brain');
+  await drag(0, 70);
+  const tilted = await capture();
+  assert.ok(!turned.equals(tilted), 'Dragging vertically should tilt the brain');
+  await delay(250);
+  assert.ok(tilted.equals(await capture()), 'A held drag should leave the brain still');
+  const flick = driver.actions().move({ origin: canvas }).press();
+  for (let i = 1; i <= 8; i++) flick.move({ origin: canvas, x: 20 * i, y: 0, duration: 16 });
+  await flick.release().perform();
+  const thrown = await capture();
+  await delay(250);
+  assert.ok(!thrown.equals(await capture()), 'A flick should keep the brain turning');
+  await canvas.click();
+  const stopped = await capture();
+  await delay(250);
+  assert.ok(stopped.equals(await capture()), 'A tap should catch the brain');
+  await driver.actions().sendKeys(Key.HOME).perform();
+  assert.ok(initial.equals(await capture()), 'Home should restore the original view');
 }

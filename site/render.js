@@ -454,8 +454,10 @@ function pageMedia({ slug, name }) {
   if (!media) return '';
   if (media.slice) {
     return html`<figure class="page-media">
-      <div data-still-view="surface">
-        <img class="page-media-visual" src="/assets/hero/${media.image}.webp" width="1499" height="1357" alt="${media.caption}">
+      <div class="cortex" data-still-view="surface">
+        <img class="page-media-visual" src="/assets/hero/${media.image}.webp" width="1499" height="1357" alt="${media.caption}" draggable="false">
+        <canvas class="scrub" data-src="/assets/hero/${media.image}.mesh" hidden tabindex="0" role="img"
+          aria-label="${media.caption}. Drag or use the arrow keys to rotate. Flick to spin, tap to stop. Home resets the view."></canvas>
       </div>
       <div data-still-view="slice" hidden>
         <img class="page-media-visual" src="/assets/hero/${media.slice}.webp" width="960" height="720" alt="${media.sliceCaption}" loading="lazy">
@@ -465,6 +467,7 @@ function pageMedia({ slug, name }) {
           <button type="button" data-view="surface" aria-pressed="true">3D</button>
           <button type="button" data-view="slice" aria-pressed="false">MRI slice</button>
         </span>
+        <span class="cortex-guidance">Drag to rotate · Flick to spin</span>
       </figcaption>
     </figure>`;
   }

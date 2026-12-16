@@ -143,7 +143,13 @@ record with inputs, settings and display parameters. Renderers live in
 ## Model page images
 
 SynthSeg opens with the [cortical surface](#homepage) and offers the synthetic
-T1 slice in `featured-brain.webp` as a second view. The catalog uses the
+T1 slice in `featured-brain.webp` as a second view. Drag to turn the brain in
+any direction; a flick keeps it turning until it coasts to a stop, and a tap
+catches it. The arrow keys turn it and Home restores the still.
+The WebGL viewer loads `synthseg-cortex.mesh` from the same sub-01 parcellation
+as the still. Rebuild the compressed surface with
+`uv run docs/hero/render_synthseg.py SYNTHSEG_LABELS.nii.gz`.
+The catalog uses the
 cortical surface rendered through `uv run docs/hero/render_catalog_thumbs.py`.
 
 Merlin uses the rotating projections of channels 89 and 47 from the first
