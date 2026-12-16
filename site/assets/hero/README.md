@@ -94,8 +94,8 @@ resolution before resampling.
 The homepage uses [paired CT](#paired-ct-comparison) for Segmentation,
 `vision-report` for Vision-language and `merlin-features` for Feature extraction.
 Detection and Generation use `nodule-scroll` and `generation-grid`. Each clip
-has a matching still for reduced motion and data saving. Quantitative imaging
-shows the fixed [Radiomics stack](#models-list-thumbnails).
+has a matching still for reduced motion and data saving. The Quantitative imaging
+card and the Radiomics model page share the [Radiomics stack](#models-list-thumbnails).
 
 Registration spans the third row with `registration-wipe`, a 2400 × 480 strip of
 axial, coronal and sagittal planes through the liver from the uniGradICON
@@ -124,9 +124,6 @@ record with inputs, settings and display parameters. Renderers live in
 - `nodule-scroll`: lung-nodule-mlx 0.2.5 on a held-out LUNA16 subset0 CT. The
   whole chest and a 98 mm lung detail show the same prediction on each of the
   eight native slices intersecting the box. The first frame is the center slice.
-- `radiomics-features`: mlxradiomics 1.0.0 voxel maps of six features, one
-  per family, on the liver ROI of the same AMOS22 slice as `radiomics-texture`.
-  Each frame has its own color range and shows the whole-ROI value.
 - `generation-grid`: mlx-generate-ctmr 0.5.2.post2 volumes generated from
   noise, three paired CTs and three MR-Brain contrasts, scrolled together. CT
   seeds and each tile's slice range were chosen by visual review; ranges stop
@@ -295,11 +292,12 @@ AMOS22 case `amos_0008`. Rebuild it with
 The renderer uses the label names in the run receipt and physical voxel spacing
 to draw the abdominal organs, vessels and bones in an anterior oblique view.
 
-`docs/hero/render_radiomics_thumb.py` draws the Radiomics thumbnail: the
-feature loop's CT plane with its GLRLM run-entropy and first-order entropy
-maps above it as tilted layers, in a magma palette. `compute_radiomics_features.py`
-computes those two maps over the body (largest region above −300 HU, holes
-filled) with the loop's settings.
+Run `uv run docs/hero/render_radiomics_thumb.py` after `compute_radiomics_features.py`
+to draw `catalog-mlxradiomics.webp`. GLRLM run entropy and first-order entropy
+sit above the same AMOS22 CT slice. Both maps use the largest connected region
+above −300 HU with holes filled. Each uses its own 2nd to 98th percentile
+range in the magma palette. The separate `radiomics-features` video shows
+six features within the liver mask on that slice.
 
 `docs/hero/render_medsam2_thumb.py` draws the MedSAM2 thumbnail from the
 medsam2-slices CT and mask: the slice where the mask is largest, 11 cm of

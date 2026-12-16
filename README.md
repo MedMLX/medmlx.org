@@ -18,6 +18,10 @@ Use Node.js 24, the npm version in `package.json`, Python 3.13, uv,
 [cwebp](https://developers.google.com/speed/webp/download) and [FFmpeg](https://ffmpeg.org/download.html) with libx264.
 Run `make env` and `make pages` to verify the catalog and build `dist/pages/`.
 
+After publishing, `make deploy` compares the live homepage, catalog and model
+guides with the rendered pages and checks their media files against the export.
+Run `make media-check` to repeat that check without uploading anything.
+
 ## License
 
 [Apache-2.0](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for fonts, brand assets and imaging data.

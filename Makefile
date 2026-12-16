@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := qa
-.PHONY: env check-env serve lint typecheck test site-check release-check bump build pages deploy qa loc clean film-check iphone-film-check iphone-model-check
+.PHONY: env check-env serve lint typecheck test site-check release-check bump build pages deploy media-check qa loc clean film-check iphone-film-check iphone-model-check
 
 PORT ?= 4173
 PYTHON ?= .venv/bin/python
@@ -64,6 +64,11 @@ WRANGLER ?= npx --yes wrangler@4.151.1
 deploy: pages
 	$(SITE_PYTHON) devtools/check_local_film.py dist/pages
 	$(WRANGLER) deploy
+	$(MAKE) media-check
+
+# Repeat verification after propagation without uploading another version.
+media-check:
+	node devtools/check-media.mjs --assets
 
 test: check-env
 	$(PYTHON) -m unittest devtools.test_check_releases

@@ -438,7 +438,8 @@ export const modelMedia = {
   mlxradiomics: {
     gallery: 'Texture and shape',
     previewTask: 'Intensity and texture maps',
-    loop: 'radiomics-features', caption: 'Liver feature maps on AMOS22 CT',
+    image: 'catalog-mlxradiomics', caption: 'Entropy maps on AMOS22 CT',
+    alt: 'First-order entropy and run entropy maps above the abdominal CT slice they came from.',
   },
   siam: {
     gallery: 'Head MRI or CT',
@@ -572,7 +573,7 @@ const homeTasks = [
   ['Feature extraction', { loop: 'merlin-features' }, 'Map patterns in 3D CT scans with Merlin.'],
   ['Detection', { loop: 'nodule-scroll' }, 'Find lung nodules on chest CT.'],
   ['Generation', { loop: 'generation-grid' }, 'Create synthetic CT, MRI and PET scans.'],
-  ['Quantitative imaging', { image: 'catalog-mlxradiomics' }, 'Measure intensity, texture and shape.'],
+  ['Quantitative imaging', modelMedia.mlxradiomics, 'Measure intensity, texture and shape.'],
   // Registration spans the third row on desktop; phones crop its strip to the coronal plane.
   ['Registration', { loop: 'registration-wipe', wide: true }, 'Align two CT or MRI scans voxel by voxel.'],
 ];
