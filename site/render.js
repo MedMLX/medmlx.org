@@ -1401,6 +1401,7 @@ const project = {
   name: 'MedMLX',
   description: siteDescription,
   url: `${siteUrl}/`,
+  image: `${siteUrl}/assets/brand/social-card.png`,
   codeRepository: `https://github.com/${releases.medmlx.repository}`,
   programmingLanguage: 'Python',
   runtimePlatform: `MLX, ${platformRequirement}`,
