@@ -128,7 +128,7 @@ Requires ${platformRequirement}, Python ${pythonVersion} and uv. Install uv:
 
 ${indent(uvInstallCommand)}
 
-Install the medmlx command, its MCP server and every model family:
+Install the medmlx command, its MCP server and every model:
 
 ${indent(medmlxInstallCommand)}
 

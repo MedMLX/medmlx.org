@@ -748,33 +748,17 @@ main:focus { outline: none; }
     h3 { font-size: clamp(1rem, 2.4vw, 1.25rem); }
   }
 }
-.catalog-links-below { margin: 32px 0 0; }
 .catalog-install { margin-top: 56px; }
 .catalog-install:focus { outline: none; }
 .catalog-install h2 { font-size: 1.75rem; letter-spacing: 0.007em; }
 .catalog-install .install-all { margin-top: 16px; }
-
-.model-request {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px 56px;
-  margin-top: 80px;
-  padding: 48px;
-  background: var(--tile);
-}
-.model-request:focus { outline: none; }
-.model-request h2 { font-size: clamp(2rem, 1.5rem + 1vw, 2.5rem); }
-.model-request p { max-width: 36em; }
-.model-request p:last-child { margin-bottom: 0; }
-.model-request .actions { margin-top: 0; gap: 16px 24px; }
-.model-request .note { color: var(--secondary); }
 
 /* Community and setup guides */
 .guide-head { padding-block: 68px 36px; }
 .guide-head h1 { margin-bottom: 14px; font-size: clamp(2.5rem, 5.2vw, 4.5rem); letter-spacing: -0.038em; }
 .guide-head .lead { margin: 0; max-width: 26em; color: #aeafb5; font-size: clamp(1.25rem, 1.9vw, 1.625rem); line-height: 1.32; letter-spacing: -0.018em; }
 .guide-head .meta { margin: 0; }
-.community-link { margin-top: 24px; }
+.community-link { margin-top: 40px; }
 .community-body h2 { letter-spacing: -0.03em; }
 .community-request {
   display: grid;
@@ -1280,7 +1264,6 @@ main:focus { outline: none; }
   .catalog-meta { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding-top: 8px; }
   .catalog-version { white-space: normal; overflow-wrap: anywhere; }
   .catalog-group { padding-top: 12px; }
-  .model-request { grid-template-columns: minmax(0, 1fr); margin-top: 48px; padding: 32px 24px; }
   .community-request { grid-template-columns: minmax(0, 1fr); padding: 22px 0 30px; gap: 30px; }
   .community-example { grid-row: 1; row-gap: 10px; }
   .community-example > span { font-size: 1.125rem; }

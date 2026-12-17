@@ -268,7 +268,7 @@ function installAll(id) {
   return html`
     <div class="install-all">
       ${commandLine(id, medmlxInstallCommand, 'MedMLX install command')}
-      <p class="meta">Installs the <code>medmlx</code> command, its MCP server and every model family. <a href="/models/med-vlm-mlx/" data-route>MedGemma</a> installs on its own.
+      <p class="meta">Installs the <code>medmlx</code> command, its MCP server and every model. <a href="/models/med-vlm-mlx/" data-route>MedGemma</a> installs on its own.
         Needs ${platformRequirement} and <a href="/get-started/" data-route>uv</a>.</p>
     </div>`;
 }
@@ -844,26 +844,11 @@ function modelsPage(search = '') {
           </ul>
         </section>`)}
       </div>
-      <p class="link-row catalog-links-below"><a href="#install-every-model">Install all models</a> <a href="#request-model">Missing a model? Request a port</a></p>
       <section id="install-every-model" class="catalog-install" aria-labelledby="install-every-model-title" tabindex="-1">
         <h2 id="install-every-model-title">Install all models</h2>
         ${installAll('models-install')}
       </section>
-      <section id="request-model" class="model-request" aria-labelledby="request-model-title" tabindex="-1">
-        <div>
-          <h2 id="request-model-title">Request a model</h2>
-          <p>Have a medical imaging model you’d like to run on your Mac? Suggest it for a MedMLX port.</p>
-          <p>Share the model’s repository or paper and what you’d use it for. Links to weights and license details help us assess a port.</p>
-        </div>
-        <div>
-          <div class="actions">
-            <a class="button" href="${modelRequestUrl}">Request on GitHub <span aria-hidden="true">&nbsp;↗</span></a>
-            <a href="${modelRequestsUrl}">Browse requests <span aria-hidden="true">↗</span></a>
-          </div>
-          <p class="note">Requests are public and need a GitHub account. If a model is already requested, add your use case to its thread.</p>
-        </div>
-      </section>
-      <p class="link-row community-link"><a href="/community/" data-route>Questions, bug reports and community discussions</a></p>
+      <p class="link-row community-link"><a href="/community/#request-model" data-route>Missing a model? Request it</a> <a href="/community/" data-route>Questions and bug reports</a></p>
     </section>`;
 }
 
@@ -966,7 +951,7 @@ function gettingStartedPage() {
       <ol class="steps">
         ${installStep('uv-install-command', 'Install uv', html`Skip this step if <code>uv --version</code> already works.`,
           uvInstallCommand, html`<p class="note">Open a new terminal window after installation.</p>`)}
-        ${installStep('medmlx-install-command', 'Install MedMLX', html`Installs the MCP server and every model family. <a href="/models/med-vlm-mlx/" data-route>MedGemma</a> installs on its own.`,
+        ${installStep('medmlx-install-command', 'Install MedMLX', html`Installs the MCP server and every model. <a href="/models/med-vlm-mlx/" data-route>MedGemma</a> installs on its own.`,
           medmlxInstallCommand, html`<details>
             <summary>Smaller installs and troubleshooting</summary>
             <p>To install <a href="https://docs.astral.sh/uv/">uv</a> with Homebrew, use <code>brew install uv</code>. MedMLX uses uv to install Python ${pythonVersion} and its packages.</p>
@@ -1170,7 +1155,7 @@ function cliPage() {
       <div class="doc-body">
         <section class="guide-section" id="install" aria-labelledby="install-title">
           <h2 id="install-title">Install</h2>
-          <p>This installs the <code>medmlx</code> command and the MCP server with every model family. <a href="/models/med-vlm-mlx/" data-route>MedGemma</a> installs on its own. You need ${platformRequirement} and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>.</p>
+          <p>This installs the <code>medmlx</code> command and the MCP server with every model. <a href="/models/med-vlm-mlx/" data-route>MedGemma</a> installs on its own. You need ${platformRequirement} and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>.</p>
           ${terminal('cli-install', 'Install MedMLX', cliExamples.install)}
           <p>For a smaller install, replace <code>all</code> with <code>segment</code>, <code>generate</code> or <code>vision</code>. Weights download the first time you run a model, and each set keeps its own license.</p>
         </section>
