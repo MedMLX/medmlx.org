@@ -58,16 +58,13 @@ to rebuild the GitHub animation in `docs/homepage.webp`. It uses the same six
 scenes, the site wordmark and IBM Plex Sans. Add `--check` to compare the
 render with the saved animation without replacing it.
 
-The homepage share card combines `poster.webp` with the wordmark and IBM
-Plex Sans in `docs/social/social-card.html`. Run
-`node docs/social/render_social_card.mjs "$CHROME" social-card` to rebuild
-`site/assets/brand/social-card.png` at 1200 × 630.
-
-The GitHub and Hugging Face gallery uses 12 catalog panels from this directory.
-Run `node docs/social/render_social_card.mjs "$CHROME" gallery ../medmlx/docs/gallery.jpg`
-from the website checkout. Use that JPEG for `showcase/medmlx.jpg` in the
-Hugging Face profile. Keep the panel names in the package’s third-party
-notices in sync with `docs/social/gallery.html`.
+The GitHub and Hugging Face profiles share a gallery of 12 catalog panels.
+Set `CHROME` to the Chrome or chrome-headless-shell executable and run
+`node docs/social/render_social_card.mjs "$CHROME" gallery "$OUTPUT/medmlx.jpg"`.
+The [gallery](https://huggingface.co/spaces/MedMLX/README/resolve/main/showcase/medmlx.jpg)
+uses the SynthSeg cortical surface from OpenNeuro ds000001 and the two
+Radiomics maps from AMOS22. Keep the package’s third-party notices in sync
+with `docs/social/gallery.html`.
 
 `sources.json` records documentation source commits and crops, the computed
 radiomics asset, the cropped SIAM render, and the six three-panel scenes.
@@ -273,14 +270,20 @@ the femurs, gluteus maximus and obturator internus in the turntable's palette.
 See [credits.html](credits.html) for source-image attribution and terms.
 Media is not covered by the website's Apache-2.0 code license.
 
-The SegResNet catalog and link preview use the `tumor.webp` crop of the predicted
-renal surfaces from CPTAC-CCRCC case C3N-00380 (CC BY 4.0). Its source commit
-and crop are recorded in `sources.json`. Render the link preview from the repository root with
-`node docs/social/render_social_card.mjs "$CHROME" segresnet`.
+The SegResNet catalog uses the `tumor.webp` crop of the predicted renal
+surfaces from CPTAC-CCRCC case C3N-00380 (CC BY 4.0). Its source commit and
+crop are recorded in `sources.json`.
 
-The remaining model link previews use the catalog stills and IBM Plex Sans.
-RetinaNet uses the nodule scroll poster to include the enlarged detection.
-Run `node docs/social/render_social_card.mjs "$CHROME" models` for the set,
-or replace `models` with one model slug. The renderer reads the display names
-and task descriptions from `site/render.js` and writes 1200 × 630 PNGs to
-`site/assets/brand/`.
+## Link previews
+
+The 1200 × 630 homepage card pairs the MedMLX wordmark with the cropped
+SynthSeg cortical surface. The [image credits](credits.html#link-previews)
+list the sources for the model cards. The three chest CT cards use the
+nodule, MedSAM2 and attention runs above. SIAM uses the brain cutaway and
+nnU-Net uses `catalog-nnunet-mlx.webp`. TotalSegmentator uses the oblique
+chest view (`chest-2.png`) with “Whole-body CT and MRI segmentation.”
+Use the artwork renderer that rebuilds these three cards from source.
+
+Use the [website artwork instructions](https://github.com/MedMLX/medmlx.org/blob/main/site/assets/hero/README.md#link-previews)
+to rebuild the cards. Copy the matching PNGs into `site/assets/brand/` and
+run `make test` to check all 23 images.

@@ -46,6 +46,21 @@
         </div>
       </div>
       <div class="credit-list" id="credit-list">
+        <details id="link-previews" data-models="RetinaNet MedSAM2 MLX-Reason-CT RadImageNet SIAM MedGemma SynthSeg TotalSegmentator SAM 3 MuscleMap FDG PET CT MLX-Segment-CT UNesT BiomedParse LesionDiffusion Radiomics nnU-Net SwinUNETR SegResNet Merlin FleXray FlexibleUNet MLX-Generate-CTMR">
+          <summary>
+            <img src="/assets/brand/lung-nodule-mlx.png" alt="" loading="lazy" decoding="async">
+            <span><strong>Link previews</strong><small>MedMLX model and repository cards</small></span>
+          </summary>
+          <div class="prose">
+            <p>These crops and renderings retain the source terms below. Display changes include windowing, interpolation, surface smoothing, lighting and color overlays.</p>
+            <p>RetinaNet shows a detection in red, MedSAM2 a predicted mask in gold and MLX-Reason-CT decoder attention for the word “mass” in amber. RadImageNet shows feature intensity over the chest. The CT scans come from Van Ginneken and Jacobs, <a href="https://doi.org/10.5281/zenodo.3723295">LUNA16</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, derived from Armato et al., <a href="https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX">LIDC-IDRI</a>, TCIA, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
+            <p>SIAM, SynthSeg, MedGemma and the MedMLX homepage use the sub-01 T1 MRI from <a href="https://openneuro.org/datasets/ds000001">OpenNeuro ds000001</a>, CC0. MedGemma shows the input image with SynthSeg labels. The brain cutaway shows <a href="https://doi.org/10.5281/zenodo.17733431">SIAM</a> predictions from nnU-Net.</p>
+            <p>MuscleMap, TotalSegmentator, SAM 3, the simulated FDG PET view and the organization and package cards use <a href="https://huggingface.co/datasets/YongchengYAO/autoPET-III-Lite">autoPET-III-Lite</a>, case fdg_0117d7f11f, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</p>
+            <p>BiomedParse, UNesT, MLX-Segment-CT, LesionDiffusion, Radiomics and the nnU-Net liver CT use Yuanfeng Ji et al., <a href="https://doi.org/10.5281/zenodo.7262581">AMOS22</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. LesionDiffusion generated the green lesion in the liver.</p>
+            <p>Three CT collections use <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. SwinUNETR uses Moawad et al., <a href="https://doi.org/10.7937/TCIA.5FNA-0924">HCC-TACE-Seg</a>, HCC_063, TCIA. SegResNet uses the National Cancer Institute Clinical Proteomic Tumor Analysis Consortium’s <a href="https://doi.org/10.7937/k9/tcia.2018.oblamn27">CPTAC-CCRCC</a>, C3N-00380, TCIA. Merlin shows channel 47 features on Jakob Wasserthal’s <a href="https://doi.org/10.5281/zenodo.10047263">TotalSegmentator</a> case s1366.</p>
+            <p>FleXray uses Mikael Häggström’s <a href="https://commons.wikimedia.org/wiki/File:Normal_posteroanterior_(PA)_chest_radiograph_(X-ray).jpg">chest radiograph</a>, CC0. FlexibleUNet uses Jha et al., <a href="https://datasets.simula.no/kvasir-instrument/">Kvasir-Instrument</a>, frame ckcu8ty6z00003b5yzfaezbs5, for research and education. MLX-Generate-CTMR shows synthetic CT anatomy from NV-Generate, seed 1.</p>
+          </div>
+        </details>
         <details>
           <summary>
             <img src="/assets/hero/catalog-totalsegmentator-mlx-compact.webp" alt="" loading="lazy" decoding="async">
@@ -170,14 +185,13 @@
             <p>The FDG PET/CT panel uses defaced CT from Gatidis, S., Kuestner, T. (2022). A whole-body FDG-PET/CT dataset with manually annotated tumor lesions (FDG-PET-CT-Lesions) (Version 2) [Data set]. The Cancer Imaging Archive. <a href="https://doi.org/10.7937/gkr0-xv29">doi:10.7937/gkr0-xv29</a>, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The package simulates the PET overlay and uptake focus; they are not measured PET.</p>
           </div>
         </details>
-        <details>
+        <details data-models="Quantitative imaging MLX Radiomics mlxradiomics">
           <summary>
             <img src="/assets/hero/catalog-mlxradiomics-compact.webp" alt="" loading="lazy" decoding="async">
-            <span><strong>Radiomics image</strong><small>AMOS22</small></span>
+            <span><strong>Radiomics entropy maps</strong><small>AMOS22</small></span>
           </summary>
           <div class="prose">
-            <p>The radiomics panel is a local entropy map that mlxradiomics 0.1.0.dev5 computed through MedMLX on the Apple Silicon GPU. Its input is an AMOS22 axial CT slice (amos_0008, slice 80) and the SwinUNETR liver prediction. The ROI is the largest of the prediction’s three connected components; the other two were excluded before extraction. The <a href="/assets/hero/radiomics-run.json">run record</a> lists the selection, inputs, extraction settings and display mapping.</p>
-            <p>The map uses 10-HU bins and an 11 × 11 in-plane neighborhood. Color shows entropy in bits, scaled to the ROI’s 2nd–98th percentiles. The map is not smoothed. It is a single-slice demonstration with no clinical interpretation.</p>
+            <p>The catalog and Radiomics preview show two maps that mlxradiomics 1.0.0 computed across the body on slice 80 of <a href="https://doi.org/10.5281/zenodo.7262581">AMOS22</a> case amos_0008. Run entropy sits above the CT and first-order entropy sits on top. Each map uses its own 2nd to 98th percentile color range.</p>
           </div>
         </details>
         <details>
@@ -215,7 +229,7 @@
             <span><strong>Quantitative imaging card</strong><small>AMOS22</small></span>
           </summary>
           <div class="prose">
-            <p>The Quantitative imaging card and the mlxradiomics page use the same AMOS22 slice and SwinUNETR liver ROI as the radiomics image. mlxradiomics 1.0.0 computed one voxel map per feature on the Apple Silicon GPU: first-order mean and entropy, GLCM contrast, GLRLM run entropy, GLSZM zone entropy and NGTDM busyness. Each frame has its own color scale, from the 2nd to the 98th percentile of that map, and shows the feature’s value over the whole ROI. The <a href="/assets/hero/radiomics-features-run.json">run record</a> lists the inputs, settings and display mapping.</p>
+            <p>The Quantitative imaging card and the mlxradiomics page use a SwinUNETR liver mask on slice 80 of AMOS22 case amos_0008. mlxradiomics 1.0.0 computed one voxel map per feature on the Apple Silicon GPU: first-order mean and entropy, GLCM contrast, GLRLM run entropy, GLSZM zone entropy and NGTDM busyness. Each frame has its own color scale, from the 2nd to the 98th percentile of that map, and shows the feature’s value over the whole ROI. The <a href="/assets/hero/radiomics-features-run.json">run record</a> lists the inputs, settings and display mapping.</p>
           </div>
         </details>
         <details>

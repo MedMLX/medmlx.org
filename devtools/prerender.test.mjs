@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { PNG } from 'pngjs';
 import { catalogJson, llmsFullText, llmsText, markdownUrl, modelMarkdown, prerender, robots, sitemap } from './prerender.mjs';
 import { bibtex, catalog, matchesModel, route, routes, siteUrl } from '../site/render.js';
 import {
@@ -34,7 +35,7 @@ test('every route prerenders with its own title, description, canonical URL and 
   }
 });
 
-test('model pages share distinct local preview images at the advertised size', () => {
+test('homepage and model previews match their metadata and leave a black lower margin under the type', () => {
   const previews = new Set();
   for (const path of ['/', ...catalog.map(item => item.href)]) {
     const html = prerender(shell, path);
@@ -43,9 +44,15 @@ test('model pages share distinct local preview images at the advertised size', (
     assert.ok(!previews.has(image), `shared preview on ${path}`);
     previews.add(image);
     const png = readFileSync(new URL(`../site${image.slice(siteUrl.length)}`, import.meta.url));
-    assert.equal(png.toString('ascii', 1, 4), 'PNG');
-    assert.equal(png.readUInt32BE(16), Number(tag(html, /property="og:image:width" content="(\d+)"/)));
-    assert.equal(png.readUInt32BE(20), Number(tag(html, /property="og:image:height" content="(\d+)"/)));
+    const { width, height, data } = PNG.sync.read(png);
+    assert.equal(width, Number(tag(html, /property="og:image:width" content="(\d+)"/)));
+    assert.equal(height, Number(tag(html, /property="og:image:height" content="(\d+)"/)));
+    // Check the artwork itself, including lettering converted to vector outlines.
+    const black = Buffer.alloc(300 * 4, Buffer.from([0, 0, 0, 255]));
+    for (let y = height - 100; y < height; y++) {
+      const start = y * width * 4;
+      assert.ok(data.subarray(start, start + black.length).equals(black), `${path} preview margin at row ${y}`);
+    }
   }
 });
 
