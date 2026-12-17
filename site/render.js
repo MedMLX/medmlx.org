@@ -578,7 +578,7 @@ const homeTasks = [
   ['Generation', { loop: 'generation-grid' }, 'Create synthetic CT, MRI and PET scans.'],
   ['Quantitative imaging', modelMedia.mlxradiomics, 'Measure intensity, texture and shape.'],
   // Registration spans the third row on desktop; phones crop its strip to the coronal plane.
-  ['Registration', { loop: 'registration-wipe', wide: true }, 'Align two CT or MRI scans voxel by voxel.'],
+  ['Registration', { loop: 'registration-morph', wide: true }, 'Align two CT or MRI scans voxel by voxel.'],
 ];
 
 /** Render links to catalog groups, each with a plain summary of the task. */

@@ -68,50 +68,47 @@
   }
  },
  "display": {
-  "renderer": "docs/hero/render_registration_wipe.py",
+  "renderer": "docs/hero/render_registration_morph.py",
   "planes": [
    "axial",
    "coronal",
    "sagittal"
   ],
   "canonical_indices": {
-   "axial": {
-    "fixed": 65,
-    "moving": 67
-   },
-   "coronal": {
-    "fixed": 296,
-    "moving": 277
-   },
-   "sagittal": {
-    "fixed": 327,
-    "moving": 348
-   }
+   "axial": 65,
+   "coronal": 296,
+   "sagittal": 327
   },
-  "plane_rule": "through the center of each scan's own liver label; the registered CT uses the fixed indices",
-  "framing": "each plane centered on the body in that plane, at one physical scale",
-  "body_mask": "display only: above -500 HU, opened by 1.5 mm; pieces under 2% of the largest (the scanner table) shown as air; scanner padding and the registered CT's out-of-view zeros fade like a scan edge",
+  "plane_rule": "through the center of the fixed liver label, on the fixed grid",
+  "framing": "each plane centered on the fixed liver in that plane, at one physical scale",
+  "morph": "frame t samples the moving CT at fixed point + t x displacement; t = 0 is the moving scan in scanner coordinates, t = 1 reproduces warped_moving, and the frames in between scale the displacement for display only",
+  "t1_max_abs_difference_hu": {
+   "axial": 0.0343,
+   "coronal": 0.0193,
+   "sagittal": 0.0236
+  },
+  "grid": {
+   "spacing_mm": 22.0,
+   "opacity": 0.32,
+   "rule": "lines at multiples of GRID_MM in the moving scan's in-plane RAS coordinates, shown inside the body only"
+  },
+  "body_mask": "display only: above -500 HU, opened by 1.5 mm; pieces under 2% of the largest (the scanner table) shown as air",
   "field_mm": [
-   440.0,
-   330.0
+   340.0,
+   255.0
   ],
   "ct_window_hu": [
    -160.0,
    240.0
   ],
-  "outline": "zero level of the fixed liver label's in-plane signed distance, holes filled, drawn over both sides of the wipe",
-  "wipe": {
-   "left_of_line": "registered CT",
-   "right_of_line": "moving CT",
-   "seconds": {
-    "hold_moving": 0.8,
-    "sweep": 1.8,
-    "hold_registered": 1.2,
-    "sweep_back": 1.8
-   },
-   "easing": "half cosine",
-   "line_px": 3.0
+  "outline": "zero level of the fixed liver label's in-plane signed distance, color [255, 102, 125]",
+  "timing_s": {
+   "hold_moving": 0.7,
+   "morph": 2.2,
+   "hold_registered": 1.6,
+   "morph_back": 1.3
   },
+  "easing": "half cosine",
   "layout": {
    "size_px": [
     2400,
@@ -122,7 +119,8 @@
     480
    ],
    "gap_px": 187,
-   "margin_px": 53
+   "margin_px": 53,
+   "edge_fade_px": 44
   },
   "orientation": "radiological: patient right on image left; sagittal anterior on image left"
  },
@@ -132,11 +130,11 @@
   "crf": 22,
   "pix_fmt": "yuv420p",
   "fps": 30,
-  "frames": 168,
-  "bytes": 376756
+  "frames": 174,
+  "bytes": 1491233
  },
  "outputs": {
-  "video": "site/assets/hero/registration-wipe.mp4",
-  "poster": "site/assets/hero/registration-wipe-poster.webp"
+  "video": "site/assets/hero/registration-morph.mp4",
+  "poster": "site/assets/hero/registration-morph-poster.webp"
  }
 }

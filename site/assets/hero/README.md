@@ -95,15 +95,17 @@ Detection and Generation use `nodule-scroll` and `generation-grid`. Each clip
 has a matching still for reduced motion and data saving. The Quantitative imaging
 card and the Radiomics model page share the [Radiomics stack](#models-list-thumbnails).
 
-Registration spans the third row with `registration-wipe`, a 2400 × 480 strip of
-axial, coronal and sagittal planes through the liver from the uniGradICON
-[comparison](#comparison-views) run. In each plane a line sweeps from HCC_064
-before registration to HCC_064 registered to HCC_063, under the outline of
-HCC_063's liver segmentation. Phones crop the strip to the coronal plane in the
-middle. Rebuild it with
-`uv run docs/hero/render_registration_wipe.py dist/unigradicon-demo/registered/result.json`.
-The scanner table and the regions outside each scan are hidden for display only;
-`registration-wipe-run.json` records the planes, timing and display settings.
+Registration spans the third row with `registration-morph`, a 2400 × 480 strip of
+axial, coronal and sagittal planes through the fixed liver from the uniGradICON
+[comparison](#comparison-views) run. HCC_064 moves from its scanner position onto
+HCC_063's grid, under the outline of HCC_063's liver segmentation, while a faint
+22 mm grid fixed to HCC_064's tissue bends with the deformation. Frame t samples HCC_064 at
+fixed point + t × displacement: t = 1 reproduces the saved registered CT, and the frames in
+between scale the displacement for display only. Phones crop the strip to the coronal plane
+in the middle. Rebuild it with
+`uv run docs/hero/render_registration_morph.py dist/unigradicon-demo/registered/result.json`.
+The scanner table is hidden for display only; `registration-morph-run.json` records the
+planes, timing, grid and display settings.
 
 Run `uv run docs/hero/render_vision_report.py` with the saved outputs from
 `render_vision_attention.py infer`.
