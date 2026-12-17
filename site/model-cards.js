@@ -1678,7 +1678,7 @@ export const modelCards = {
     }
   },
   "mlxradiomics": {
-    "version": "1.4.0",
+    "version": "1.5.0",
     "rows": [
       [
         "Input",
@@ -1728,9 +1728,9 @@ export const modelCards = {
     "measurements": [],
     "weights": [],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/mlx-radiomics/blob/v1.4.0/LICENSE).",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/mlx-radiomics/blob/v1.5.0/LICENSE).",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/mlx-radiomics/blob/v1.4.0/LICENSE). The [third-party notices](https://github.com/MedMLX/mlx-radiomics/blob/v1.4.0/THIRD_PARTY_NOTICES.md) include CC BY 4.0 attribution"
+        "[Apache-2.0](https://github.com/MedMLX/mlx-radiomics/blob/v1.5.0/LICENSE). The [third-party notices](https://github.com/MedMLX/mlx-radiomics/blob/v1.5.0/THIRD_PARTY_NOTICES.md) include CC BY 4.0 attribution"
       ]
     }
   },
