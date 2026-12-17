@@ -36,8 +36,8 @@ function showModels(item, query, own) {
   const names = matches.sort((a, b) => rank(a) - rank(b)).map(row => row.textContent);
   const shown = names.slice(0, namedModels);
   const rest = names.length - shown.length;
-  line.textContent = rest ? `Includes ${shown.join(', ')} and ${rest} more`
-    : `Includes ${shown.length > 1 ? `${shown.slice(0, -1).join(', ')} and ` : ''}${shown.at(-1)}`;
+  const list = shown.length > 1 ? `${shown.slice(0, -1).join(', ')} and ${shown.at(-1)}` : shown[0];
+  line.textContent = !shown.length ? '' : rest ? `Includes ${shown.join(', ')} and ${rest} more` : `Includes ${list}`;
   line.hidden = !names.length;
   return names.length;
 }
