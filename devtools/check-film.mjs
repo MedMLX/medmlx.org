@@ -37,11 +37,11 @@ try {
             const opacity = Number(getComputedStyle(link).opacity);
             return opacity > 0.02 && opacity < 0.98;
           });
-      }), 8000, 'Hero did not fade between models with one active link', 60);
+      }), 10000, 'Hero did not fade between models with one active link', 60);
       const elapsed = Date.now() - changedAt;
       changedAt = Date.now();
       console.log(`${width}px ${previous} displayed for ${elapsed} ms`);
-      assert.ok(elapsed >= 4200 && elapsed <= 6200, 'Show each still for five seconds');
+      assert.ok(elapsed >= 6700 && elapsed <= 8700, 'Show each still for 7.5 seconds');
       previous = await checkHero();
       if (i === heroImages.size) assert.equal(previous, first, 'Loop back to SynthSeg');
       else seen.push(previous);

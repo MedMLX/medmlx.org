@@ -492,13 +492,13 @@ function setupHero() {
         }
       }
       sync();
-    }, 5000);
+    }, 7500);
   };
   const observer = new IntersectionObserver(entries => {
     visible = entries.at(-1).isIntersecting;
     sync();
   });
-  // Start the five seconds after the opening image loads, even on slow connections.
+  // Start the timer after the opening image loads, even on slow connections.
   firstImage.addEventListener('load', sync, { once: true, signal });
   firstImage.addEventListener('error', sync, { once: true, signal });
   observer.observe(hero);
