@@ -161,7 +161,7 @@ def load_catalog() -> tuple[
             "-e",
             """
 import { releases, pythonVersion, macosVersion, medmlxExamples, connectExamples } from './site/releases.js';
-import { additionalRuntimes, runExamples, runInstall } from './site/models.js';
+import { additionalRuntimes, runExamples } from './site/models.js';
 import { modelCards } from './site/model-cards.js';
 import { mcpExamples } from './site/mcp.js';
 import { developerExamples, developerReference } from './site/developer.js';
@@ -219,8 +219,8 @@ console.log(JSON.stringify({
     ...additionalRuntimes.flatMap(runtime => {
       const run = runExamples[runtime.slug];
       return [
-        { distribution: run.package || runtime.distribution, path: run.docs && run.install ? run.docs : 'README.md',
-          command: runInstall(run) },
+        ...(run.install ? [{ distribution: run.package || runtime.distribution, path: run.docs || 'README.md',
+          command: run.install }] : []),
         ...(run.before || []).map(command => ({ distribution: runtime.distribution, path: 'README.md', command })),
       ];
     }),

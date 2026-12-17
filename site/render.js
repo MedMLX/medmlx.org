@@ -4,7 +4,7 @@ import { additionalRuntimes, runCommand, runExamples } from './models.js';
 import { modelCards } from './model-cards.js';
 import { registeredModels } from './model-index.js';
 import {
-  medmlxInstallCommand, medmlxProjectCommand, medmlxServeCommand, medmlxSetupCommand,
+  medmlxInstallCommand, medmlxProjectCommand, medmlxSetupCommand,
   macosVersion, platformRequirement, pythonVersion, releases, uvInstallCommand,
   claudeConnectCommand, codexConnectCommand, jsonConnectConfig, sampleCtCommand, sampleCtPath, sampleCtRunCommand,
 } from './releases.js';
@@ -261,6 +261,16 @@ function commandLine(id, command, copyLabel, kind = '') {
       <code id="${id}">${command}</code>
       ${copyButton(id, copyLabel)}
     </div>`;
+}
+
+/** Render the commands that register the MCP server with Claude Code, Codex and JSON clients. */
+function connectClients(prefix = '') {
+  return html`
+    ${terminal(`${prefix}claude-connect-command`, 'Connect Claude Code', claudeConnectCommand)}
+    <p>For Codex, run the first two lines above, then:</p>
+    ${commandLine(`${prefix}codex-connect-command`, codexConnectCommand, 'Codex command')}
+    <p>Claude Desktop, Cursor and other clients take JSON. <code>uv tool dir --bin</code> prints the folder that holds <code>medmlx</code>:</p>
+    ${terminal(`${prefix}json-connect-config`, 'Other clients', jsonConnectConfig, 'client configuration')}`;
 }
 
 /** Render the one-command MedMLX install with its requirements. */
@@ -665,7 +675,7 @@ function homePage() {
       <div class="container">
         <div class="explore-heading">
           <h2 class="section-title">Models by task</h2>
-          <p class="link-row"><a href="/community/#request-model" data-route>Request a model</a></p>
+          <p class="link-row"><a href="/models/" data-route>All models</a></p>
         </div>
         ${taskCards()}
       </div>
@@ -975,11 +985,7 @@ function gettingStartedPage() {
         <div id="run-agent">
           <h3>Connect your AI agent</h3>
           <p>Your agent can then find, check and run models for you. For Claude Code:</p>
-          ${terminal('claude-connect-command', 'Connect Claude Code', claudeConnectCommand)}
-          <p>For Codex, run the first two lines above, then:</p>
-          ${commandLine('codex-connect-command', codexConnectCommand, 'Codex command')}
-          <p>Claude Desktop, Cursor and other clients take JSON. <code>uv tool dir --bin</code> prints the folder that holds <code>medmlx</code>:</p>
-          ${terminal('json-connect-config', 'Other clients', jsonConnectConfig, 'client configuration')}
+          ${connectClients()}
           <p>Then ask your agent something like <em>“List the MedMLX models, then segment ${sampleCtPath} in my work folder with TotalSegmentator.”</em></p>
           <p class="link-row"><a href="/mcp/" data-route>MCP guide</a></p>
         </div>
@@ -1063,10 +1069,10 @@ function mcpPage() {
           <ol class="sequence">
             <li>Install MedMLX with its MCP server, as on <a href="/get-started/" data-route>Get started</a>:
               ${terminal('mcp-medmlx-install', 'Install MedMLX', medmlxInstallCommand)}</li>
-            <li>Give this command to your client as the server to start. The folder must already exist:
-              ${terminal('mcp-serve', 'MCP server', medmlxServeCommand)}</li>
+            <li>Register the server with your client, giving it a work folder. For Claude Code:
+              ${connectClients('mcp-')}</li>
           </ol>
-          <p>When the client disconnects, its running jobs stop. Installing MedMLX doesn't add it to your client. You register it in the client's settings.</p>
+          <p>Relative paths in a request start from the work folder. When the client disconnects, its running jobs stop.</p>
         </section>
 
         <section class="guide-section" id="run" aria-labelledby="run-title">

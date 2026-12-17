@@ -100,17 +100,8 @@ export const connectExamples = [
 // one commit. It is not a MedMLX release, so the release check does not cover it.
 export const sampleCtPath = 'samples/totalseg-demo.nii.gz';
 export const sampleCtRunCommand = segmentCtRunCommand(sampleCtPath);
-// Link only a finished download into place, without replacing an existing file.
+// --no-clobber keeps an existing file and saves the download beside it as .1.
 export const sampleCtCommand = [
-  'mkdir -p "$HOME/medmlx-work/samples" && cd "$HOME/medmlx-work" && (',
-  `  sample=${sampleCtPath}`,
-  '  if [ -f "$sample" ] && [ ! -L "$sample" ]; then exit 0; fi',
-  '  if [ -e "$sample" ] || [ -L "$sample" ]; then',
-  '    printf "Cannot save the sample to %s\\n" "$sample" >&2; exit 1',
-  '  fi',
-  '  tmp=$(mktemp samples/.totalseg-demo.XXXXXX) || exit 1',
-  `  trap 'rm -f "$tmp"' EXIT`,
-  '  curl -fLsS -o "$tmp" https://raw.githubusercontent.com/wasserth/TotalSegmentator/d89e47f73d24f5fba732a715aeb6fdc0ae34526b/tests/reference_files/example_ct_sm.nii.gz &&',
-  '    ln -h "$tmp" "$sample"',
-  ')',
+  'mkdir -p "$HOME/medmlx-work" && cd "$HOME/medmlx-work"',
+  `curl -fL --create-dirs --no-clobber -o ${sampleCtPath} https://raw.githubusercontent.com/wasserth/TotalSegmentator/d89e47f73d24f5fba732a715aeb6fdc0ae34526b/tests/reference_files/example_ct_sm.nii.gz`,
 ].join('\n');
