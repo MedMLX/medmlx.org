@@ -718,6 +718,8 @@ main:focus { outline: none; }
 .catalog-version { color: var(--muted); font-size: 0.8125rem; white-space: nowrap; }
 .catalog-links { display: flex; gap: 16px; white-space: nowrap; }
 .catalog-group[hidden], .catalog-item[hidden], .catalog-empty[hidden] { display: none; }
+.catalog-item .catalog-body .catalog-matches { margin-top: 8px; color: var(--foreground); font-size: 0.875rem; }
+.catalog-matches[hidden], .catalog-models { display: none; }
 
 /* Both views share the same searchable model links and filtered rows. */
 .gallery-caption { display: none; }

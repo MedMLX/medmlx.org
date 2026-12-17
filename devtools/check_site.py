@@ -18,6 +18,7 @@ ROUTES = {
     "/",
     "/models",
     "/models/mlx-reason-ct",
+    "/models/med-vlm-mlx",
     "/get-started",
     "/mcp",
     "/cli",

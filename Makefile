@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := qa
-.PHONY: env check-env serve lint typecheck test site-check release-check bump build pages deploy media-check qa loc clean film-check iphone-film-check iphone-model-check
+.PHONY: env check-env serve lint typecheck test site-check release-check bump model-index build pages deploy media-check qa loc clean film-check iphone-film-check iphone-model-check
 
 PORT ?= 4173
 PYTHON ?= .venv/bin/python
@@ -41,6 +41,7 @@ build: test
 	node --check site/model-cards.js
 	node --check site/releases.js
 	node --check site/mcp.js
+	node --check site/model-index.js
 	node --check site/developer.js
 	node --check site/render.js
 	node --check devtools/prerender.mjs
@@ -54,6 +55,11 @@ release-check: check-env
 # Move pins to newer PyPI releases that pass release-check; others stay and are listed.
 bump: check-env
 	$(GITHUB_TOKEN_FROM_GH) $(PYTHON) devtools/bump_releases.py
+	$(MAKE) model-index
+
+# List every model the pinned releases register, for catalog search.
+model-index: check-env
+	$(PYTHON) devtools/model_index.py
 
 pages: site-check
 	$(GITHUB_TOKEN_FROM_GH) MEDMLX_SITE_PYTHON="$(PYTHON)" node devtools/export-site.mjs

@@ -214,11 +214,12 @@ console.log(JSON.stringify({
     ...mcpExamples.map(({ distribution, path, command }) => ({ distribution, path, command })),
     ...developerExamples,
     ...additionalRuntimes.map(runtime => ({ distribution: runtime.distribution, path: 'README.md', command: runtime.install })),
-    // The package providing the run ID documents installation. The runtime documents weight setup.
+    // The package providing the run ID documents installation, in its docs page when the
+    // example names one and its own install command. The runtime documents weight setup.
     ...additionalRuntimes.flatMap(runtime => {
       const run = runExamples[runtime.slug];
       return [
-        { distribution: run.package || runtime.distribution, path: 'README.md',
+        { distribution: run.package || runtime.distribution, path: run.docs && run.install ? run.docs : 'README.md',
           command: runInstall(run) },
         ...(run.before || []).map(command => ({ distribution: runtime.distribution, path: 'README.md', command })),
       ];

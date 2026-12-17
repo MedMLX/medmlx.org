@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { PNG } from 'pngjs';
 import { catalogJson, llmsFullText, llmsText, markdownUrl, modelMarkdown, prerender, robots, sitemap } from './prerender.mjs';
-import { bibtex, catalog, matchesModel, route, routes, siteUrl } from '../site/render.js';
+import { bibtex, cardModels, catalog, matchesModel, route, routes, siteUrl } from '../site/render.js';
+import { indexedVersions, registeredModels } from '../site/model-index.js';
 import {
   claudeConnectCommand, codexConnectCommand, jsonConnectConfig, medmlxInstallCommand,
   medmlxSetupCommand, releases, sampleCtCommand, sampleCtRunCommand, uvInstallCommand,
@@ -229,16 +230,36 @@ test('catalog matches runtime IDs, scan types and anatomy with the task filter a
   const rows = [...body.matchAll(/data-search="([^"]+)"[\s\S]*?href="\/models\/([^/]+)\/"/g)];
   assert.equal(rows.length, catalog.length);
   const search = query => rows.filter(([, index]) => matchesModel(index, query)).map(([, , slug]) => slug);
-  for (const { slug } of catalog) assert.ok(search(runExamples[slug].id).includes(slug), slug);
   assert.deepEqual(search('segresnet-renal-cect'), ['segresnet-mlx']);
   assert.deepEqual(search('mlx-segment-ct'), ['mlx-segment-ct']);
   assert.deepEqual(search('kidney CT tumor'), ['segresnet-mlx']);
   assert.deepEqual(search('VISTA3D'), ['mlx-segment-ct']);
   assert.deepEqual(search('MRI brain'), search('brain MR'));
   assert.ok(search('brain MRI').includes('synthseg-mlx'));
-  assert.ok(!search('CT').includes('synthseg-mlx'));
+  assert.ok(!search('CT').includes('flexray-mlx'));
   assert.deepEqual(search('X-ray'), search('xray'));
   assert.equal(search('').length, catalog.length);
+});
+
+test('catalog search finds every registered model on its card and lists the matching models', () => {
+  const pinned = Object.entries(releases).filter(([name]) => name !== 'medmlx');
+  assert.deepEqual(indexedVersions, Object.fromEntries(pinned.map(([name, { version }]) => [name, version])));
+  const ids = Object.values(registeredModels).flat().map(([id]) => id);
+  const listed = catalog.flatMap(item => cardModels(item).map(([id]) => id));
+  assert.deepEqual([...listed].sort(), [...ids].sort());
+  const body = String(route('/models').body);
+  const cards = new Map([...body.matchAll(/data-search="([^"]+)"[\s\S]*?href="\/models\/([^/]+)\/"/g)]
+    .map(([, index, slug]) => [slug, index]));
+  // A card shows when its own text matches or when it lists a model that does.
+  const search = query => catalog.filter(item => matchesModel(cards.get(item.slug), query)
+    || cardModels(item).some(([, , , words]) => matchesModel(words, query))).map(item => item.slug);
+  const models = (slug, query) => cardModels(catalog.find(item => item.slug === slug))
+    .filter(([, , , words]) => matchesModel(words, query)).map(([id]) => id);
+  for (const item of catalog) for (const [id] of cardModels(item)) assert.ok(search(id).includes(item.slug), id);
+  assert.ok(models('nnunet-mlx', 'portal vein').includes('nnunet-veela'));
+  assert.ok(models('nnunet-mlx', 'prostate').includes('nnunet-promise12'));
+  assert.deepEqual(search('siam-v4'), ['siam']);
+  assert.match(body, /<li data-model="nnunet veela [^"]*">VEELA<\/li>/);
 });
 
 test('both abdominal 3D views expose a poster and a draggable 60 fps turntable', () => {

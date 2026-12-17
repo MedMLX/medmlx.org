@@ -168,7 +168,7 @@ export const runExamples = {
     prompt: 'Use MedMLX and LesionDiffusion to add a tumor inside the liver in ct.nii.gz using liver.nii.gz and a 30 × 30 × 20 mm bounding box.',
   },
   'med-vlm-mlx': {
-    id: 'medgemma', extras: 'all,mcp', package: 'medmlx', docs: 'docs/medvlm-bridge.md',
+    id: 'medgemma', install: 'uv tool install --python 3.13 "medmlx[mcp]" --with "med-vlm-mlx>=0.6.0"', package: 'medmlx', docs: 'docs/medvlm-bridge.md',
     before: ['uvx --from huggingface_hub hf download mlx-community/medgemma-1.5-4b-it-4bit --revision 762746b7a72b0b68dd8fa3f9aea5dc3980674d23 --local-dir medgemma'],
     args: "image_path=image.png 'prompt=Describe the image.' weights_path=medgemma output_dir=medgemma-out",
     prompt: 'Use MedMLX to ask MedGemma to describe image.png in my work folder, with the weights in the medgemma folder.',

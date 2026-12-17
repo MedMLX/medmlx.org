@@ -16,6 +16,32 @@ let announcerReset;
 
 // Catalog filtering and report command builder
 
+const namedModels = 3;
+
+/**
+ * When a search misses a card's own text, name the card's models it finds, best match first,
+ * in one line under the caption. Return how many matched.
+ */
+function showModels(item, query, own) {
+  const line = item.querySelector('.catalog-matches');
+  if (!line) return 0;
+  const rows = [...item.querySelectorAll('.catalog-models [data-model]')];
+  const terms = query.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const matches = own ? [] : rows.filter(row => renderer.matchesModel(row.dataset.model, query));
+  // Rank by where the terms first appear: ID, name and summary words come before output labels.
+  const rank = row => {
+    const words = row.dataset.model.split(' ');
+    return terms.reduce((sum, term) => sum + words.findIndex(word => word.startsWith(term)), 0);
+  };
+  const names = matches.sort((a, b) => rank(a) - rank(b)).map(row => row.textContent);
+  const shown = names.slice(0, namedModels);
+  const rest = names.length - shown.length;
+  line.textContent = rest ? `Includes ${shown.join(', ')} and ${rest} more`
+    : `Includes ${shown.length > 1 ? `${shown.slice(0, -1).join(', ')} and ` : ''}${shown.at(-1)}`;
+  line.hidden = !names.length;
+  return names.length;
+}
+
 /** Hide catalog items outside the current search and task; announce the count. */
 function filterCatalog({ updateQuery = false } = {}) {
   const search = document.querySelector('#model-search');
@@ -29,7 +55,8 @@ function filterCatalog({ updateQuery = false } = {}) {
     const groupPackages = new Set();
     let groupModels = 0;
     for (const item of group.querySelectorAll('.catalog-item')) {
-      const visible = (!task || group.dataset.task === task) && renderer.matchesModel(item.dataset.search, query);
+      const own = renderer.matchesModel(item.dataset.search, query);
+      const visible = (!task || group.dataset.task === task) && (showModels(item, query, own) > 0 || own);
       item.hidden = !visible;
       if (visible) {
         groupPackages.add(item.dataset.package);

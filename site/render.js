@@ -2,6 +2,7 @@
 // exporter can prerender every route and app.js can render the same markup.
 import { additionalRuntimes, runCommand, runExamples } from './models.js';
 import { modelCards } from './model-cards.js';
+import { registeredModels } from './model-index.js';
 import {
   medmlxInstallCommand, medmlxProjectCommand, medmlxServeCommand, medmlxSetupCommand,
   macosVersion, platformRequirement, pythonVersion, releases, uvInstallCommand,
@@ -267,7 +268,7 @@ function installAll(id) {
   return html`
     <div class="install-all">
       ${commandLine(id, medmlxInstallCommand, 'MedMLX install command')}
-      <p class="meta">Installs the <code>medmlx</code> command, its MCP server and every model family.
+      <p class="meta">Installs the <code>medmlx</code> command, its MCP server and every model family. <a href="/models/med-vlm-mlx/" data-route>MedGemma</a> installs on its own.
         Needs ${platformRequirement} and <a href="/get-started/" data-route>uv</a>.</p>
     </div>`;
 }
@@ -685,13 +686,12 @@ function catalogMeta(item) {
 
 // Terms visitors use that are absent from the short catalog descriptions.
 const searchAliases = {
-  'mlx-segment-ct': 'vista3d mlx-segment-ctmr MRI abdominal organs',
-  'nnunet-mlx': 'nnunet-pancreas nnunet-autopet nnunet-brats2021',
+  'mlx-segment-ct': 'vista3d MRI abdominal organs',
   'synthseg-mlx': 'MRI T1',
   'medsam2-mlx': 'MedSAM 2 CT lung nodule',
   'nninteractive-mlx': 'interactive prompt click box point MRI PET microscopy liver tumor',
   'biomedclip-mlx': 'CLIP zero-shot classification embeddings retrieval chest xray x-ray radiograph',
-  'unigradicon-mlx': 'multigradicon deformable alignment MRI displacement field',
+  'unigradicon-mlx': 'deformable alignment MRI displacement field',
   'biomedparse-mlx': 'CT abdominal organs',
   'swin-unetr-mlx': 'swinunetr',
   'unest-mlx': 'renal',
@@ -699,8 +699,6 @@ const searchAliases = {
   'lesiondiffusion-mlx': 'kidney',
   'flexray-mlx': 'chest xray x-ray ribs',
   'med-vlm-mlx': 'chest xray x-ray radiograph VQA',
-  'radimagenet-mlx': 'radimagenet-densenet121 radimagenet-inceptionv3 radimagenet-inceptionresnetv2',
-  'mlx-generate-ctmr': 'mlx-generate-ctmr-mr mlx-generate-ctmr-mr-brain',
 };
 
 // Reuse the preview text where it already fits on a gallery card.
@@ -709,9 +707,49 @@ function galleryCaption(slug) {
   return media.gallery ?? media.previewTask;
 }
 
+/**
+ * The registered models a catalog card covers, as [id, label, summary, search words] rows.
+ * A page inside a shared package (SIAM in nnunet-mlx) takes its own ID and `<slug>-` IDs;
+ * the package's card keeps the rest.
+ */
+export function cardModels(item) {
+  const owns = slug => ([id]) => id === slug || id.startsWith(`${slug}-`);
+  const rows = registeredModels[item.distribution];
+  if (item.slug !== item.distribution) return rows.filter(owns(item.slug));
+  const pages = catalog.filter(other => other.distribution === item.distribution && other.slug !== item.slug);
+  return rows.filter(row => !pages.some(page => owns(page.slug)(row)));
+}
+
+/** The model a card is named for: its only model, or the one with the card's own ID. */
+function mainModel(item) {
+  const models = cardModels(item);
+  return models.length === 1 ? models[0]
+    : models.find(([id]) => id === item.slug || id === item.distribution.replace(/-mlx$/, ''));
+}
+
+/** The card's own text includes its main model's words; its other models are searched apart. */
 function searchIndex(item) {
-  return [item.name, item.task, item.distribution, item.description, runExamples[item.slug].id,
-    galleryCaption(item.slug), searchAliases[item.slug]].join(' ').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return [item.name, item.task, item.distribution, item.description, galleryCaption(item.slug),
+    searchAliases[item.slug], mainModel(item)?.[3]]
+    .join(' ').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+/**
+ * The card's other models, by name without the family prefix ("VEELA" for "nnU-Net VEELA").
+ * A search that misses the card's own text but finds some of them names them in one line.
+ */
+function catalogModels(item) {
+  const main = mainModel(item);
+  const models = cardModels(item).filter(model => model !== main);
+  if (!models.length) return '';
+  const name = label => {
+    const short = label.startsWith(`${item.name} `) ? label.slice(item.name.length + 1) : label;
+    return short[0].toUpperCase() + short.slice(1);
+  };
+  return html`<p class="catalog-matches" hidden></p>
+    <ul class="catalog-models" hidden>
+      ${models.map(([, label, , words]) => html`<li data-model="${words}">${name(label)}</li>`)}
+    </ul>`;
 }
 
 /** Search in any word order. Short modality codes must match whole words. */
@@ -794,6 +832,7 @@ function modelsPage(search = '') {
                   <p class="gallery-caption">${galleryCaption(item.slug)}</p>
                   <p class="list-description">${item.slug === 'siam' ? 'Segment brain tissue, vessels, skull and scalp in head MRI or CT.' : item.description}</p>
                   ${catalogFacts(modelCards[item.slug])}
+                  ${catalogModels(item)}
                 </div>
                 ${catalogMeta(item)}
                 <details class="install-details">
@@ -805,9 +844,9 @@ function modelsPage(search = '') {
           </ul>
         </section>`)}
       </div>
-      <p class="link-row catalog-links-below"><a href="#install-every-model">Install every model</a> <a href="#request-model">Missing a model? Request a port</a></p>
+      <p class="link-row catalog-links-below"><a href="#install-every-model">Install all models</a> <a href="#request-model">Missing a model? Request a port</a></p>
       <section id="install-every-model" class="catalog-install" aria-labelledby="install-every-model-title" tabindex="-1">
-        <h2 id="install-every-model-title">Install every model</h2>
+        <h2 id="install-every-model-title">Install all models</h2>
         ${installAll('models-install')}
       </section>
       <section id="request-model" class="model-request" aria-labelledby="request-model-title" tabindex="-1">
@@ -927,7 +966,7 @@ function gettingStartedPage() {
       <ol class="steps">
         ${installStep('uv-install-command', 'Install uv', html`Skip this step if <code>uv --version</code> already works.`,
           uvInstallCommand, html`<p class="note">Open a new terminal window after installation.</p>`)}
-        ${installStep('medmlx-install-command', 'Install MedMLX', 'Installs all model families and the MCP server.',
+        ${installStep('medmlx-install-command', 'Install MedMLX', html`Installs the MCP server and every model family. <a href="/models/med-vlm-mlx/" data-route>MedGemma</a> installs on its own.`,
           medmlxInstallCommand, html`<details>
             <summary>Smaller installs and troubleshooting</summary>
             <p>To install <a href="https://docs.astral.sh/uv/">uv</a> with Homebrew, use <code>brew install uv</code>. MedMLX uses uv to install Python ${pythonVersion} and its packages.</p>
@@ -1131,7 +1170,7 @@ function cliPage() {
       <div class="doc-body">
         <section class="guide-section" id="install" aria-labelledby="install-title">
           <h2 id="install-title">Install</h2>
-          <p>This installs the <code>medmlx</code> command and the MCP server with every model family. You need ${platformRequirement} and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>.</p>
+          <p>This installs the <code>medmlx</code> command and the MCP server with every model family. <a href="/models/med-vlm-mlx/" data-route>MedGemma</a> installs on its own. You need ${platformRequirement} and <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>.</p>
           ${terminal('cli-install', 'Install MedMLX', cliExamples.install)}
           <p>For a smaller install, replace <code>all</code> with <code>segment</code>, <code>generate</code> or <code>vision</code>. Weights download the first time you run a model, and each set keeps its own license.</p>
         </section>
