@@ -58,11 +58,13 @@ to rebuild the GitHub animation in `docs/homepage.webp`. It uses the same six
 scenes, the site wordmark and IBM Plex Sans. Add `--check` to compare the
 render with the saved animation without replacing it.
 
-The GitHub and Hugging Face gallery uses 12 catalog panels from this directory.
-Run `node docs/social/render_social_card.mjs "$CHROME" gallery ../medmlx/docs/gallery.jpg`
-from the website checkout. Use that JPEG for `showcase/medmlx.jpg` in the
-Hugging Face profile. Keep the panel names in the package’s third-party
-notices in sync with `docs/social/gallery.html`.
+The GitHub and Hugging Face profiles share a gallery of 12 catalog panels.
+Set `CHROME` to the Chrome or chrome-headless-shell executable and run
+`node docs/social/render_social_card.mjs "$CHROME" gallery "$OUTPUT/medmlx.jpg"`.
+The [gallery](https://huggingface.co/spaces/MedMLX/README/resolve/main/showcase/medmlx.jpg)
+uses the SynthSeg cortical surface from OpenNeuro ds000001 and the two
+Radiomics maps from AMOS22. Keep the package’s third-party notices in sync
+with `docs/social/gallery.html`.
 
 `sources.json` records documentation source commits and crops, the computed
 radiomics asset, the cropped SIAM render, and the six three-panel scenes.

@@ -1,8 +1,9 @@
 // Render the catalog-based social cards or the shared profile gallery.
 // Render with headless Chrome and the fonts specified by each template:
-//   node docs/social/render_social_card.mjs [path to chrome or chrome-headless-shell] [card name]
+//   node docs/social/render_social_card.mjs "$CHROME" [card name]
 import { catalog, modelMedia } from '../../site/render.js';
 import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -10,8 +11,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const chrome = process.argv[2] || process.env.CHROME
-  || `${os.homedir()}/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell`;
+const chrome = process.argv[2] || process.env.CHROME;
+if (!chrome) throw new Error('Pass the Chrome or chrome-headless-shell executable, or set CHROME');
 const card = process.argv[3] || 'models';
 const gallery = card === 'gallery';
 const [width, height] = gallery ? [1800, 2040] : [1200, 630];
@@ -25,7 +26,9 @@ const profile = await mkdtemp(path.join(os.tmpdir(), 'medmlx-card-'));
 const port = 9350;
 const browser = spawn(chrome, [`--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
   '--headless=new', '--disable-gpu', '--hide-scrollbars', '--allow-file-access-from-files', 'about:blank'], { stdio: 'ignore' });
+const closed = new Promise(resolve => browser.once('close', resolve));
 try {
+  await once(browser, 'spawn');
   let targets;
   for (let i = 0; i < 50 && !targets; i++) {
     try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(100); }
@@ -71,8 +74,7 @@ try {
   socket.close();
 } finally {
   // Remove the profile only after Chrome has exited and released it.
-  const exited = new Promise(resolve => browser.once('exit', resolve));
-  browser.kill();
-  await exited;
+  if (browser.pid && browser.exitCode === null && browser.signalCode === null) browser.kill();
+  await closed;
   await rm(profile, { recursive: true, force: true });
 }
