@@ -222,7 +222,7 @@ export const modelCards = {
         {
           "text": "One 3D head scan saved as a NIfTI file: MRI of any contrast, or CT.",
           "sources": [
-            "| `siam` | `siam` | `image_path`: one head MRI of any contrast, or CT | [MedMLX/siam](https://huggingface.co/MedMLX/siam) |",
+            "| `siam-v4` | `siam_v4` | `image_path`: one head MRI of any contrast, or CT | [RomainValabregue/siam-model-v04](https://huggingface.co/RomainValabregue/siam-model-v04) (selective) |",
             "NIfTI channels"
           ]
         }
@@ -230,28 +230,30 @@ export const modelCards = {
       [
         "Output",
         {
-          "text": "A label map on the input scan’s grid. Its 17 labels cover gray and white matter, CSF and ventricles, cerebellar gray matter, deep nuclei, hippocampus and amygdala, dura, vessels, skull and scalp, plus **Anomalies** (17) for pathology such as tumors.",
+          "text": "A label map of eight head tissues on the input scan’s grid: gray matter, thalamus, deep nuclei, white matter, cerebellum, CSF, skull and head. `regions=` divides tissues into sub-regions, and `regroup_regions=True` merges them into one map with cortical areas, plus a map of the lobes.",
           "sources": [
-            "17 labels cover gray and white matter, CSF and ventricles, cerebellar gray matter, deep nuclei, hippocampus and amygdala, dura, vessels, skull and scalp, plus `Anomalies` (17) for pathology.",
-            "returns labels on the input grid"
+            "default runs the 1 mm → 0.5 mm tissue cascade (8 foreground tissue classes: `GM`, `Thal`, `deep_nuclei`, `WM`, `Cereb`, `CSF`, `Skull`, `Head`).",
+            "`regions=` accepts `\"none\"`, `\"all\"`, or a subset of `CSF`, `GM_allen`, `GM_AssN`, `WM`, `Cereb`, `deep_nuclei`, `Thal`, `Head`, `Skull`, and `Lesion`.",
+            "`regroup_regions=True` merges only the requested sub-regions into `All_lab_Allen_*` or `All_lab_AssN_*` plus `Lobes_*` using the pinned upstream CSV tables"
           ]
         }
       ],
       [
-        "Training",
+        "Version",
         {
-          "text": "Trained by its authors on synthetic images; one model covers any MRI contrast or CT.",
+          "text": "SIAM v4, from the original `siam-pred -m 4`. SIAM v0.3 stays available as `siam`.",
           "sources": [
-            "**SIAM** v0.3 is the contrast-agnostic head tissue model by Valabregue et al. ([repository](https://github.com/romainVala/SIAM), [paper](https://arxiv.org/abs/2605.02737)), trained on synthetic images."
+            "**SIAM v4** (`siam-v4`) ports upstream `siam-pred -m 4`",
+            "separately from `siam` v0.3, leaving v0.3 weights and defaults unchanged."
           ]
         }
       ],
       [
         "Run",
         {
-          "text": "In Python, `nnunet_mlx.named_models.siam.run(image_path=..., output_dir=...)` returns the label map as `outputs[\"mask\"]`. In MedMLX the model is `siam`.",
+          "text": "In Python, `nnunet_mlx.named_models.siam_v4.run()` takes `image_path` and `output_dir` and returns the label map as `outputs[\"mask\"]`. In MedMLX the model is `siam-v4`.",
           "sources": [
-            "| `siam` | `siam` | `image_path`: one head MRI of any contrast, or CT | [MedMLX/siam](https://huggingface.co/MedMLX/siam) |",
+            "| `siam-v4` | `siam_v4` | `image_path`: one head MRI of any contrast, or CT | [RomainValabregue/siam-model-v04](https://huggingface.co/RomainValabregue/siam-model-v04) (selective) |",
             "Every `run` takes `output_dir`, `weights_path` and `overwrite`, and returns the label map on the input grid as `outputs[\"mask\"]`",
             "Use the [MedMLX MCP server](https://github.com/MedMLX/medmlx/blob/main/docs/mcp.md) to run the named models from an MCP client."
           ]
@@ -260,33 +262,40 @@ export const modelCards = {
     ],
     "limitations": [
       {
-        "text": "The five folds are averaged without mirroring, as the original `siam-pred` does; `fold=` runs one fold. For small heads, `voxel_size=` matches SIAM’s `-voxelsize`.",
+        "text": "By default a 1 mm model runs first and a 0.5 mm model refines it. `lowres=True` runs the 1 mm model alone.",
         "sources": [
-          "like `siam-pred`, the runner predicts on the volume reoriented to RAS without interpolation, averages the five folds without mirroring, and returns labels on the input grid.",
-          "`voxel_size=` reproduces `-voxelsize` for small heads and `fold=` selects one fold."
+          "default runs the 1 mm → 0.5 mm tissue cascade",
+          "`lowres=True` runs the 1 mm tissue model alone"
+        ]
+      },
+      {
+        "text": "Each run downloads only the weights its mode and regions need.",
+        "sources": [
+          "downloads only the safetensors folds and metadata needed for the requested mode and regions"
         ]
       }
     ],
     "measurements": [
       {
-        "table": [{"model":"SIAM","weight":0,"peak":"about 16 GB","input":"Typical head MRI; larger fields of view need more"}],
+        "table": [{"model":"SIAM v4","weight":0,"peak":"9.9 GB","input":"Full-head T1 MRI, one fold"}],
         "sources": [
-          "a typical head MRI needs about 16 GB, more for larger fields of view."
+          "| `siam-v4` | 0.4–20.4 GB (selective) | 9.9 GB | 192×192×160 T1 MRI, one fold, 0.5 mm `Head_P2` stage |"
         ]
       }
     ],
     "weights": [
       {
-        "name": "SIAM v0.3 weights",
-        "url": "https://huggingface.co/MedMLX/siam",
-        "revision": "0c861ad842f262401928c910725acf5ecb60ed69",
-        "size": "2.8 GB"
+        "name": "SIAM v4 weights",
+        "url": "https://huggingface.co/RomainValabregue/siam-model-v04",
+        "revision": "e8f482dbae230d2b7276cfd1f9ec5942cb6ab781",
+        "size": "20.4 GB"
       }
     ],
     "terms": {
-      "text": "Software: [Apache-2.0](https://github.com/MedMLX/nnunet-mlx/blob/v0.12.0/LICENSE). SIAM weights: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), by Valabregue et al., converted from the [original release](https://zenodo.org/records/17733431).",
+      "text": "Software: [Apache-2.0](https://github.com/MedMLX/nnunet-mlx/blob/v0.12.0/LICENSE). SIAM v4 weights come from the authors’ Hugging Face repository, which publishes no license file or model card. MedMLX downloads them from there and does not redistribute them.",
       "sources": [
-        "[Apache-2.0](https://github.com/MedMLX/nnunet-mlx/blob/v0.12.0/LICENSE). See [third-party notices](https://github.com/MedMLX/nnunet-mlx/blob/v0.12.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms."
+        "[Apache-2.0](https://github.com/MedMLX/nnunet-mlx/blob/v0.12.0/LICENSE). See [third-party notices](https://github.com/MedMLX/nnunet-mlx/blob/v0.12.0/THIRD_PARTY_NOTICES.md). Model weights retain their publisher terms.",
+        "That Hugging Face repository publishes no `LICENSE` file or model card; weights are fetched from upstream and not redistributed."
       ]
     }
   },

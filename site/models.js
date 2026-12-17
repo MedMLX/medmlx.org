@@ -11,9 +11,9 @@ export const additionalRuntimes = [
   { name: 'FDG PET/CT', distribution: 'fdg-pet-ct-mlx', task: 'Generation', description: 'Synthetic FDG PET from CT and organ labels, with scanner blur, scatter and count noise.' },
   {
     slug: 'siam', name: 'SIAM', distribution: 'nnunet-mlx', task: 'Segmentation',
-    description: 'Contrast-agnostic segmentation of the whole head from any MRI contrast or CT: brain tissues, deep nuclei, CSF, dura, vessels, skull and scalp, with an anomaly label.',
+    description: 'Contrast-agnostic segmentation of the whole head from any MRI contrast or CT: brain tissues, cortical areas, deep nuclei, ventricles, vessels, eyes, skull and scalp.',
     upstream: {
-      name: 'SIAM v0.3', authors: 'Valabregue et al.',
+      name: 'SIAM v4', authors: 'Valabregue et al.',
       repository: 'https://github.com/romainVala/SIAM', paper: 'https://arxiv.org/abs/2605.02737',
       citation: 'Valabregue, R., Khemir, I., Bardinet, E., Rousseau, F., Auzias, G. & Dorent, R. (2026). SIAM: Head and Brain MRI Segmentation from Few High-Quality Templates via Synthetic Training. arXiv:2605.02737.',
     },
@@ -77,9 +77,11 @@ export const runExamples = {
     also: '`nnunet-pancreas`, `nnunet-autopet` and `nnunet-brats2021` run the other nnU-Net models.',
   },
   siam: {
-    id: 'siam',
-    args: 'image_path=head.nii.gz output_dir=siam',
-    prompt: 'Use MedMLX to segment head.nii.gz in my work folder with SIAM.',
+    id: 'siam-v4',
+    args: 'image_path=head.nii.gz regions=CSF,GM_allen,WM,Cereb,deep_nuclei,Thal,Head,Skull regroup_regions=true output_dir=siam',
+    prompt: 'Use MedMLX to segment head.nii.gz in my work folder with SIAM v4, with cortical areas and lobes.',
+    output: 'The combined map is written to `siam/All_lab_Allen_*.nii.gz` and the lobes to `siam/Lobes_GMAllen_*.nii.gz`.',
+    also: 'Without `regions` and `regroup_regions`, SIAM v4 writes the eight head tissues alone. `siam` runs SIAM v0.3.',
   },
   'mlx-segment-ct': {
     id: 'mlx-segment-ct',

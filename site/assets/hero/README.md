@@ -23,7 +23,7 @@ encode the social preview artwork losslessly from the repository root.
 ```sh
 uv run docs/hero/render_musclemap_views.py spin --labels MUSCLE_LABELS.nii.gz --poster-only
 uv run docs/hero/render_totalseg_spin.py TOTAL_LABELS.nii.gz --poster-only
-uv run docs/hero/render_siam_views.py poster --labels SIAM_LABELS.nii.gz --run SIAM_RESULT.json
+uv run docs/hero/render_siam_views.py poster --run SIAM_V4_RUN
 uv run docs/hero/render_model_spins.py segresnet KIDNEY_LABELS.nii.gz KIDNEY_RESULT.json
 cwebp -lossless -m 6 parc-2.png -o site/assets/hero/synthseg-cortex.webp
 ```
@@ -199,11 +199,14 @@ fades to black. `docs/hero/render_totalseg_spin.py` renders it and writes
 
 ## SIAM views
 
-`siam-spin.mp4` turns the nnunet-mlx `siam()` labels for the OpenNeuro ds000001
-sub-01 T1 through 1,200 angles 0.3° apart, at 60 fps (a 20-second turn): marching-cubes surfaces with
-translucent scalp and skull, and one octant cut from the scalp, skull, cortex,
-white matter and vessels to show the deep nuclei. `siam-slices.mp4` scrolls through
-the same labels over the T1, from where the head reaches 15% of its widest section to just below the cerebellum,
+`siam-spin.mp4` turns the nnunet-mlx SIAM v4 labels for the OpenNeuro ds000001
+sub-01 T1 through 1,200 angles 0.3° apart, at 60 fps (a 20-second turn). The run used
+`regions=CSF,GM_allen,WM,Cereb,deep_nuclei,Thal,Head,Skull` and `regroup_regions=True`;
+its output folder, with the result saved as `result.json`, is the renderer's `--run`.
+The renderer groups the 358 structures into display classes and colors the cortex
+by lobe. The spin draws marching-cubes surfaces with translucent scalp and skull,
+and one octant cut from the scalp, skull, cortex, white matter and vessels to show
+the deep nuclei. `siam-slices.mp4` scrolls through the same labels over the T1, from where the head reaches 15% of its widest section to just below the cerebellum,
 and back up at 20 fps; broad tissues are filled without outlines, and no label is drawn over
 the zeroed, defaced face. Both come from
 `docs/hero/render_siam_views.py`, which writes `siam-spin-run.json` and

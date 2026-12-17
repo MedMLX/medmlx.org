@@ -11,12 +11,15 @@
 # ///
 """Render the drag-to-rotate and slice views on the SIAM model page.
 
-    uv run docs/hero/render_siam_views.py spin --labels MASK.nii.gz --run RESULT.json
-    uv run docs/hero/render_siam_views.py slices --mri T1.nii.gz --labels MASK.nii.gz --run RESULT.json
+    uv run docs/hero/render_siam_views.py spin --run RUN
+    uv run docs/hero/render_siam_views.py slices --mri T1.nii.gz --run RUN
 
-MASK is the label map that nnunet-mlx's ``siam()`` wrote for the OpenNeuro ds000001
-sub-01 T1 (CC0, defaced), and RESULT the runner's returned result saved as JSON.
-Nothing is segmented here, and the labels are never edited.
+RUN is the output folder of nnunet-mlx's SIAM v4 runner for the OpenNeuro ds000001
+sub-01 T1 (CC0, defaced), with ``regions=CSF,GM_allen,WM,Cereb,deep_nuclei,Thal,Head,Skull``
+and ``regroup_regions=True``; it holds the runner's returned result saved as
+``result.json``. Nothing is segmented here. The 358 structures of the combined map
+are grouped into the display classes below, and the cortex takes its lobe from the
+lobe map; the saved maps are never edited.
 
 spin: each drawn label becomes a marching-cubes surface of the lightly smoothed
 label with a per-tissue PBR material. Scalp and skull are translucent so the cortex
@@ -56,13 +59,27 @@ ASSETS = ROOT / 'site/assets/hero'
 FRAME = (960, 720)
 SOURCE = {'dataset': 'OpenNeuro ds000001', 'case': 'sub-01 T1w', 'license': 'CC0', 'note': 'defaced'}
 
-LABELS = {1: 'GM', 2: 'WM', 3: 'CSF', 4: 'CSFv', 5: 'cerGM', 6: 'Thal', 7: 'Pal', 8: 'Put', 9: 'Caud',
-          10: 'Accu', 11: 'Amyg', 12: 'Hippo', 13: 'Dura', 14: 'vascular', 15: 'Skull', 16: 'Head',
-          17: 'Anomalies'}
-# The palette of the MedMLX/siam model card figure.
-COLOURS = {1: '#3d8bfd', 2: '#f4c95d', 3: '#20c9b5', 4: '#0e9f8e', 5: '#7bd389', 6: '#ff6b9a',
-           7: '#b388ff', 8: '#ff9f43', 9: '#f15bb5', 10: '#fee440', 11: '#5ee7ff', 12: '#9d8df1',
-           13: '#c08552', 14: '#c9184a', 15: '#efe8da', 16: '#d9a88a', 17: '#ff2b2b'}
+# Display classes. Values 2-16 keep the SIAM v0.3 page's classes and palette (the
+# MedMLX/siam model card figure); the cortex is colored by lobe.
+LABELS = {2: 'WM', 3: 'CSF', 4: 'Ventricles', 5: 'Cerebellum', 6: 'Thalamus', 7: 'Pallidum and other deep nuclei',
+          8: 'Putamen', 9: 'Caudate', 10: 'Accumbens', 11: 'Amygdala', 12: 'Hippocampus', 14: 'Vessels',
+          15: 'Skull', 16: 'Head', 21: 'Frontal', 22: 'Temporal', 23: 'Parietal', 24: 'Occipital',
+          25: 'Limbic', 26: 'Insular', 30: 'Eyeball', 31: 'Eye muscles', 32: 'Optic nerve'}
+COLOURS = {2: '#f4c95d', 3: '#20c9b5', 4: '#0e9f8e', 5: '#7bd389', 6: '#ff6b9a', 7: '#b388ff', 8: '#ff9f43',
+           9: '#f15bb5', 10: '#fee440', 11: '#5ee7ff', 12: '#9d8df1', 14: '#c9184a', 15: '#efe8da',
+           16: '#d9a88a', 21: '#4f8ff7', 22: '#f59e5b', 23: '#7bd389', 24: '#c18cff', 25: '#ff6b9a',
+           26: '#20c9b5', 30: '#eef2f6', 31: '#d0573f', 32: '#ffd166'}
+# SIAM v4 tissue classes, and the lobe map's left and right values for each cortical class.
+TISSUE = {'GM': 1, 'Thal': 2, 'deep_nuclei': 3, 'WM': 4, 'Cereb': 5, 'CSF': 6, 'Skull': 7, 'Head': 8}
+LOBES = {21: (1, 2), 22: (3, 4), 23: (5, 6), 24: (7, 8), 25: (9, 10), 26: (11, 12), 12: (13, 14), 11: (15, 16)}
+# Structures of the combined map named by these fragments take the class over their tissue's.
+NAMED = ((9, ('caudate',)), (8, ('putamen',)), (10, ('accumbens',)), (4, ('ventricle', 'aqueduct')),
+         (14, ('vascular_brain', 'vascular_head')), (30, ('Eye_ball',)), (31, ('Eye_muscle',)),
+         (32, ('nerve_II_optic',)))
+GROUPING = ('head tissue as Head; skull tissue as Skull except nasal and ear air; white matter as WM; CSF as CSF; '
+            'cerebellum as Cerebellum; thalamus as Thalamus; other deep nuclei as Pallidum and other deep '
+            'nuclei; gray matter by lobe, with hippocampus and amygdala from the lobe map; then caudate, '
+            'putamen, accumbens, ventricles, vessels, eyeballs, eye muscles and optic nerves by structure name')
 
 
 def rgb(value):
@@ -91,19 +108,46 @@ def encode(frames, video, fps, keyframes, crf):
     return arguments, count
 
 
-def runner(path):
-    """The runner's saved result, with output paths reduced to file names."""
-    result = json.loads(path.read_text())
+def runner(run):
+    """The runner's saved result, with output paths reduced to file names.
+
+    The per-output label tables (372 names for the combined map) are left out.
+    """
+    result = json.loads((run / 'result.json').read_text())
     result['outputs'] = {role: Path(value).name for role, value in result.get('outputs', {}).items()}
+    result.pop('artifacts', None)
     return result
 
 
-def load_labels(path):
-    image = nib.as_closest_canonical(nib.load(path))
-    labels = np.asarray(image.dataobj).astype(np.int16)
-    found = {int(v) for v in np.unique(labels) if v}
-    if not found <= set(LABELS):
-        raise ValueError(f'Labels outside the SIAM table: {sorted(found - set(LABELS))}')
+def load_labels(run):
+    """The run's maps as display classes on the canonical grid."""
+    result = json.loads((run / 'result.json').read_text())
+    outputs = {role: run / Path(value).name for role, value in result['outputs'].items()}
+    names = {int(item['value']): item['name'] for item in result['artifacts']['regrouped']['labels']}
+    image = nib.as_closest_canonical(nib.load(outputs['regrouped']))
+    combined = np.asarray(image.dataobj).astype(np.int16)
+    tissue = np.asarray(nib.as_closest_canonical(nib.load(outputs['mask'])).dataobj).astype(np.int16)
+    lobes = np.asarray(nib.as_closest_canonical(nib.load(outputs['lobes'])).dataobj).astype(np.int16)
+    if not tissue.shape == lobes.shape == combined.shape:
+        raise ValueError('SIAM v4 maps must share one voxel grid')
+    short = {value: name.removeprefix('R_').removeprefix('L_') for value, name in names.items()}
+
+    def named(*fragments):
+        return np.isin(combined, [v for v, name in short.items() if any(f in name for f in fragments)])
+
+    labels = np.zeros(combined.shape, dtype=np.int16)
+    labels[tissue == TISSUE['Head']] = 16
+    labels[(tissue == TISSUE['Skull']) & ~named('Air', 'air')] = 15
+    labels[tissue == TISSUE['WM']] = 2
+    labels[tissue == TISSUE['CSF']] = 3
+    labels[tissue == TISSUE['Cereb']] = 5
+    labels[tissue == TISSUE['Thal']] = 6
+    labels[tissue == TISSUE['deep_nuclei']] = 7
+    labels[tissue == TISSUE['GM']] = 21
+    for value, pair in LOBES.items():
+        labels[np.isin(lobes, pair)] = value
+    for value, fragments in NAMED:
+        labels[named(*fragments)] = value
     return image, labels
 
 
@@ -116,15 +160,14 @@ ELEVATION = 18.0
 SUPERSAMPLE = 2
 FADE = 0.12
 OPACITY = {16: 0.16, 15: 0.30}
-# CSF and dura are thin shells over the brain that would hide it; Anomalies is drawn
-# when present.
-DRAWN = (16, 15, 1, 2, 5, 4, 6, 7, 8, 9, 10, 11, 12, 14, 17)
-CUT = {16, 15, 1, 2, 14}
+# Eye muscles would cover the eyeballs from the front.
+DRAWN = (16, 15, 21, 22, 23, 24, 25, 26, 2, 5, 4, 6, 7, 8, 9, 10, 11, 12, 14, 30, 32)
+CUT = {16, 15, 21, 22, 23, 24, 25, 26, 2, 14}
 # (roughness, clear-coat strength, coat roughness, chroma)
 MATERIALS = {'skin': (0.55, 0.15, 0.35, 0.9), 'bone': (0.85, 0.0, 0.2, 1.0),
              'brain': (0.45, 0.25, 0.25, 0.85), 'deep': (0.35, 0.35, 0.2, 1.0),
              'vessel': (0.3, 0.6, 0.15, 1.0)}
-KIND = {16: 'skin', 15: 'bone', 1: 'brain', 2: 'brain', 5: 'brain', 14: 'vessel'}
+KIND = {16: 'skin', 15: 'bone', 2: 'brain', 5: 'brain', 14: 'vessel', **dict.fromkeys(range(21, 27), 'brain')}
 LIGHTS = (((-900.0, -1100.0, 1300.0), 2.6), ((1100.0, 600.0, 300.0), 0.5),
           ((300.0, 1100.0, 700.0), 1.0), ((0.0, -200.0, -1200.0), 0.25))
 
@@ -161,7 +204,9 @@ def spin(args):
     import vtk
     from vtk.util.numpy_support import numpy_to_vtk
 
-    image, labels = load_labels(args.labels)
+    image, labels = load_labels(args.run)
+    # CSF is a thin shell over the brain that would hide it; it also stays out of the framing.
+    labels[labels == 3] = 0
     spacing = [float(z) for z in image.header.get_zooms()[:3]]
     if not np.allclose(image.affine[:3, :3], np.diag(spacing)):
         raise ValueError('Surface rendering requires an axis-aligned canonical voxel grid')
@@ -294,11 +339,11 @@ def spin(args):
     arguments, count = encode(frames(), video, SPIN_FPS, SPIN_KEYFRAMES, SPIN_CRF)
     record = {
         'schema_version': 1,
-        'method': 'marching-cubes surfaces of a saved nnunet-mlx siam() label map, rendered from '
+        'method': 'marching-cubes surfaces of saved nnunet-mlx SIAM v4 label maps, rendered from '
                   f'{SPIN_FRAMES} camera angles about the vertical axis',
         'package': 'nnunet-mlx', 'source': SOURCE, 'runners': [runner(args.run)],
         'display': {
-            'renderer': 'docs/hero/render_siam_views.py spin', 'labels_drawn': drawn,
+            'renderer': 'docs/hero/render_siam_views.py spin', 'grouping': GROUPING, 'labels_drawn': drawn,
             'translucent': {LABELS[k]: v for k, v in OPACITY.items()},
             'cut': 'left, posterior and superior octant of the brain center removed from '
                    + ', '.join(LABELS[v] for v in sorted(CUT)),
@@ -324,12 +369,14 @@ def spin(args):
 SLICE_FPS, SLICE_KEYFRAMES, SLICE_CRF = 20, 8, 20
 MARGIN = 0.92
 FILL = 0.42
-CONTEXT_FILL = {16: 0.12, 15: 0.22, 13: 0.30}
+CONTEXT_FILL = {16: 0.12, 15: 0.22}
 PAD_BELOW_CEREBELLUM = 6
 # The stack starts where the head is 15% of its widest section: higher slices are specks.
 TOP_SECTION = 0.15
 # Broad tissues are filled only; at this resolution their outlines turn the cortex to noise.
-FILL_ONLY = {1, 2, 3, 13, 15, 16}
+FILL_ONLY = {2, 3, 15, 16, 21, 22, 23, 24, 25, 26}
+# The defacing zeroed part of the eyes, so the slices show the brain, its fluid and the head.
+SLICE_DRAWN = (set(DRAWN) | {3}) - {30, 32}
 
 
 def display(volume):
@@ -339,7 +386,7 @@ def display(volume):
 
 def slices(args):
     mri_image = nib.as_closest_canonical(nib.load(args.mri))
-    image, labels_ras = load_labels(args.labels)
+    image, labels_ras = load_labels(args.run)
     if mri_image.shape != image.shape or not np.allclose(mri_image.affine, image.affine, atol=1e-4):
         raise ValueError('MRI and labels must share one voxel grid')
     spacing = [float(z) for z in mri_image.header.get_zooms()[:3]]
@@ -360,7 +407,7 @@ def slices(args):
     scale = min(FRAME[0] * MARGIN / physical[0], FRAME[1] * MARGIN / physical[1])
     size = (round(physical[0] * scale), round(physical[1] * scale))
     offset = ((FRAME[0] - size[0]) // 2, (FRAME[1] - size[1]) // 2)
-    present = sorted(int(v) for v in np.unique(labels[first:last + 1]) if v)
+    present = sorted(int(v) for v in np.unique(labels[first:last + 1]) if v in SLICE_DRAWN)
 
     frames, counts = [], []
     for k in range(first, last + 1):
@@ -395,10 +442,10 @@ def slices(args):
     Image.fromarray(frames[poster]).save(ASSETS / 'siam-slices-poster.webp', quality=88, method=6)
     record = {
         'schema_version': 1,
-        'method': 'nnunet-mlx siam() label map over its source MRI, shown as axial slices',
+        'method': 'nnunet-mlx SIAM v4 label maps over their source MRI, shown as axial slices',
         'package': 'nnunet-mlx', 'source': SOURCE, 'runners': [runner(args.run)],
         'display': {
-            'renderer': 'docs/hero/render_siam_views.py slices',
+            'renderer': 'docs/hero/render_siam_views.py slices', 'grouping': GROUPING,
             'intensity_window': 'MRI 0.5th to 99.6th percentile inside the head',
             'slices': [first, last], 'slice_count': last - first + 1,
             'range': f'from the first slice where the head is {TOP_SECTION:.0%} of its widest section to {PAD_BELOW_CEREBELLUM} slices below the cerebellum',
@@ -407,7 +454,7 @@ def slices(args):
             'context_fill_opacity': {LABELS[k]: v for k, v in CONTEXT_FILL.items()},
             'outline_px': 2, 'outlines': 'every label except ' + ', '.join(LABELS[v] for v in sorted(FILL_ONLY)),
             'labels_shown': {LABELS[v]: COLOURS[v] for v in present},
-            'mask_resampling': 'bilinear indicator, thresholded at 0.5; labels not edited',
+            'mask_resampling': 'bilinear indicator, thresholded at 0.5; maps not edited',
             'defaced_voxels': 'labels not drawn where the defaced MRI is zero',
             'poster_slice': first + poster,
             'orientation': 'radiological: patient right on image left, anterior at top',
@@ -426,9 +473,9 @@ def slices(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('view', choices=('spin', 'poster', 'slices'))
-    parser.add_argument('--labels', type=Path, required=True)
     parser.add_argument('--mri', type=Path, help='the source MRI (slices only)')
-    parser.add_argument('--run', type=Path, required=True, help="siam()'s result, saved as JSON")
+    parser.add_argument('--run', type=Path, required=True,
+                        help='the SIAM v4 output folder, with its result saved as result.json')
     args = parser.parse_args()
     if args.view == 'slices':
         if args.mri is None:

@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "method": "marching-cubes surfaces of a saved nnunet-mlx siam() label map, rendered from 1200 camera angles about the vertical axis",
+ "method": "marching-cubes surfaces of saved nnunet-mlx SIAM v4 label maps, rendered from 1200 camera angles about the vertical axis",
  "package": "nnunet-mlx",
  "source": {
   "dataset": "OpenNeuro ds000001",
@@ -11,195 +11,350 @@
  "runners": [
   {
    "outputs": {
-    "mask": "mask.nii.gz"
+    "mask": "siamV04openneuro_ds000001_sub-01_T1w.nii.gz",
+    "first_stage": "Pre_siamV04openneuro_ds000001_sub-01_T1w.nii.gz",
+    "region_CSF": "siamV04openneuro_ds000001_sub-01_T1w.nii.gz",
+    "region_Cereb": "siamV04openneuro_ds000001_sub-01_T1w.nii.gz",
+    "region_GM_allen": "siamV04openneuro_ds000001_sub-01_T1w.nii.gz",
+    "region_Head": "siamV04openneuro_ds000001_sub-01_T1w.nii.gz",
+    "region_Skull": "siamV04openneuro_ds000001_sub-01_T1w.nii.gz",
+    "region_Thal": "siamV04openneuro_ds000001_sub-01_T1w.nii.gz",
+    "region_WM": "siamV04openneuro_ds000001_sub-01_T1w.nii.gz",
+    "region_deep_nuclei": "siamV04openneuro_ds000001_sub-01_T1w.nii.gz",
+    "regrouped": "All_lab_Allen_siamV04openneuro_ds000001_sub-01_T1w.nii.gz",
+    "lobes": "Lobes_GMAllen_siamV04openneuro_ds000001_sub-01_T1w.nii.gz"
    },
    "details": {
-    "weights_revision": "3a581a2805e5f460a6dcfe65e68a8e3bf5158521",
+    "upstream_siam_commit": "0d3e032a8bd74ceb56683d9defab696406284abd",
+    "upstream_nnunet_commit": "9920db74331c3a8a6813357c9ba4fde5e5104998",
+    "weights_revision": "e8f482dbae230d2b7276cfd1f9ec5942cb6ab781",
+    "mode": "cascade",
+    "lowres": false,
+    "regions_requested": [
+     "CSF",
+     "GM_allen",
+     "WM",
+     "Cereb",
+     "deep_nuclei",
+     "Thal",
+     "Head",
+     "Skull"
+    ],
+    "regions_skipped_small": [],
+    "nb_fold": 0,
+    "zoom": 0.0,
+    "zoom_highres_only": false,
+    "save_probabilities": false,
+    "save_highres": false,
+    "regroup_regions": true,
+    "regroup_table": "All_lab_Allen_remaps",
+    "regroup_fallback_tissues": {},
+    "precision": "fast-fp32",
+    "backend": "metal",
     "labels": [
      {
-      "name": "background",
-      "value": 0
+      "value": 0,
+      "name": "background"
      },
      {
-      "name": "GM",
-      "value": 1
+      "value": 1,
+      "name": "GM"
      },
      {
-      "name": "WM",
-      "value": 2
+      "value": 2,
+      "name": "Thal"
      },
      {
-      "name": "CSF",
-      "value": 3
+      "value": 3,
+      "name": "deep_nuclei"
      },
      {
-      "name": "CSFv",
-      "value": 4
+      "value": 4,
+      "name": "WM"
      },
      {
-      "name": "cerGM",
-      "value": 5
+      "value": 5,
+      "name": "Cereb"
      },
      {
-      "name": "Thal",
-      "value": 6
+      "value": 6,
+      "name": "CSF"
      },
      {
-      "name": "Pal",
-      "value": 7
+      "value": 7,
+      "name": "Skull"
      },
      {
-      "name": "Put",
-      "value": 8
-     },
-     {
-      "name": "Caud",
-      "value": 9
-     },
-     {
-      "name": "Accu",
-      "value": 10
-     },
-     {
-      "name": "Amyg",
-      "value": 11
-     },
-     {
-      "name": "Hippo",
-      "value": 12
-     },
-     {
-      "name": "Dura",
-      "value": 13
-     },
-     {
-      "name": "vascular",
-      "value": 14
-     },
-     {
-      "name": "Skull",
-      "value": 15
-     },
-     {
-      "name": "Head",
-      "value": 16
-     },
-     {
-      "name": "Anomalies",
-      "value": 17
+      "value": 8,
+      "name": "Head"
      }
     ],
-    "output_kind": "label_map",
-    "configuration": "3d_fullres",
-    "source_profile": "siam-0.3",
-    "arithmetic": "native",
-    "folds": [
-     0,
-     1,
-     2,
-     3,
-     4
-    ],
-    "checkpoints": [
+    "stages": [
      {
-      "fold": 0,
-      "checkpoint": "checkpoint_final",
-      "weights_signature": [
-       566023457,
-       1793956540413790893
-      ]
+      "stage_key": "tissue_lowres",
+      "cached": false,
+      "folds": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "preprocessed_shape": [
+       1,
+       255,
+       255,
+       160
+      ],
+      "tile_count": 20,
+      "model_load_s": 0.9367274171672761,
+      "preprocessing_s": 0.3247842078562826,
+      "tile_inference_s": 11.453590373974293,
+      "restoration_export_s": 0.029443584149703383,
+      "total_wall_s": 12.76580079109408,
+      "peak_memory_bytes": 3863049453
      },
      {
-      "fold": 1,
-      "checkpoint": "checkpoint_final",
-      "weights_signature": [
-       566023457,
-       1793956508834497296
-      ]
+      "stage_key": "tissue_cascade_fullres",
+      "cached": false,
+      "folds": [
+       0,
+       1,
+       2,
+       3,
+       4
+      ],
+      "preprocessed_shape": [
+       9,
+       509,
+       509,
+       320
+      ],
+      "tile_count": 375,
+      "model_load_s": 0.5786141669377685,
+      "preprocessing_s": 2.751972874859348,
+      "tile_inference_s": 207.13255824986845,
+      "restoration_export_s": 0.06798633304424584,
+      "total_wall_s": 210.54306954191998,
+      "peak_memory_bytes": 6237952880
      },
      {
-      "fold": 2,
-      "checkpoint": "checkpoint_final",
-      "weights_signature": [
-       566023457,
-       1793956495721168464
-      ]
+      "stage_key": "CSF_P2",
+      "cached": false,
+      "folds": [
+       0,
+       1,
+       2
+      ],
+      "preprocessed_shape": [
+       2,
+       280,
+       333,
+       280
+      ],
+      "tile_count": 240,
+      "model_load_s": 0.6792730840388685,
+      "preprocessing_s": 0.09251479199156165,
+      "tile_inference_s": 40.522584499791265,
+      "restoration_export_s": 0.11797366617247462,
+      "total_wall_s": 41.42505749990232,
+      "peak_memory_bytes": 5248839157
      },
      {
-      "fold": 3,
-      "checkpoint": "checkpoint_final",
-      "weights_signature": [
-       566023457,
-       1793956537366104759
-      ]
+      "stage_key": "GM_allen_P4",
+      "cached": false,
+      "folds": [
+       0,
+       1,
+       2
+      ],
+      "preprocessed_shape": [
+       2,
+       112,
+       164,
+       139
+      ],
+      "tile_count": 12,
+      "model_load_s": 0.7058462088461965,
+      "preprocessing_s": 0.043550082948058844,
+      "tile_inference_s": 2.8319701668806374,
+      "restoration_export_s": 0.03887124895118177,
+      "total_wall_s": 3.6306539999786764,
+      "peak_memory_bytes": 6619628369
      },
      {
-      "fold": 4,
-      "checkpoint": "checkpoint_final",
-      "weights_signature": [
-       566023457,
-       1793956539312865931
-      ]
+      "stage_key": "WM_P4",
+      "cached": false,
+      "folds": [
+       0,
+       1,
+       2
+      ],
+      "preprocessed_shape": [
+       2,
+       128,
+       160,
+       132
+      ],
+      "tile_count": 6,
+      "model_load_s": 0.6648859579581767,
+      "preprocessing_s": 0.04364370810799301,
+      "tile_inference_s": 3.388769208919257,
+      "restoration_export_s": 0.021699748933315277,
+      "total_wall_s": 4.133617458166555,
+      "peak_memory_bytes": 4655481033
+     },
+     {
+      "stage_key": "Cereb_P4",
+      "cached": false,
+      "folds": [
+       0,
+       1,
+       2
+      ],
+      "preprocessed_shape": [
+       2,
+       59,
+       56,
+       106
+      ],
+      "tile_count": 3,
+      "model_load_s": 0.7585822080727667,
+      "preprocessing_s": 0.04394887504167855,
+      "tile_inference_s": 3.525730333989486,
+      "restoration_export_s": 0.00385179091244936,
+      "total_wall_s": 4.34643212496303,
+      "peak_memory_bytes": 1995249479
+     },
+     {
+      "stage_key": "deep_nuclei_P2",
+      "cached": false,
+      "folds": [
+       0,
+       1,
+       2
+      ],
+      "preprocessed_shape": [
+       2,
+       83,
+       120,
+       136
+      ],
+      "tile_count": 3,
+      "model_load_s": 0.6428353749215603,
+      "preprocessing_s": 0.028443875024095178,
+      "tile_inference_s": 2.4906937079504132,
+      "restoration_export_s": 0.006149917142465711,
+      "total_wall_s": 3.1802317909896374,
+      "peak_memory_bytes": 3707765631
+     },
+     {
+      "stage_key": "Thal_P4",
+      "cached": false,
+      "folds": [
+       0,
+       1,
+       2
+      ],
+      "preprocessed_shape": [
+       2,
+       29,
+       32,
+       50
+      ],
+      "tile_count": 3,
+      "model_load_s": 0.22308216709643602,
+      "preprocessing_s": 0.4795403340831399,
+      "tile_inference_s": 1.823283625068143,
+      "restoration_export_s": 0.004540790803730488,
+      "total_wall_s": 2.5433042908553034,
+      "peak_memory_bytes": 757154052
+     },
+     {
+      "stage_key": "Head_P2",
+      "cached": false,
+      "folds": [
+       0,
+       1,
+       2
+      ],
+      "preprocessed_shape": [
+       2,
+       427,
+       419,
+       320
+      ],
+      "tile_count": 144,
+      "model_load_s": 1.0593796249013394,
+      "preprocessing_s": 0.19957612501457334,
+      "tile_inference_s": 95.83272520801984,
+      "restoration_export_s": 0.15130520798265934,
+      "total_wall_s": 97.25693545793183,
+      "peak_memory_bytes": 9250965733
+     },
+     {
+      "stage_key": "Skull_P4",
+      "cached": false,
+      "folds": [
+       0,
+       1,
+       2
+      ],
+      "preprocessed_shape": [
+       2,
+       205,
+       193,
+       144
+      ],
+      "tile_count": 36,
+      "model_load_s": 0.7066826659720391,
+      "preprocessing_s": 0.07304245815612376,
+      "tile_inference_s": 8.083671290893108,
+      "restoration_export_s": 0.024339792085811496,
+      "total_wall_s": 8.905391375068575,
+      "peak_memory_bytes": 3801593313
      }
-    ],
-    "mirroring_axes": [],
-    "step_fraction": 0.5,
-    "accumulation": "nnunet-fp16",
-    "backend": "metal",
-    "preprocessed_shape": [
-     1,
-     340,
-     340,
-     213
     ],
     "metrics": {
-     "preprocessing_s": 6.058768457965925,
-     "tile_inference_s": 38.68505604198435,
-     "restoration_export_s": 0.053062374994624406,
-     "total_wall_s": 44.93721729202662,
-     "tile_count": 40,
-     "padded_shape": [
-      340,
-      340,
-      213
-     ],
-     "patch_size": [
-      256,
-      256,
-      192
-     ],
-     "model_load_s": 0.11925245902966708,
-     "peak_memory_bytes": 16467740130
-    },
-    "package_version": "0.7.1"
+     "total_wall_s": 388.9887164591346,
+     "peak_memory_bytes": 9250965733
+    }
    }
   }
  ],
  "display": {
   "renderer": "docs/hero/render_siam_views.py spin",
+  "grouping": "head tissue as Head; skull tissue as Skull except nasal and ear air; white matter as WM; CSF as CSF; cerebellum as Cerebellum; thalamus as Thalamus; other deep nuclei as Pallidum and other deep nuclei; gray matter by lobe, with hippocampus and amygdala from the lobe map; then caudate, putamen, accumbens, ventricles, vessels, eyeballs, eye muscles and optic nerves by structure name",
   "labels_drawn": [
    "Head",
    "Skull",
-   "GM",
+   "Frontal",
+   "Temporal",
+   "Parietal",
+   "Occipital",
+   "Limbic",
+   "Insular",
    "WM",
-   "cerGM",
-   "CSFv",
-   "Thal",
-   "Pal",
-   "Put",
-   "Caud",
-   "Accu",
-   "Amyg",
-   "Hippo",
-   "vascular"
+   "Cerebellum",
+   "Ventricles",
+   "Thalamus",
+   "Pallidum and other deep nuclei",
+   "Putamen",
+   "Caudate",
+   "Accumbens",
+   "Amygdala",
+   "Hippocampus",
+   "Vessels",
+   "Eyeball",
+   "Optic nerve"
   ],
   "translucent": {
    "Head": 0.16,
    "Skull": 0.3
   },
-  "cut": "left, posterior and superior octant of the brain center removed from GM, WM, vascular, Skull, Head",
+  "cut": "left, posterior and superior octant of the brain center removed from WM, Vessels, Skull, Head, Frontal, Temporal, Parietal, Occipital, Limbic, Insular",
   "pieces": "connected pieces of more than 30 voxels, 60 for vessels",
-  "detached_voxels_not_drawn": 160,
+  "detached_voxels_not_drawn": 302,
   "frames": 1200,
   "step_degrees": 0.3,
   "start_azimuth_degrees": 228.0,
@@ -247,7 +402,7 @@
    "-1"
   ],
   "ffmpeg": "9.0",
-  "bytes": 5611128
+  "bytes": 5913501
  },
  "runtime": {
   "vtk": "9.7.2",

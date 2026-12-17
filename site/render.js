@@ -840,7 +840,7 @@ function modelsPage(search = '') {
                     ? html`<a href="${item.href}" data-route>${item.name}</a>`
                     : html`<a href="${item.href}">${item.name}</a>`}</h3>
                   <p class="gallery-caption">${galleryCaption(item.slug)}</p>
-                  <p class="list-description">${item.slug === 'siam' ? 'Segment brain tissue, vessels, skull and scalp in head MRI or CT.' : item.description}</p>
+                  <p class="list-description">${item.slug === 'siam' ? 'Segment brain tissue, cortical areas, vessels, skull and scalp in head MRI or CT.' : item.description}</p>
                   ${catalogFacts(modelCards[item.slug])}
                   ${catalogModels(item)}
                 </div>
