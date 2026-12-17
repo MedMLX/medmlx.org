@@ -165,13 +165,13 @@ export const modelCards = {
     ],
     "measurements": [
       {
-        "table": [{"model": "Liver CT", "weight": 0, "peak": "5.6 GB", "input": "768×768×101 abdominal CT"}, {"model": "Pancreas CT", "weight": 2, "peak": "7.2 GB", "input": "768×768×101 abdominal CT"}, {"model": "PET/CT lesions", "weight": 1, "peak": "4.8 GB", "input": "400×400×284 whole-body PET/CT"}, {"model": "Brain tumor MRI", "weight": 3, "peak": "7.5 GB", "input": "240×240×155 brain MRI"}, {"model": "Head tissue MRI or CT (SIAM)", "weight": 4, "peak": "about 16 GB", "input": "Typical head MRI"}],
+        "table": [{"model": "Liver CT", "weight": 0, "peak": "5.6 GB", "input": "768×768×101 abdominal CT"}, {"model": "Pancreas CT", "weight": 2, "peak": "7.2 GB", "input": "768×768×101 abdominal CT"}, {"model": "PET/CT lesions", "weight": 1, "peak": "4.8 GB", "input": "400×400×284 whole-body PET/CT"}, {"model": "Brain tumor MRI", "weight": 3, "peak": "7.5 GB", "input": "240×240×155 brain MRI"}, {"model": "Head tissue MRI or CT (SIAM v4)", "weight": 4, "peak": "9.9 GB", "input": "Full-head T1 MRI, one fold"}],
         "sources": [
           "| `nnunet-liver` | 125 MB | 5.6 GB | 768×768×101 abdominal CT |",
             "| `nnunet-pancreas` | 410 MB | 7.2 GB | 768×768×101 abdominal CT |",
             "| `nnunet-brats2021` | 628 MB | 7.5 GB | 240×240×155 four-sequence brain MRI |",
             "| `nnunet-autopet` | 2.0 GB | 4.8 GB | 400×400×284 whole-body PET/CT |",
-          "a typical head MRI needs about 16 GB"
+          "| `siam-v4` | 0.4–20.4 GB (selective) | 9.9 GB | 192×192×160 T1 MRI, one fold, 0.5 mm `Head_P2` stage |"
         ]
       }
     ],
@@ -201,10 +201,10 @@ export const modelCards = {
         "size": "0.6 GB"
       },
       {
-        "name": "Head tissue MRI or CT (SIAM)",
-        "url": "https://huggingface.co/MedMLX/siam",
-        "revision": "0c861ad842f262401928c910725acf5ecb60ed69",
-        "size": "2.8 GB"
+        "name": "Head tissue MRI or CT (SIAM v4)",
+        "url": "https://huggingface.co/RomainValabregue/siam-model-v04",
+        "revision": "e8f482dbae230d2b7276cfd1f9ec5942cb6ab781",
+        "size": "20.4 GB"
       }
     ],
     "terms": {

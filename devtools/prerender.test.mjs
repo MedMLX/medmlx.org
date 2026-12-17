@@ -203,8 +203,8 @@ test('memory and download bars use separate scales and keep the measurements wit
     const download = downloads.split('<li>')[i + 1].split('</li>')[0];
     assert.ok(download.includes(row.model) && download.includes(weight.url) && download.includes(weight.size));
   }
-  assert.equal(bars(peaks)[0], 100 * 5.6 / 16);
-  assert.ok(Math.abs(bars(downloads)[0] - 100 * 0.1 / 2.8) < 1e-6);
+  assert.ok(Math.abs(bars(peaks)[0] - 100 * 5.6 / 9.9) < 1e-6);
+  assert.ok(Math.abs(bars(downloads)[0] - 100 * 0.1 / 20.4) < 1e-6);
   const medsam = prerender(shell, '/models/medsam2-mlx/');
   assert.equal(bars(tag(medsam, /id="compare-peak"[^>]*>([\s\S]*?)<\/ul>/)).length, 1, 'only the measured model has a bar');
 });
