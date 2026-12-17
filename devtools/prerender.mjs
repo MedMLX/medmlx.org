@@ -4,7 +4,7 @@
 // from the READMEs the release check verified. Everything here is a pure
 // function of its inputs.
 import {
-  article, articleUrl, bibtex, catalog, citation, maintainers, route, routes, siteDescription, siteUrl, tasks,
+  article, articleUrl, bibtex, cardModels, catalog, citation, maintainers, route, routes, siteDescription, siteUrl, tasks,
 } from '../site/render.js';
 import {
   medmlxInstallCommand, medmlxRunCommand, medmlxServeCommand, medmlxSetupCommand,
@@ -73,6 +73,7 @@ function runtimeRecord(item) {
     pypi: item.package,
     source: item.source,
     install: item.install,
+    models: cardModels(item).map(([id, name, summary]) => ({ id, name, summary })),
   };
 }
 
@@ -224,12 +225,23 @@ export function llmsFullText(readmes) {
       pages: pages(distribution).map(path => `${siteUrl}${path}`),
     })}${readme.text}`;
   });
+  const totalRegisteredModels = catalog.reduce((sum, item) => sum + cardModels(item).length, 0);
+  const modelDirectory = `${frontMatter({
+    title: 'Published MedMLX models',
+    medmlx: releases.medmlx.version,
+    models: totalRegisteredModels,
+    catalog: `${siteUrl}/catalog.json`,
+  })}# Published MedMLX models\n\n${catalog.map(item => [
+    `## ${item.name} (\`${item.distribution}\` ${item.version})`,
+    '',
+    ...cardModels(item).map(([id, name, summary]) => `- \`${id}\` — ${name}: ${summary}`),
+  ].join('\n')).join('\n\n')}`;
   return `# MedMLX documentation
 
 > ${siteDescription}
 
 The README of medmlx and of every runtime on ${siteUrl}, as published at each package's reviewed release tag. A front-matter block before each README gives its package, version, source and site pages. [llms.txt](${siteUrl}/llms.txt) is the short index.
 
-${documents.join('\n\n')}
+${[...documents, modelDirectory].join('\n\n')}
 `;
 }

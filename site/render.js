@@ -1181,9 +1181,9 @@ function cliPage() {
           <h2 id="commands-title">Commands</h2>
           <ul class="tool-grid">
             ${cliCommands.map(([name, args, purpose]) => html`
-              <li><code class="tool-name">medmlx ${name}</code><span class="tool-args">${args || 'No arguments'}</span><p>${purpose}</p></li>`)}
+              <li><code class="tool-name">medmlx ${name}</code><span class="tool-args">${args || 'No arguments'}</span><p>${inlineCode(purpose)}</p></li>`)}
           </ul>
-          <p>Every command except <code>serve</code> prints JSON. If an installed model fails to load, <code>models</code> lists it under <code>discovery_errors</code> and exits with an error.</p>
+          <p>In a terminal, <code>models</code>, <code>recommend</code>, <code>packages</code>, <code>setup</code>, <code>memory</code> and <code>checkpoints</code> print a table by default; pass <code>--format json</code> (or pipe the output) for JSON, or <code>--format compact</code> for compact output. Other commands except <code>serve</code> print JSON. If an installed model fails to load, <code>models</code> lists it under <code>discovery_errors</code> and exits with an error.</p>
         </section>
 
         <section class="guide-section" id="weights" aria-labelledby="weights-title">
@@ -1198,7 +1198,7 @@ function cliPage() {
         <section class="guide-section" id="mcp" aria-labelledby="mcp-title">
           <h2 id="mcp-title">MCP server</h2>
           ${terminal('cli-serve', 'MCP server', cliExamples.serve)}
-          <p>Give this command to your MCP client as the server to start. When the client disconnects, its running jobs stop. The <a href="/mcp/" data-route>MCP guide</a> shows how to connect a client and run a model step by step.</p>
+          <p>Give this command to your MCP client as the server to start over stdio, or pass <code>--http</code> (and optionally <code>--port</code>) to listen on loopback HTTP (<code>127.0.0.1</code>). When the client disconnects, its running jobs stop. The <a href="/mcp/" data-route>MCP guide</a> shows how to connect a client and run a model step by step.</p>
         </section>
       </div>
     </div>`;
@@ -1231,7 +1231,7 @@ function pythonPage() {
           <h2 id="functions-title">Functions</h2>
           <ul class="tool-grid">
             ${pythonFunctions.map(([name, signature, purpose]) => html`
-              <li><code class="tool-name">medmlx.${name}</code><span class="tool-args"><code>${signature}</code></span><p>${purpose}</p></li>`)}
+              <li><code class="tool-name">medmlx.${name}</code><span class="tool-args"><code>${signature}</code></span><p>${inlineCode(purpose)}</p></li>`)}
           </ul>
         </section>
 

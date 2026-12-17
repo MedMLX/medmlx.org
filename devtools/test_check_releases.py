@@ -557,6 +557,27 @@ run.add_argument("--root")
         with self.assertRaisesRegex(ReleaseError, "--force is not an option"):
             self.verify(("run",), ("run",), "example run --force")
 
+    def test_loop_declared_subcommands_and_options_are_detected(self) -> None:
+        cli = self.CLI + """
+for action, description in (
+    ("discover-cohort", "Inspect studies."),
+    ("prepare-cohort", "Convert studies."),
+):
+    plan = commands.add_parser(action, help=description)
+    plan.add_argument("--root", default=".")
+"""
+        sources = {"src/example/cli.py": cli, "src/example/__init__.py": '__all__ = ["run"]\n'}
+        reference = Reference("example", "example", "example", ("discover-cohort", "prepare-cohort"), ("run",))
+        verify_reference(
+            reference, [Example("example", "README.md", "example discover-cohort --root work")],
+            {"example": "example.cli:main"}, sources.__getitem__,
+        )
+        with self.assertRaisesRegex(ReleaseError, "--bogus is not an option of example prepare-cohort"):
+            verify_reference(
+                reference, [Example("example", "README.md", "example prepare-cohort --bogus")],
+                {"example": "example.cli:main"}, sources.__getitem__,
+            )
+
 
 
 class RunChecks(unittest.TestCase):

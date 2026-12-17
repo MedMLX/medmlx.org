@@ -12,6 +12,8 @@ import {
   claudeConnectCommand, codexConnectCommand, jsonConnectConfig, medmlxInstallCommand,
   medmlxSetupCommand, releases, sampleCtCommand, sampleCtRunCommand, uvInstallCommand,
 } from '../site/releases.js';
+import { cliCommands, pythonFunctions } from '../site/developer.js';
+import { mcpTools } from '../site/mcp.js';
 import { modelCards } from '../site/model-cards.js';
 import { runCommand, runExamples } from '../site/models.js';
 
@@ -373,12 +375,23 @@ test('llms.txt and catalog.json carry every runtime with its verified install co
   const text = llmsText();
   const data = JSON.parse(catalogJson());
   assert.equal(data.models.length, catalog.length);
+  let totalRegistered = 0;
   for (const item of catalog) {
     assert.ok(text.includes(`${siteUrl}${item.href}`), item.name);
     assert.ok(text.includes(markdownUrl(item)), item.name);
     for (const line of item.install.split('\n')) assert.ok(text.includes(`        ${line}`), `${item.name}: ${line}`);
-    assert.equal(data.models.find(model => model.distribution === item.distribution).install, item.install);
+    const record = data.models.find(model => model.page === `${siteUrl}${item.href}`);
+    assert.equal(record.install, item.install);
+    assert.equal(record.models.length, cardModels(item).length, item.slug);
+    totalRegistered += record.models.length;
   }
+  assert.equal(totalRegistered, 145);
+  const nnunet = data.models.find(model => model.page === `${siteUrl}/models/nnunet-mlx/`);
+  assert.ok(nnunet.models.some(model => model.id === 'nnunet-promise12'));
+  assert.ok(nnunet.models.some(model => model.id === 'nnunet-aortaseg2024'));
+  const totalseg = data.models.find(model => model.page === `${siteUrl}/models/totalsegmentator-mlx/`);
+  assert.ok(totalseg.models.some(model => model.id === 'totalsegmentator-cerebral-bleed'));
+  assert.ok(totalseg.models.some(model => model.id === 'totalsegmentator-liver-segments'));
 });
 
 test('Markdown model pages and llms-full.txt carry each package README from its release tag', () => {
@@ -392,6 +405,36 @@ test('Markdown model pages and llms-full.txt carry each package README from its 
   for (const name of new Set(['medmlx', ...catalog.map(item => item.distribution)])) {
     assert.equal(full.split(`# ${name} release README`).length, 2, name);
   }
+  assert.ok(full.includes('# Published MedMLX models'));
+  for (const modelId of ['nnunet-promise12', 'nnunet-aortaseg2024', 'totalsegmentator-cerebral-bleed', 'totalsegmentator-liver-segments']) {
+    assert.ok(full.includes(`\`${modelId}\``), modelId);
+  }
   const { 'segresnet-mlx': _, ...missing } = readmes;
   assert.throws(() => llmsFullText(missing), /segresnet-mlx: the release check returned no README/);
+});
+
+test('/cli/, /python/, and /mcp/ render all reviewed medmlx 0.14.0 commands, functions and tools', () => {
+  const cliHtml = prerender(shell, '/cli/');
+  assert.equal(cliCommands.length, 21);
+  for (const [name] of cliCommands) {
+    assert.ok(cliHtml.includes(`<code class="tool-name">medmlx ${name}</code>`), `cli: ${name}`);
+  }
+  assert.ok(cliHtml.includes('--http'));
+  assert.ok(cliHtml.includes('--format json'));
+  const cliGrid = tag(cliHtml, /<section class="guide-section" id="commands"[\s\S]*?<ul class="tool-grid">([\s\S]*?)<\/ul>/);
+  assert.ok(!cliGrid.includes('`'), 'CLI descriptions must render backticks as <code> elements');
+
+  const pythonHtml = prerender(shell, '/python/');
+  assert.equal(pythonFunctions.length, 26);
+  for (const [name] of pythonFunctions) {
+    assert.ok(pythonHtml.includes(`<code class="tool-name">medmlx.${name}</code>`), `python: ${name}`);
+  }
+  const pythonGrid = tag(pythonHtml, /<section class="guide-section" id="functions"[\s\S]*?<ul class="tool-grid">([\s\S]*?)<\/ul>/);
+  assert.ok(!pythonGrid.includes('`'), 'Python descriptions must render backticks as <code> elements');
+
+  const mcpHtml = prerender(shell, '/mcp/');
+  assert.equal(mcpTools.length, 25);
+  for (const [name] of mcpTools) {
+    assert.ok(mcpHtml.includes(`<code class="tool-name">${name}</code>`), `mcp: ${name}`);
+  }
 });

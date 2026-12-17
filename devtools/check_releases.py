@@ -506,6 +506,61 @@ def cli_options(tree: ast.Module) -> Options:
         ):
             for call in helpers[node.func.id]:
                 _declare_option(options[parsers[node.args[0].id]], call)
+    # A CLI can declare subcommands in a loop, e.g. `for action, desc in (...): plan = commands.add_parser(action, ...)`.
+    for loop in ast.walk(tree):
+        if not isinstance(loop, ast.For) or not isinstance(loop.iter, (ast.Tuple, ast.List)):
+            continue
+        target = loop.target
+        if isinstance(target, ast.Name):
+            loop_vars = [target.id]
+        elif isinstance(target, (ast.Tuple, ast.List)) and all(isinstance(e, ast.Name) for e in target.elts):
+            loop_vars = [cast(ast.Name, e).id for e in target.elts]
+        else:
+            continue
+        bindings: list[dict[str, str]] = []
+        for elt in loop.iter.elts:
+            if isinstance(target, ast.Name):
+                if isinstance(elt, ast.Constant) and isinstance(elt.value, str):
+                    bindings.append({target.id: elt.value})
+            elif isinstance(elt, (ast.Tuple, ast.List)) and len(elt.elts) == len(loop_vars):
+                mapping_row: dict[str, str] = {}
+                for var_name, item in zip(loop_vars, elt.elts, strict=True):
+                    if isinstance(item, ast.Constant) and isinstance(item.value, str):
+                        mapping_row[var_name] = item.value
+                bindings.append(mapping_row)
+        if not bindings:
+            continue
+        loop_subcommands: list[str] = []
+        loop_parser_vars: set[str] = set()
+        for statement in loop.body:
+            if isinstance(statement, ast.Assign) and isinstance(statement.value, ast.Call):
+                call = statement.value
+                if (
+                    isinstance(call.func, ast.Attribute)
+                    and call.func.attr == "add_parser"
+                    and call.args
+                    and isinstance(call.args[0], ast.Name)
+                ):
+                    arg_var = call.args[0].id
+                    for row in bindings:
+                        if arg_var in row:
+                            sub_name = row[arg_var]
+                            options.setdefault(sub_name, {})
+                            loop_subcommands.append(sub_name)
+                    for t in statement.targets:
+                        if isinstance(t, ast.Name):
+                            loop_parser_vars.add(t.id)
+        if loop_subcommands and loop_parser_vars:
+            for node in ast.walk(loop):
+                if (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Attribute)
+                    and node.func.attr == "add_argument"
+                    and isinstance(node.func.value, ast.Name)
+                    and node.func.value.id in loop_parser_vars
+                ):
+                    for sub_name in loop_subcommands:
+                        _declare_option(options[sub_name], node)
     return options
 
 
