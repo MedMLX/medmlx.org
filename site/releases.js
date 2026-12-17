@@ -30,7 +30,7 @@ export const releases = {
   'unigradicon-mlx': { version: '0.1.0', repository: 'MedMLX/unigradicon-mlx' },
   'merlin-mlx': { version: '0.2.1', repository: 'MedMLX/merlin-mlx' },
   'radimagenet-mlx': { version: '0.5.0', repository: 'MedMLX/radimagenet-mlx' },
-  mlxradiomics: { version: '1.4.0', repository: 'MedMLX/mlx-radiomics' },
+  mlxradiomics: { version: '1.5.0', repository: 'MedMLX/mlx-radiomics' },
 };
 
 // From uv's installation docs; uv is not a reviewed MedMLX release.
