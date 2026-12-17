@@ -2,7 +2,7 @@
 # requires-python = ">=3.13"
 # dependencies = ["numpy>=2", "nibabel>=5", "pillow>=12", "scipy>=1.16", "imageio-ffmpeg>=0.6"]
 # ///
-"""Render the MLX Radiomics feature-sweep loop for the website.
+"""Render the six liver feature maps as a local video beside the computed maps.
 
 Run after docs/hero/compute_radiomics_features.py:
     MEDMLX_HERO_FONTS=/path/to/fonts uv run docs/hero/render_radiomics_features.py
@@ -29,7 +29,6 @@ from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parents[2]
 RUN_DIR = ROOT / 'dist/radiomics-features-demo'
-ASSETS = ROOT / 'site/assets/hero'
 PALETTE = [(48, 9, 20), (120, 24, 43), (195, 58, 77), (239, 137, 143), (255, 233, 226)]
 WINDOW_HU = (-160, 240)
 OPACITY = 0.78
@@ -191,8 +190,8 @@ def main():
     for index, (_, key, _) in enumerate(FRAMES):
         Image.fromarray(held[index]).save(frames_dir / f'{index}-{key}.png')
 
-    video = ASSETS / 'radiomics-features.mp4'
-    poster = ASSETS / 'radiomics-features-poster.webp'
+    video = RUN_DIR / 'radiomics-features.mp4'
+    poster = RUN_DIR / 'radiomics-features-poster.webp'
     ffmpeg = __import__('imageio_ffmpeg').get_ffmpeg_exe()
     encode = ['-c:v', 'libx264', '-preset', 'veryslow', '-crf', str(CRF), '-pix_fmt', 'yuv420p',
               '-vf', VIDEO_FILTER, '-colorspace', 'bt709', '-color_primaries', 'bt709',
@@ -273,10 +272,10 @@ def main():
             'poster': {'format': 'WebP', 'quality': 85, 'method': 6, 'frame': 0,
                        'bytes': poster.stat().st_size},
         },
-        'outputs': {'video': 'site/assets/hero/radiomics-features.mp4',
-                    'poster': 'site/assets/hero/radiomics-features-poster.webp'},
+        'outputs': {'video': video.relative_to(ROOT).as_posix(),
+                    'poster': poster.relative_to(ROOT).as_posix()},
     }
-    (ASSETS / 'radiomics-features-run.json').write_text(json.dumps(record, indent=2) + '\n')
+    (RUN_DIR / 'radiomics-features-run.json').write_text(json.dumps(record, indent=2) + '\n')
     print(json.dumps({'frames': display, 'encode': record['encode']}, indent=2))
 
 

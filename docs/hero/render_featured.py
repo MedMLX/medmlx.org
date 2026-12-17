@@ -18,8 +18,7 @@ Run from the repository root:
 
 `panels` crops the text-prompt panel of the tagged biomedparse-mlx abdomen
 figure, inside its frame, flipped vertically to standard display orientation
-(the figure shows posterior at the top), and the labeled axial panel of the
-segresnet-mlx renal figure at a fixed commit, both with the same tone.
+(the figure shows posterior at the top).
 
 `medsam` runs the published medsam2-mlx runner on one LUNA16 CT, prompted with a
 box drawn around the LUNA16 annotation of its 25 mm nodule, and shows the prompt
@@ -30,8 +29,7 @@ crop recorded for each in sources.json, with the documentation-panel tone. A
 `cropped-render` source is instead one of this site's own renders cut to its subject,
 with no tone change.
 
-`cards` writes the featured-*.webp images used by the model pages, at native subject resolution on black 4:3 canvases. The MedSAM2 card is instead a window centered on
-its box prompt.
+`cards` centers each subject on a black 4:3 canvas for the model pages.
 """
 
 import argparse
@@ -55,12 +53,6 @@ RUN_DIR = ROOT / 'dist/medsam-slice-demo'
 # The middle "Four text prompts" panel of the BiomedParse figure, inside its frame.
 PROMPT_SOURCE = ('MedMLX/biomedparse-mlx', '8171ae483ac92de478e4a8409be1d28d9c0be919', 'docs/example-abdomen.png')
 PROMPT_CROP = (0.337, 0.2, 0.628, 0.8)
-# The middle panel of the SegResNet renal figure: one axial CT slice with its labels.
-SEGRESNET_SOURCE = ('MedMLX/segresnet-mlx', '02cc3c9a535a04ca40c1d84e46f4b92c491c1637', 'docs/example.png')
-SEGRESNET_CROP = (0.3535, 0.11, 0.6695, 0.869)
-# Both panels of the MuscleMap figure below their headings: 3D posterior surfaces and axial hip slice.
-MUSCLEMAP_SOURCE = ('MedMLX/musclemap-mlx', 'd1f5538281e411013654a27651a2bc8c510ef83b', 'docs/example.png')
-MUSCLEMAP_CROP = (0.04, 0.11, 0.98, 0.94)
 
 CASE_FILE = 'nifti/nodule_01_25mm.nii.gz'
 SERIES_UID = '1.3.6.1.4.1.14519.5.2.1.6279.6001.511347030803753100045216493273'
@@ -133,10 +125,6 @@ def panels(args):
     selected = set(args.names)
     if not selected or 'biomedparse-panel' in selected or 'prompt' in selected:
         save_panel(np.asarray(tagged_figure(PROMPT_SOURCE, PROMPT_CROP))[::-1], 'biomedparse-panel')
-    if not selected or 'segresnet-axial' in selected or 'segresnet' in selected:
-        save_panel(tagged_figure(SEGRESNET_SOURCE, SEGRESNET_CROP), 'segresnet-axial')
-    if not selected or 'musclemap-panel' in selected or 'musclemap' in selected:
-        save_panel(tagged_figure(MUSCLEMAP_SOURCE, MUSCLEMAP_CROP), 'musclemap-panel')
 
 
 def film_panels(args):
@@ -222,27 +210,10 @@ def medsam(args):
 
 # Card image -> source asset. Each card image puts its subject on one 4:3 canvas at
 # one fill, so wide slices and the tall 3D render appear at a consistent size.
-CARDS = {'liver': 'liver', 'medsam': 'medsam-slice', 'prompt': 'biomedparse-panel',
-         'segresnet': 'segresnet-axial', 'musclemap': 'musclemap-panel',
-         'kidney': 'kidney', 'brain': 'brain', 'xray': 'xray', 'pet': 'pet'}
+CARDS = {'liver': 'liver', 'prompt': 'biomedparse-panel', 'kidney': 'kidney',
+         'brain': 'brain', 'xray': 'xray', 'pet': 'pet'}
 MEDGEMMA_SOURCE = ('MedMLX/med-vlm-mlx', 'b4d7a598b0efc393d3ab2860b59ee25a65618720', 'docs/example.png')
 CARD_FILL = 0.86
-# The MedSAM2 card shows a 4:3 window this fraction of the slice image wide, centered
-# on the box prompt, so the 25 mm nodule is not lost in the whole chest.
-MEDSAM_CARD_WIDTH = 0.8
-
-
-def medsam_focus(image):
-    """Crop medsam-slice.webp to a 4:3 window centered on its box, inside the image."""
-    run = json.loads((ASSETS / 'medsam-slice-run.json').read_text())
-    box, crop = run['prompt']['box_xyxy'], run['display']['crop_xyxy_px']
-    cx = ((box[0] + box[2]) / 2 - crop[0]) * UPSCALE
-    cy = ((box[1] + box[3]) / 2 - crop[1]) * UPSCALE
-    unit = min(round(MEDSAM_CARD_WIDTH * image.width / 4), image.height // 3)
-    width, height = 4 * unit, 3 * unit
-    x0 = min(max(round(cx - width / 2), 0), image.width - width)
-    y0 = min(max(round(cy - height / 2), 0), image.height - height)
-    return image.crop((x0, y0, x0 + width, y0 + height))
 
 
 def subject_box(image, threshold):
@@ -272,10 +243,6 @@ def cards(args):
         if selected and card not in selected:
             continue
         image = Image.open(ASSETS / f'{source}.webp').convert('RGB')
-        if card == 'medsam':
-            medsam_focus(image).save(
-                ASSETS / 'featured-medsam.webp', lossless=True, method=6)
-            continue
         subject = image.crop(subject_box(image, 24))
         frame_subject(subject, CARD_FILL).save(ASSETS / f'featured-{card}.webp', lossless=True, method=6)
 

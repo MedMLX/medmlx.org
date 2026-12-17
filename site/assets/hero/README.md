@@ -45,13 +45,9 @@ uv run docs/hero/render_paired_spin.py TOTAL_LABELS.nii.gz MUSCLE_LABELS.nii.gz
 
 ## Six-scene film
 
-`outputs.mp4` is a silent, 36-second H.264 loop at 1600 × 1000 and 60 fps.
-It is encoded with libx264, CRF 25, yuv420p, tagged BT.709, and faststart for
-inline playback. `poster.webp` is its first frame. `docs/hero/render_film.py`
-rebuilds both from `sources.json` and the panel WebPs. Most other WebP files
-are cropped documentation panels, also used for the model-page and task
-images. The exceptions are the computed radiomics image, the SIAM panel and
-the Vision-language crop, described below.
+`uv run docs/hero/render_film.py` exports the six scenes as a 36-second
+H.264 loop and a WebP poster in `dist/film/`. The film uses the same panels
+as the README animation.
 
 After a scene or panel changes, run `uv run docs/hero/render_readme_hero.py`
 to rebuild the GitHub animation in `docs/homepage.webp`. It uses the same six
@@ -166,20 +162,15 @@ swings through ±21 degrees over nine seconds and repeats while visible.
 posters, the FlexibleUNet pair, the MedGemma radiograph and the FleXray image in `dist/pages/`.
 The exported images keep their original dimensions. The lossless sources stay here.
 
-Most model pages with a single still use
-`featured-<card>.webp`: each subject centered at native resolution on a black 4:3 canvas at
-86% fill, so wide slices and 3D renders appear at a consistent size. Their
-sources are `liver.webp`; `medsam-slice.webp`, a medsam2-mlx 0.2.8 box-prompted
-mask on the LUNA16 CT used by MLX-Reason-CT, recorded in
-`medsam-slice-run.json`; `biomedparse-panel.webp`, the text-prompt panel of
-biomedparse-mlx v0.1.5 `docs/example-abdomen.png`, flipped vertically because
-that figure shows posterior at the top (the film's `prompt.webp` is flipped the
-same way, as recorded in `sources.json`); `segresnet-axial.webp`, the labeled
-axial panel of segresnet-mlx `docs/example.png` at commit `02cc3c9a535a`;
-`musclemap-panel.webp`, the 3D surface and axial hip panels of musclemap-mlx
-`v0.3.1` `docs/example.png`; and the film panels `kidney`, `brain`, `xray` and
-`pet`. Figure crops carry the documentation-panel black level and saturation.
-All come from `docs/hero/render_featured.py`; the film keeps its own panels.
+Run `uv run docs/hero/render_featured.py panels` to crop the text-prompt panel
+from biomedparse-mlx v0.1.5 `docs/example-abdomen.png` and flip it vertically
+to put anterior at the top. The `cards` command centers that panel and the
+`liver`, `kidney`, `brain`, `xray` and `pet` panels from `sources.json` on black
+4:3 canvases. Each subject fills 86% of its frame.
+
+`uv run docs/hero/render_featured.py medsam --dataset LUNA16` renders
+`medsam-slice.webp` and records the box prompt and propagation settings in
+`medsam-slice-run.json` for the [MedSAM2 stack](#slice-stacks).
 
 BiomedCLIP's `featured-biomedclip.webp` and the 2:1 `biomedclip-matrix.webp` for
 its README and Hugging Face examples show the probabilities biomedclip-mlx 0.1.0
@@ -306,8 +297,8 @@ Run `uv run docs/hero/render_radiomics_thumb.py` after `compute_radiomics_featur
 to draw `catalog-mlxradiomics.webp`. GLRLM run entropy and first-order entropy
 sit above the same AMOS22 CT slice. Both maps use the largest connected region
 above −300 HU with holes filled. Each uses its own 2nd to 98th percentile
-range in the magma palette. The separate `radiomics-features` video shows
-six features within the liver mask on that slice.
+range in the magma palette. `render_radiomics_features.py` writes a separate
+liver video, poster and run record to `dist/radiomics-features-demo/`.
 
 `docs/hero/render_medsam2_thumb.py` draws the MedSAM2 thumbnail from the
 medsam2-slices CT and mask: the slice where the mask is largest, 11 cm of

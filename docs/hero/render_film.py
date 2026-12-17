@@ -2,7 +2,7 @@
 # requires-python = ">=3.13"
 # dependencies = ["numpy>=2", "pillow>=12", "imageio-ffmpeg>=0.6"]
 # ///
-"""Render the homepage output film and its poster from the cropped panels.
+"""Render the six-scene film and poster in dist/film from the README panels.
 
     uv run docs/hero/render_film.py
 
@@ -32,6 +32,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 HERO = ROOT / 'site/assets/hero'
+OUTPUT = ROOT / 'dist/film'
 SUPERSAMPLE = 2
 CRF = 25
 POSTER_QUALITY = 88
@@ -231,8 +232,8 @@ def check_stream(ffmpeg, video, film):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sources', type=Path, default=HERO / 'sources.json')
-    parser.add_argument('--video', type=Path, default=HERO / 'outputs.mp4')
-    parser.add_argument('--poster', type=Path, default=HERO / 'poster.webp')
+    parser.add_argument('--video', type=Path, default=OUTPUT / 'outputs.mp4')
+    parser.add_argument('--poster', type=Path, default=OUTPUT / 'poster.webp')
     args = parser.parse_args()
     sources = json.loads(args.sources.read_text())
     validate(sources)
@@ -249,6 +250,7 @@ def main():
     args.video.parent.mkdir(parents=True, exist_ok=True)
     encode(ffmpeg, film, args.video)
     stream = check_stream(ffmpeg, args.video, film)
+    args.poster.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(film.frame8(0)).save(args.poster, quality=POSTER_QUALITY, method=6)
     print(json.dumps({
         'video': str(args.video.relative_to(ROOT)) if args.video.is_relative_to(ROOT) else str(args.video),
