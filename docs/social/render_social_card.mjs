@@ -1,4 +1,4 @@
-// Render the 1200 × 630 social cards or the shared GitHub and Hugging Face gallery.
+// Render the catalog-based social cards or the shared profile gallery.
 // Render with headless Chrome and the fonts specified by each template:
 //   node docs/social/render_social_card.mjs [path to chrome or chrome-headless-shell] [card name]
 import { catalog, modelMedia } from '../../site/render.js';
@@ -12,13 +12,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const chrome = process.argv[2] || process.env.CHROME
   || `${os.homedir()}/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell`;
-const card = process.argv[3] || 'social-card';
+const card = process.argv[3] || 'models';
 const gallery = card === 'gallery';
 const [width, height] = gallery ? [1800, 2040] : [1200, 630];
 if (gallery && !process.argv[4]) throw new Error('Specify the output gallery.jpg path');
-const models = catalog.filter(item => !modelMedia[item.slug].preview);
+// The remaining previews use separate artwork. Never overwrite it with a catalog still.
+const catalogCards = new Set(['biomedclip-mlx', 'nninteractive-mlx', 'unigradicon-mlx']);
+const models = catalog.filter(item => catalogCards.has(item.slug));
 const selected = card === 'models' ? models : models.filter(item => item.slug === card);
-if (!selected.length && !gallery && !['social-card', 'segresnet'].includes(card)) throw new Error(`Unknown card: ${card}`);
+if (!selected.length && !gallery) throw new Error(`No catalog template for ${card}. See site/assets/hero/README.md#link-previews.`);
 const profile = await mkdtemp(path.join(os.tmpdir(), 'medmlx-card-'));
 const port = 9350;
 const browser = spawn(chrome, [`--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
@@ -42,7 +44,7 @@ try {
     socket.send(JSON.stringify({ id, method, params }));
   });
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
-  const template = selected.length ? 'model' : card;
+  const template = gallery ? 'gallery' : 'model';
   await send('Page.navigate', { url: pathToFileURL(path.join(here, `${template}.html`)).href });
   await sleep(1500);
   async function capture(name) {
@@ -57,11 +59,10 @@ try {
     await writeFile(output, Buffer.from(shot.result.data, 'base64'));
     console.log(`Wrote ${path.relative(process.cwd(), output)}`);
   }
-  if (!selected.length) await capture(card);
+  if (gallery) await capture(card);
   for (const { slug, name } of selected) {
     const { previewTask: task, portrait } = modelMedia[slug];
-    // The nodule poster pairs the full CT with a magnified view of the detection.
-    const image = slug === 'lung-nodule-mlx' ? 'nodule-scroll-poster' : `catalog-${slug}`;
+    const image = `catalog-${slug}`;
     const expression = `renderModel(${JSON.stringify({ name, task, image, portrait: Boolean(portrait) })})`;
     const { result } = await send('Runtime.evaluate', { expression, awaitPromise: true });
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception.description);

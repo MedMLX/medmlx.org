@@ -27,12 +27,6 @@ export function prerender(shell, path) {
   const page = route(pathname);
   const url = page.canonical ? `${siteUrl}${page.canonical}` : null;
   let html = shell;
-  // The hero still comes from CSS. Let the browser start the matching request with the stylesheet.
-  if (pathname === '/') {
-    html = replaceOnce(html, /<link rel="stylesheet" href="\/styles\.css">/, `$&
-    <link rel="preload" as="image" href="/assets/hero/poster.webp" media="(max-width: 720px)" fetchpriority="high">
-    <link rel="preload" as="image" href="/assets/hero/paired-spin-poster.webp" media="(width > 720px)" fetchpriority="high">`);
-  }
   html = replaceOnce(html, /<title>[^<]*<\/title>/, () => `<title>${text(page.fullTitle)}</title>`);
   html = replaceOnce(html, /(<meta name="description" content=")[^"]*(">)/, (_, a, b) => `${a}${attribute(page.description)}${b}`);
   html = replaceOnce(html, /(<meta name="robots" content=")[^"]*(">)/, (_, a, b) => `${a}${page.noindex ? 'noindex' : 'index, follow'}${b}`);

@@ -46,7 +46,7 @@ THUMBS = {
     'fdg-pet-ct-mlx': ('featured-pet.webp', None),
     'mlx-generate-ctmr': ('generation-grid-poster.webp', None),
     'lesiondiffusion-mlx': ('lesiondiffusion-mlx-output.webp', None),
-    'mlx-reason-ct': ('vision-attention-poster.webp', None),
+    'mlx-reason-ct': ('vision-report-poster.webp', None),
     'med-vlm-mlx': ('featured-medgemma.webp', (84, 398, 956, 1509)),        # radiograph below its side labels
     'biomedclip-mlx': ('featured-biomedclip.webp', (260, 0, 960, 720)),       # images and scores, without the labels
     'unigradicon-mlx': ('unigradicon-mlx-output.webp', None),

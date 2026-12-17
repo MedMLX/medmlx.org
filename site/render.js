@@ -304,7 +304,7 @@ export const modelMedia = {
   },
   'totalsegmentator-mlx': {
     gallery: '117 structures on CT',
-    previewTask: 'Whole-body CT segmentation',
+    previewTask: 'Whole-body CT and MRI segmentation',
     portrait: true, spin: 'totalseg-spin', dataset: 'autoPET-III-Lite', slices: 'totalseg-slices',
   },
   'musclemap-mlx': {
@@ -314,7 +314,7 @@ export const modelMedia = {
   },
   'mlx-segment-ct': {
     gallery: 'Auto or prompted CT',
-    previewTask: 'Automatic and prompted CT segmentation',
+    previewTask: 'CT segmentation with VISTA-3D',
     portrait: true, spin: 'vista-spin', dataset: 'AMOS22 CT',
   },
   'medsam2-mlx': {
@@ -345,27 +345,27 @@ export const modelMedia = {
   'segresnet-mlx': {
     spin: 'segresnet-spin', dataset: 'CPTAC-CCRCC kidney CT', preview: 'segresnet',
     gallery: 'Kidney vessels & tissue',
-    previewTask: '3D view of predicted renal structures on three-phase CT.',
+    previewTask: 'Kidney tumors and vessels on multiphase CT',
   },
   'unest-mlx': {
     gallery: 'Kidney substructures',
-    previewTask: 'Kidney segmentation on CT',
+    previewTask: 'Renal structures on contrast CT',
     image: 'featured-kidney', caption: 'Kidney tissue on contrast-enhanced CT',
   },
   'swin-unetr-mlx': {
     gallery: 'Abdominal organs on CT',
-    previewTask: 'Abdominal CT segmentation',
+    previewTask: 'Organ segmentation on abdominal CT',
     loop: 'abdomen-scroll', caption: 'Abdominal organs on HCC-TACE-Seg CT',
   },
   'synthseg-mlx': {
     gallery: 'Brain regions on MRI',
-    previewTask: 'Brain segmentation on MRI',
+    previewTask: 'Brain segmentation on MRI and CT',
     image: 'synthseg-cortex', caption: 'Cortical regions on T1 MRI',
     slice: 'featured-brain', sliceCaption: 'Brain regions on synthetic T1 MRI',
   },
   'flexray-mlx': {
     gallery: 'Chest X-rays',
-    previewTask: 'Chest radiograph segmentation',
+    previewTask: 'Chest X-ray segmentation',
     image: 'featured-xray', caption: 'Rib labels on a chest radiograph',
   },
   'lung-nodule-mlx': {
@@ -394,11 +394,11 @@ export const modelMedia = {
     },
   },
   'fdg-pet-ct-mlx': {
-    previewTask: 'Synthetic PET from CT',
+    previewTask: 'Synthetic FDG PET from CT',
     image: 'featured-pet', caption: 'Synthetic FDG PET over abdominal CT',
   },
   'mlx-generate-ctmr': {
-    previewTask: 'Synthetic CT and MRI',
+    previewTask: 'Synthetic 3D CT and MRI',
     loop: 'generation-grid', caption: 'Synthetic CT and brain MRI',
   },
   'mlx-reason-ct': {
@@ -428,16 +428,16 @@ export const modelMedia = {
     },
   },
   'merlin-mlx': {
-    previewTask: '3D CT feature extraction', portrait: true,
+    previewTask: '3D features from CT scans', portrait: true,
     autoplayLoop: 'merlin-features', caption: 'Two spatial feature channels from a TotalSegmentator CT',
   },
   'radimagenet-mlx': {
-    previewTask: 'Image feature extraction',
+    previewTask: 'Features from radiology images',
     loop: 'feature-scroll', caption: 'The marker tracks the CT slice across 96 features',
   },
   mlxradiomics: {
     gallery: 'Texture and shape',
-    previewTask: 'Intensity and texture maps',
+    previewName: 'MLX Radiomics', previewTask: 'Intensity and texture maps',
     image: 'catalog-mlxradiomics', caption: 'Entropy maps on AMOS22 CT',
     alt: 'First-order entropy and run entropy maps above the abdominal CT slice they came from.',
   },
@@ -1471,7 +1471,7 @@ export function route(path, search = '') {
   const page = (canonical, title, description, body, data = [], model) => ({
     preview: model ? {
       url: `${siteUrl}/assets/brand/${modelMedia[model.slug]?.preview ?? model.slug}.png`,
-      alt: `${model.name}. ${modelMedia[model.slug].previewTask}`,
+      alt: `${modelMedia[model.slug].previewName ?? model.name}. ${modelMedia[model.slug].previewTask}`,
     } : { url: `${siteUrl}/assets/brand/social-card.png`, alt: 'MedMLX. Medical imaging. Native on Mac. SynthSeg cortical labels on a brain MRI.' },
     canonical, title, fullTitle: title ? `${title} — MedMLX` : siteTitle, description: summary(description), body,
     data: { '@context': 'https://schema.org', '@graph': [project, ...maintainers, labData, scholarlyArticle, ...data] },

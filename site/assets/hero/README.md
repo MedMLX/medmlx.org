@@ -292,6 +292,8 @@ Run `uv run docs/hero/render_featured.py cards medgemma` to extract
 `medgemma-chest.webp` from the left panel of `med-vlm-mlx/docs/example.png`.
 The page quotes the last sentence of the response below the radiograph.
 The catalog uses `featured-medgemma.webp` from the same example.
+The MLX-Reason-CT thumbnail uses the complete sentence from
+`vision-report-poster.webp`, rendered by `docs/hero/render_vision_report.py`.
 The VISTA-3D image uses the MLX-Segment-CT `segment_all` prediction on
 AMOS22 case `amos_0008`. Rebuild it with
 `uv run docs/hero/render_vista_thumb.py MASK.nii.gz run_result.json`.
@@ -332,13 +334,15 @@ The 1200 × 630 homepage card pairs the MedMLX wordmark with the cropped
 SynthSeg cortical surface. The [image credits](credits.html#link-previews)
 list the sources for the model cards. The three chest CT cards use the
 nodule, MedSAM2 and attention runs above. SIAM uses the brain cutaway and
-nnU-Net uses `catalog-nnunet-mlx.webp`.
+nnU-Net uses `catalog-nnunet-mlx.webp`. TotalSegmentator uses the oblique
+chest view (`chest-2.png`) with “Whole-body CT and MRI segmentation.”
+Use the artwork renderer that rebuilds these three cards from source.
 
 From the workspace root, run `python "$ARTWORK/rendering/site_cards.py" . "$OUTPUT"`
 with the artwork bundle and a scratch directory. Copy the 24 PNGs from
 `$OUTPUT/brand/` into `site/assets/brand/` in the website repository.
 
 BiomedCLIP, nnInteractive and uniGradICON use catalog stills and IBM Plex Sans.
-From the website root, run `node docs/social/render_social_card.mjs "$CHROME" biomedclip-mlx`
-and repeat with `nninteractive-mlx` and `unigradicon-mlx`. Check all 27 previews
-with `make test`.
+Run `node docs/social/render_social_card.mjs "$CHROME" models` to render
+these three cards, or replace `models` with a single catalog slug.
+The other previews use the artwork above. Check all 27 with `make test`.
