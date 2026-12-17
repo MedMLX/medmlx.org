@@ -328,12 +328,17 @@ crop are recorded in `sources.json`.
 
 ## Link previews
 
-The 24 PNGs in `site/assets/brand/` use the MedMLX card artwork at 1200 × 630.
-The [image credits](credits.html#link-previews) list the sources. The three
-chest CT cards use the nodule, MedSAM2 and attention runs documented above.
-SIAM uses the brain cutaway and nnU-Net uses `catalog-nnunet-mlx.webp`.
+The 1200 × 630 homepage card pairs the MedMLX wordmark with the cropped
+SynthSeg cortical surface. The [image credits](credits.html#link-previews)
+list the sources for the model cards. The three chest CT cards use the
+nodule, MedSAM2 and attention runs above. SIAM uses the brain cutaway and
+nnU-Net uses `catalog-nnunet-mlx.webp`.
 
-The artwork bundle includes the source SVGs and the card renderer. From the
-workspace root, run `python "$ARTWORK/rendering/site_cards.py" . "$OUTPUT"`
-with the artwork directory and a scratch directory. Copy the resulting
-`brand/*.png` into `site/assets/brand/`. Check the previews with `make test`.
+From the workspace root, run `python "$ARTWORK/rendering/site_cards.py" . "$OUTPUT"`
+with the artwork bundle and a scratch directory. Copy the 24 PNGs from
+`$OUTPUT/brand/` into `site/assets/brand/` in the website repository.
+
+BiomedCLIP, nnInteractive and uniGradICON use catalog stills and IBM Plex Sans.
+From the website root, run `node docs/social/render_social_card.mjs "$CHROME" biomedclip-mlx`
+and repeat with `nninteractive-mlx` and `unigradicon-mlx`. Check all 27 previews
+with `make test`.
