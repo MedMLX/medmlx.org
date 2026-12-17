@@ -456,6 +456,9 @@ export const modelMedia = {
     gallery: 'Head MRI or CT',
     previewTask: 'Head segmentation on MRI and CT',
     portrait: true, squareSpin: true, spin: 'siam-spin', streamSpin: true, dataset: 'OpenNeuro ds000001', slices: 'siam-slices',
+    // Range responses for the streamed spin are cached by the edge and the browser for hours,
+    // so its URL carries the first 8 hex digits of the file's SHA-256. Update it with each render.
+    spinVersion: '58c46b70',
   },
 };
 
@@ -524,7 +527,7 @@ function pageMedia({ slug, name }) {
           : 'output over its scan, slice by slice. Drag up or down, or use the arrow keys, to move through the slices.'}">
         <video muted loop playsinline preload="metadata" width="960" height="720" disablepictureinpicture
           ${mode === 'turn' && media.streamSpin ? html`data-stream` : ''}
-          poster="/assets/hero/${asset}-poster.webp" data-src="/assets/hero/${asset}.mp4"></video>
+          poster="/assets/hero/${asset}-poster.webp" data-src="/assets/hero/${asset}.mp4${mode === 'turn' && media.spinVersion ? `?v=${media.spinVersion}` : ''}"></video>
       </div>`;
   if (media.spin || media.slices) {
     const secondView = media.hip ? 'hip' : media.slices ? 'slices' : '';

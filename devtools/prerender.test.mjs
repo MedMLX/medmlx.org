@@ -1,6 +1,7 @@
 // The exported pages carry their own metadata and content, and the agent files
 // match the catalog the site renders.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { PNG } from 'pngjs';
@@ -297,6 +298,13 @@ test('the setup guide preserves every reviewed shell command and client configur
     assert.ok(html.includes(`data-copy="${id}"`), id);
   }
   assert.match(html, /id="connect-agent"[^>]*>[\s\S]*?aria-controls="run-agent"/);
+});
+
+test('a streamed spin URL changes with the video it serves', () => {
+  const html = prerender(shell, '/models/siam/');
+  const version = tag(html, /data-src="\/assets\/hero\/siam-spin\.mp4\?v=([0-9a-f]+)"/);
+  const video = readFileSync(new URL('../site/assets/hero/siam-spin.mp4', import.meta.url));
+  assert.equal(version, createHash('sha256').update(video).digest('hex').slice(0, 8));
 });
 
 test('the community example links to a requested model with both views', () => {

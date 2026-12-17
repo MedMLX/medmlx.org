@@ -65,7 +65,7 @@ async function checkLiveMedia(verifyFiles) {
   if (verifyFiles) {
     for (const path of files) {
       try {
-        const expected = readFileSync(new URL(`../dist/pages${path}`, import.meta.url));
+        const expected = readFileSync(new URL(`../dist/pages${path.split('?')[0]}`, import.meta.url));
         const bytes = await (await fetchLive(path, '*/*')).arrayBuffer();
         if (!expected.equals(new Uint8Array(bytes))) failures.push(`${path}: differs from the export`);
       } catch (error) {
